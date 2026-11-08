@@ -1,4 +1,5 @@
 "use server";
+import { msg } from "@/lib/i18n/format";
 import { requireUser } from "@/lib/auth/session";
 import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { idSchema } from "@/modules/catalog/schemas";
@@ -153,7 +154,7 @@ export async function enrollInCourse(fd: FormData) {
   if (!id.success) return finish(l, "/courses", "error", NOT_FOUND_OR_DENIED);
   const { error } = await supabase.rpc("enroll_in_course", { p_course: id.data });
   if (error) return finish(l, publicPath(fd), "error", courseErrorMessage(error));
-  return finish(l, publicPath(fd), "notice", "You are enrolled. Every lesson is open to you now.");
+  return finish(l, publicPath(fd), "notice", msg("You are enrolled. Every lesson is open to you now."));
 }
 
 export async function leaveCourse(fd: FormData) {
@@ -163,5 +164,5 @@ export async function leaveCourse(fd: FormData) {
   if (!id.success) return finish(l, "/courses", "error", NOT_FOUND_OR_DENIED);
   const { error } = await supabase.rpc("leave_course", { p_course: id.data });
   if (error) return finish(l, publicPath(fd), "error", courseErrorMessage(error));
-  return finish(l, publicPath(fd), "notice", "You left the course. You can enroll again any time.");
+  return finish(l, publicPath(fd), "notice", msg("You left the course. You can enroll again any time."));
 }

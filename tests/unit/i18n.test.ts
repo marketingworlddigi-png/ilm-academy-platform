@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ALL_ENTRIES, MESSAGES } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/t";
+import { PANEL_KEYS } from "@/components/panel-keys";
 
 /**
  * Every string passed to t(), tr(), msg() or t.n() in src/ must have a formal Urdu and Arabic translation with the
@@ -49,7 +50,8 @@ describe("translations", () => {
 
   it("covers every string used in code", () => {
     const missing = [...used].filter(([k]) => !byKey.has(k)).map(([k, f]) => `${f}: ${k}`);
-    expect(missing).toEqual([]);
+    // Joined into one string so a failure prints every missing key in full.
+    expect(missing.join(" | ")).toBe("");
   });
 
   it("has no dictionary entry that the code never uses", () => {
@@ -136,5 +138,29 @@ describe("getT", () => {
 
   it("exposes a table for each translated locale", () => {
     expect(Object.keys(MESSAGES["ur-pk"]).length).toBe(Object.keys(MESSAGES.ar).length);
+  });
+});
+
+describe("lesson-page client panels", () => {
+  const panels = ["quiz-player", "assignment-panel", "notes-panel", "qa-panel"];
+  const listed = new Set<string>(PANEL_KEYS);
+
+  it("lists every string a panel shows, because panels only receive the table built from PANEL_KEYS", () => {
+    const missing: string[] = [];
+    for (const p of panels) {
+      const text = fs.readFileSync(path.join(SRC, "components", p + ".tsx"), "utf8");
+      for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.$])tr\(\s*${STR}`, "g"))) {
+        const key = JSON.parse('"' + m[1] + '"') as string;
+        if (!listed.has(key)) missing.push(p + ": " + key);
+      }
+    }
+    expect(missing.join(" | ")).toBe("");
+  });
+
+  it("translates the whole table into Urdu and Arabic", () => {
+    for (const locale of ["ur-pk", "ar"] as const) {
+      const table = MESSAGES[locale];
+      expect(PANEL_KEYS.filter((k) => !table[k]).join(" | ")).toBe("");
+    }
   });
 });

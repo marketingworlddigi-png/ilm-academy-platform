@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { msg } from "@/lib/i18n/format";
 import { parseVideoUrl, VIDEO_HELP } from "./video";
 
 // Mirrors the checks in migration 12; the database re-checks everything.
@@ -49,8 +50,8 @@ export function courseErrorMessage(error: { code?: string; message?: string } | 
     case "23505": return "That web address is already used by another course in this academy.";
     case "23503": return "Remove what is inside it first.";
     case "22023": case "55000": return error.message ?? "Check the form and try again.";
-    case "28000": return "Sign in to continue.";
-    case "P0002": return "That course is not available.";
+    case "28000": return msg("Sign in to continue.");
+    case "P0002": return msg("That course is not available.");
     case "42501": return error.message?.startsWith("You cannot enroll") ? error.message : "You are not allowed to do that.";
     default: return "Something went wrong. Please try again.";
   }

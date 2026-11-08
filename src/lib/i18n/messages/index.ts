@@ -4,11 +4,12 @@ import { HOME } from "./home";
 import { LIBRARY } from "./library";
 import { COMMERCE } from "./commerce";
 import { PAGES } from "./pages";
+import { ACCOUNT } from "./account";
 
 /** One entry per English sentence: [english, urdu, arabic]. Add new areas by importing them here. */
 export type Entry = readonly [en: string, ur: string, ar: string];
 
-const AREAS: ReadonlyArray<readonly Entry[]> = [CHROME, HOME, LIBRARY, COMMERCE, PAGES];
+const AREAS: ReadonlyArray<readonly Entry[]> = [CHROME, HOME, LIBRARY, COMMERCE, PAGES, ACCOUNT];
 
 const build = (idx: 1 | 2) => {
   const map: Record<string, string> = {};

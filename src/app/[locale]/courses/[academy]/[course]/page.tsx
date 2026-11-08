@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { alternatesFor } from "@/lib/seo";
+import { getT } from "@/lib/i18n/t";
+import { CERT_REASONS } from "@/modules/courses/cert-reasons";
 import { getSessionUser } from "@/lib/auth/session";
 import { createPublicClient } from "@/lib/supabase/public";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/courses/
   if (!isLocale(locale)) return {};
   const c = await loadCourse(academy, course);
   if (!c) return { robots: { index: false } };
-  return { title: `${c.title} by ${c.academy.name}`, description: c.summary ?? undefined, alternates: alternatesFor(locale, `/courses/${academy}/${course}`) };
+  return { title: getT(locale)("{course} by {academy}", { course: c.title, academy: c.academy.name }), description: c.summary ?? undefined, alternates: alternatesFor(locale, `/courses/${academy}/${course}`) };
 }
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/[locale]/courses/[academy]/[course]">) {
@@ -38,6 +40,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
   if (!isLocale(locale)) notFound();
   const c = await loadCourse(academy, course);
   if (!c) notFound();
+  const t = getT(locale);
   const { error, notice } = flashFrom(await searchParams);
 
   const { supabase, user } = await getSessionUser();
@@ -57,46 +60,48 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
     </>
   );
 
+  // Known reasons are translated; English ones read mid-sentence in lower case, as before.
+  const reasonText = (r: string) => (CERT_REASONS.includes(r) ? (locale === "en-pk" ? t(r).toLowerCase() : t(r)) : r);
   const lessonCount = ((outline ?? []) as OutlineRow[]).length;
   const previewCount = ((outline ?? []) as OutlineRow[]).filter((l) => l.is_preview).length;
   const enrollBox = enrolled ? (
     <form action={leaveCourse} className="space-y-3">
       {hidden}
-      <Badge tone="green">You are enrolled</Badge>
-      {cert?.issued && cert.code && <p className="text-sm"><Link className="font-semibold text-primary underline" href={href(locale, `/certificates/${cert.code}`)}>View your certificate</Link></p>}
+      <Badge tone="green">{t("You are enrolled")}</Badge>
+      {cert?.issued && cert.code && <p className="text-sm"><Link className="font-semibold text-primary underline" href={href(locale, `/certificates/${cert.code}`)}>{t("View your certificate")}</Link></p>}
       {cert && !cert.issued && (cert.eligible
-        ? <button className="btn btn-primary w-full" type="submit" formAction={claimCertificate}>Get your certificate</button>
-        : cert.reason && <p className="text-sm text-muted">Certificate: {cert.reason.toLowerCase()}.</p>)}
-      <button className="btn btn-ghost w-full" type="submit">Leave course</button>
+        ? <button className="btn btn-primary w-full" type="submit" formAction={claimCertificate}>{t("Get your certificate")}</button>
+        : cert.reason && <p className="text-sm text-muted">{t("Certificate: {reason}.", { reason: reasonText(cert.reason) })}</p>)}
+      <button className="btn btn-ghost w-full" type="submit">{t("Leave course")}</button>
     </form>
   ) : user ? (
-    <form action={enrollInCourse}>{hidden}<Button type="submit" className="w-full">Enroll for free</Button></form>
+    <form action={enrollInCourse}>{hidden}<Button type="submit" className="w-full">{t("Enroll for free")}</Button></form>
   ) : (
-    <Button href={`${href(locale, "/login")}?next=${encodeURIComponent(here)}`} className="w-full">Sign in to enroll</Button>
+    <Button href={`${href(locale, "/login")}?next=${encodeURIComponent(here)}`} className="w-full">{t("Sign in to enroll")}</Button>
   );
 
   return (
     <main>
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
-          <div><Breadcrumbs tone="dark" crumbs={[{ label: "Home", path: href(locale) }, { label: "Courses", path: href(locale, "/courses") }, { label: c.title, path: here }]} /></div>
+          <div><Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Courses"), path: href(locale, "/courses") }, { label: c.title, path: here }]} /></div>
           <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">{c.title}</h1>
-          <p className="mt-2 text-white/75">By {c.academy.name}</p>
+          <p className="mt-2 text-white/75">{t("By {academy}", { academy: c.academy.name })}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Badge tone="gold">{lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}</Badge>
-            {previewCount > 0 && <Badge tone="dark">{previewCount} free {previewCount === 1 ? "preview" : "previews"}</Badge>}
+            <Badge tone="gold">{t.n(lessonCount, "{n} lesson", "{n} lessons")}</Badge>
+            {previewCount > 0 && <Badge tone="dark">{t.n(previewCount, "{n} free preview", "{n} free previews")}</Badge>}
           </div>
         </div>
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
-          <Flash error={error} notice={notice} />
+          <Flash error={error} notice={notice} t={t} />
           {c.summary && <p className="text-lg text-ink">{c.summary}</p>}
           {c.description && <p className="mt-4 whitespace-pre-line text-muted">{c.description}</p>}
 
-          <h2 className="mt-10 text-2xl font-bold">Course outline</h2>
-          {(modules ?? []).length === 0 ? <div className="mt-4"><EmptyState title="The outline is not available yet." /></div> : (
+          <h2 className="mt-10 text-2xl font-bold">{t("Course outline")}</h2>
+          {(modules ?? []).length === 0 ? <div className="mt-4"><EmptyState title={t("The outline is not available yet.")} /></div> : (
             <ol className="mt-4 space-y-5">
               {(modules ?? []).map((m, idx) => (
                 <li key={m.id}>
@@ -109,10 +114,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
                         {enrolled || l.is_preview
                           ? <Link className="font-medium text-primary hover:underline" href={href(locale, `/courses/${c.academy.slug}/${c.slug}/lessons/${l.lesson_id}`)}>{l.title}</Link>
                           : <span className="text-muted">{l.title}</span>}
-                        {l.is_preview && !enrolled && <Badge tone="green">Free preview</Badge>}
+                        {l.is_preview && !enrolled && <Badge tone="green">{t("Free preview")}</Badge>}
                       </li>
                     ))}
-                    {lessonsOf(m.id).length === 0 && <li className="px-4 py-3 text-muted">No lessons yet.</li>}
+                    {lessonsOf(m.id).length === 0 && <li className="px-4 py-3 text-muted">{t("No lessons yet.")}</li>}
                   </ul>
                 </li>
               ))}
@@ -122,9 +127,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Card className="space-y-4 p-5">
-            <p className="text-2xl font-bold">{courseIsPremium(c) ? "Premium" : "Free"}</p>
+            <p className="text-2xl font-bold">{courseIsPremium(c) ? t("Premium") : t("Free")}</p>
             {enrollBox}
-            <p className="text-xs text-muted">Offered by {c.academy.name}. Sign in to save your progress.</p>
+            <p className="text-xs text-muted">{t("Offered by {academy}. Sign in to save your progress.", { academy: c.academy.name })}</p>
           </Card>
         </aside>
       </div>

@@ -1,19 +1,20 @@
 import { z } from "zod";
+import { msg } from "@/lib/i18n/format";
 
 const optText = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 const checkbox = z.preprocess((v) => v === "on" || v === "true", z.boolean());
 
 export const checkoutSchema = z.object({
-  plan_id: z.uuid("Choose a plan"),
-  method: z.enum(["bank_transfer", "jazzcash", "easypaisa"], { error: "Choose how you will pay" }),
+  plan_id: z.uuid(msg("Choose a plan")),
+  method: z.enum(["bank_transfer", "jazzcash", "easypaisa"], { error: msg("Choose how you will pay") }),
 });
 
 export const submitSchema = z.object({
-  reference: z.string().trim().min(6, "Enter the transaction ID exactly as shown on your receipt").max(64, "That transaction ID is too long"),
+  reference: z.string().trim().min(6, msg("Enter the transaction ID exactly as shown on your receipt")).max(64, msg("That transaction ID is too long")),
   note: optText(500),
 });
 
-export const OWN_CODE_MESSAGE = "This is your payment code. Enter the transaction ID from your JazzCash/Easypaisa SMS or bank receipt.";
+export const OWN_CODE_MESSAGE = msg("This is your payment code. Enter the transaction ID from your JazzCash/Easypaisa SMS or bank receipt.");
 
 /** The payment code is ours, shown to the payer to quote in the transfer; it is not proof of payment. Case-insensitive. */
 export const isOwnPaymentCode = (reference: string, paymentCode: string): boolean =>

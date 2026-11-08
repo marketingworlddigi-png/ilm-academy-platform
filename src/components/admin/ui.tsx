@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Tr } from "@/lib/i18n/t";
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -10,11 +11,12 @@ export function flashFrom(sp: Search) {
   };
 }
 
-export function Flash({ error, notice }: { error: string | null; notice: string | null }) {
+export function Flash({ error, notice, t }: { error: string | null; notice: string | null; t?: Tr }) {
+  const tr = (s: string) => (t ? t(s) : s);
   return (
     <>
-      {notice && <p role="status" className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-sm">{notice}</p>}
-      {error && <p role="alert" className="mt-4 rounded-lg border border-danger/40 p-3 text-sm text-danger">{error}</p>}
+      {notice && <p role="status" className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-sm">{tr(notice)}</p>}
+      {error && <p role="alert" className="mt-4 rounded-lg border border-danger/40 p-3 text-sm text-danger">{tr(error)}</p>}
     </>
   );
 }

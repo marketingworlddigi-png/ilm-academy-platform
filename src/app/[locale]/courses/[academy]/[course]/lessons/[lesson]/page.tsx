@@ -2,6 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/t";
+import { Arrow } from "@/lib/i18n/rich";
+import { dirOf } from "@/lib/i18n/config";
+import { panelMsgs } from "@/components/panel-keys";
 import { getSessionUser } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -17,13 +21,17 @@ import { completeLesson } from "../../../../../learn-actions";
 
 export const dynamic = "force-dynamic";
 // Members-only content: never indexed. The lesson text itself is returned by the database only to enrolled users (or for previews).
-export const metadata: Metadata = { title: "Lesson", robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: PageProps<"/[locale]/courses/[academy]/[course]/lessons/[lesson]">): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: getT(isLocale(locale) ? locale : "en-pk")("Lesson"), robots: { index: false, follow: false } };
+}
 
 type OutlineRow = { lesson_id: string; module_id: string; title: string; is_preview: boolean };
 
 export default async function LessonPage({ params, searchParams }: PageProps<"/[locale]/courses/[academy]/[course]/lessons/[lesson]">) {
   const { locale, academy, course, lesson } = await params;
   if (!isLocale(locale)) notFound();
+  const t = getT(locale);
   const id = idSchema.safeParse(lesson);
   if (!id.success) notFound();
   const { error, notice } = flashFrom(await searchParams);
@@ -72,7 +80,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
   if (user && enrolled) await supabase.rpc("record_lesson_position", { p_lesson: l.id, p_seconds: 0 });
 
   const sidebar = (
-    <nav aria-label="Course outline" className="space-y-5">
+    <nav aria-label={t("Course outline")} className="space-y-5">
       {(modules ?? []).map((m, mi) => (
         <div key={m.id}>
           <h2 className="text-xs font-bold uppercase tracking-wider text-muted">{mi + 1}. {m.title}</h2>
@@ -100,58 +108,58 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
     <main>
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
-          <Breadcrumbs tone="dark" crumbs={[{ label: "Home", path: href(locale) }, { label: c.title, path: href(locale, base) }, { label: l.title, path: here }]} />
+          <Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: c.title, path: href(locale, base) }, { label: l.title, path: here }]} />
           <h1 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">{l.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {l.is_preview && <Badge tone="gold">Free preview</Badge>}
-            {isDone && <Badge tone="green">Completed</Badge>}
+            {l.is_preview && <Badge tone="gold">{t("Free preview")}</Badge>}
+            {isDone && <Badge tone="green">{t("Completed")}</Badge>}
           </div>
         </div>
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-8 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
-          <Flash error={error} notice={notice} />
+          <Flash error={error} notice={notice} t={t} />
           {video && (
             <div className="mb-6 aspect-video w-full overflow-hidden rounded-[14px] border border-line bg-ink">
               {/* The address is rebuilt from the parsed video id (YouTube via youtube-nocookie.com), never the pasted text. */}
-              <iframe src={video.embedUrl} title={`Video: ${l.title}`} loading="lazy" className="h-full w-full"
+              <iframe src={video.embedUrl} title={t("Video: {title}", { title: l.title })} loading="lazy" className="h-full w-full"
                 allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
                 sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
             </div>
           )}
-          <LessonTabs tabs={[
-            { id: "lesson", label: "Lesson", panel: (<>
+          <LessonTabs label={t("Lesson sections")} rtl={dirOf(locale) === "rtl"} tabs={[
+            { id: "lesson", label: t("Lesson"), panel: (<>
             {/* Plain text only, never HTML. */}
-          {l.body ? <div className="whitespace-pre-line text-lg leading-relaxed">{l.body}</div> : <p className="text-muted">This lesson has no text.</p>}
+          {l.body ? <div className="whitespace-pre-line text-lg leading-relaxed">{l.body}</div> : <p className="text-muted">{t("This lesson has no text.")}</p>}
             </>) },
-            ...(book ? [{ id: "book", label: "Book", panel: (
+            ...(book ? [{ id: "book", label: t("Book"), panel: (
               <Card className="p-4 text-sm">
-                Reading for this lesson: <Link className="font-semibold text-primary hover:underline" href={href(locale, `/books/${book.id}`)}>{book.title}</Link>
+                {t("Reading for this lesson:")} <Link className="font-semibold text-primary hover:underline" href={href(locale, `/books/${book.id}`)}>{book.title}</Link>
               </Card>) }] : []),
-            ...(quiz ? [{ id: "quiz", label: "Quiz", panel: <QuizPlayer quiz={quiz} last={last} /> }] : []),
-            ...(assignment ? [{ id: "assignment", label: "Assignment", panel: <AssignmentPanel assignment={assignment} /> }] : []),
-            ...(user ? [{ id: "notes", label: "Notes", panel: <NotesPanel lessonId={l.id} userId={user.id} /> }] : []),
-            ...(user ? [{ id: "questions", label: "Questions", panel: <QaPanel lessonId={l.id} /> }] : []),
+            ...(quiz ? [{ id: "quiz", label: t("Quiz"), panel: <QuizPlayer quiz={quiz} last={last} msgs={panelMsgs(t)} countLabel={t.n(quiz.questions.length, "{n} question", "{n} questions")} /> }] : []),
+            ...(assignment ? [{ id: "assignment", label: t("Assignment"), panel: <AssignmentPanel assignment={assignment} msgs={panelMsgs(t)} locale={locale} /> }] : []),
+            ...(user ? [{ id: "notes", label: t("Notes"), panel: <NotesPanel lessonId={l.id} userId={user.id} msgs={panelMsgs(t)} /> }] : []),
+            ...(user ? [{ id: "questions", label: t("Questions"), panel: <QaPanel lessonId={l.id} msgs={panelMsgs(t)} locale={locale} /> }] : []),
           ]} />
           {!user && (
-            <p className="mt-8 text-sm text-muted"><Link className="font-semibold text-primary underline" href={`${href(locale, "/login")}?next=${encodeURIComponent(here)}`}>Sign in</Link> and enroll to open every lesson and save your progress.</p>
+            <p className="mt-8 text-sm text-muted"><Link className="font-semibold text-primary underline" href={`${href(locale, "/login")}?next=${encodeURIComponent(here)}`}>{t("Sign in and enroll to open every lesson and save your progress.")}</Link></p>
           )}
           {user && !enrolled && (
-            <p className="mt-8 text-sm text-muted"><Link className="font-semibold text-primary underline" href={href(locale, base)}>Enroll in this course</Link> to save your progress.</p>
+            <p className="mt-8 text-sm text-muted"><Link className="font-semibold text-primary underline" href={href(locale, base)}>{t("Enroll in this course to save your progress.")}</Link></p>
           )}
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-            {prev ? <Button href={lessonHref(prev.lesson_id)} variant="outline">&larr; Previous</Button> : <span />}
+            {prev ? <Button href={lessonHref(prev.lesson_id)} variant="outline"><Arrow back /> {t("Previous")}</Button> : <span />}
             <div className="flex flex-wrap gap-3">
               {user && enrolled && (
                 <form action={completeLesson} className="flex flex-col items-end gap-1">
                   <input type="hidden" name="locale" value={locale} /><input type="hidden" name="lesson_id" value={l.id} />
-                  <Button type="submit" disabled={needsQuiz}>{next ? (isDone ? "Next lesson" : "Mark complete & continue") : isDone ? "Back to course" : "Mark complete & finish"}</Button>
-                  {needsQuiz && <p className="text-xs text-muted">Pass the quiz to continue.</p>}
+                  <Button type="submit" disabled={needsQuiz}>{next ? (isDone ? t("Next lesson") : t("Mark complete & continue")) : isDone ? t("Back to course") : t("Mark complete & finish")}</Button>
+                  {needsQuiz && <p className="text-xs text-muted">{t("Pass the quiz to continue.")}</p>}
                 </form>
               )}
-              {!(user && enrolled) && next && <Button href={lessonHref(next.lesson_id)}>Next &rarr;</Button>}
+              {!(user && enrolled) && next && <Button href={lessonHref(next.lesson_id)}>{t("Next")} <Arrow /></Button>}
             </div>
           </div>
         </article>
@@ -160,8 +168,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
           <Card className="p-4">
             {pr && (
               <div className="mb-5">
-                <p className="text-sm font-semibold">{pr.completed_lessons} of {pr.total_lessons} lessons &middot; {pr.percent}%</p>
-                <ProgressBar value={pr.percent} className="mt-2" label="Course progress" />
+                <p className="text-sm font-semibold">{t("{done} of {total} lessons · {percent}%", { done: pr.completed_lessons, total: pr.total_lessons, percent: pr.percent })}</p>
+                <ProgressBar value={pr.percent} className="mt-2" label={t("Course progress")} />
               </div>
             )}
             {sidebar}

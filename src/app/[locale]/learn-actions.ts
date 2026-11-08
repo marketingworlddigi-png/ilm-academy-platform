@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { href } from "@/lib/i18n/config";
 import { requireUser } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
+import { msg } from "@/lib/i18n/format";
 import { localeOf } from "./admin/action-utils";
 
 // Marks a lesson complete via the database function (which checks enrollment/preview access) and moves to the next lesson.
@@ -21,8 +22,8 @@ export async function completeLesson(fd: FormData) {
   const base = `/courses/${a.slug}/${c.slug}`;
   revalidatePath(href(l, "/learn"));
   if (error) {
-    const msg = error.code === "22023" ? error.message : "You need to enroll in this course to save progress.";
-    return redirect(`${href(l, `${base}/lessons/${id.data}`)}?error=${encodeURIComponent(msg)}`);
+    const text = error.code === "22023" ? error.message : msg("You need to enroll in this course to save progress.");
+    return redirect(`${href(l, `${base}/lessons/${id.data}`)}?error=${encodeURIComponent(text)}`);
   }
-  return redirect(typeof next === "string" ? href(l, `${base}/lessons/${next}`) : `${href(l, base)}?notice=${encodeURIComponent("Course finished. Well done.")}`);
+  return redirect(typeof next === "string" ? href(l, `${base}/lessons/${next}`) : `${href(l, base)}?notice=${encodeURIComponent(msg("Course finished. Well done."))}`);
 }

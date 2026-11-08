@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { href, isLocale, defaultLocale, type Locale } from "@/lib/i18n/config";
 import { postLoginPath } from "@/lib/auth/return-path";
+import { msg } from "@/lib/i18n/format";
 import { forgotSchema, loginSchema, resetSchema, signupSchema } from "@/lib/auth/schemas";
 
 const loc = (fd: FormData): Locale => {
@@ -16,10 +17,10 @@ export async function login(fd: FormData) {
   const l = loc(fd);
   const parsed = loginSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
   const next = fd.get("next") ? postLoginPath(l, fd.get("next")) : undefined;
-  if (!parsed.success) back(l, "/login", "Enter your email and password.", next);
+  if (!parsed.success) back(l, "/login", msg("Enter your email and password."), next);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data!);
-  if (error) back(l, "/login", error.message.includes("not confirmed") ? "Please confirm your email first." : "Incorrect email or password.", next);
+  if (error) back(l, "/login", error.message.includes("not confirmed") ? msg("Please confirm your email first.") : msg("Incorrect email or password."), next);
   redirect(postLoginPath(l, next));
 }
 
@@ -36,7 +37,7 @@ export async function signup(fd: FormData) {
     options: { data: { full_name: fullName }, emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(postLoginPath(l, next))}` },
   });
   if (error) back(l, "/signup", error.message, next);
-  redirect(`${href(l, "/login")}?notice=${encodeURIComponent("Check your email to confirm your account, then sign in.")}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+  redirect(`${href(l, "/login")}?notice=${encodeURIComponent(msg("Check your email to confirm your account, then sign in."))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
 
 export async function requestReset(fd: FormData) {
@@ -49,7 +50,7 @@ export async function requestReset(fd: FormData) {
   await supabase.auth.resetPasswordForEmail(parsed.data!.email, {
     redirectTo: `${site}/auth/callback?next=${encodeURIComponent(href(l, "/reset-password"))}`,
   });
-  redirect(`${href(l, "/forgot-password")}?notice=${encodeURIComponent("If an account exists for that address, we have sent a reset link. It expires in one hour.")}`);
+  redirect(`${href(l, "/forgot-password")}?notice=${encodeURIComponent(msg("If an account exists for that address, we have sent a reset link. It expires in one hour."))}`);
 }
 
 export async function setNewPassword(fd: FormData) {
@@ -58,23 +59,23 @@ export async function setNewPassword(fd: FormData) {
   if (!parsed.success) back(l, "/reset-password", parsed.error.issues[0].message);
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) back(l, "/forgot-password", "That reset link is invalid or has expired. Request a new one.");
+  if (!data.user) back(l, "/forgot-password", msg("That reset link is invalid or has expired. Request a new one."));
   const { error } = await supabase.auth.updateUser({ password: parsed.data!.password });
-  if (error) back(l, "/reset-password", /different|same/i.test(error.message) ? "Choose a password you have not used before." : "Could not update the password. Request a new reset link.");
+  if (error) back(l, "/reset-password", /different|same/i.test(error.message) ? msg("Choose a password you have not used before.") : msg("Could not update the password. Request a new reset link."));
   await supabase.auth.signOut({ scope: "global" }); // end every session, including any an attacker may hold
-  redirect(`${href(l, "/login")}?notice=${encodeURIComponent("Password updated. Sign in with your new password.")}`);
+  redirect(`${href(l, "/login")}?notice=${encodeURIComponent(msg("Password updated. Sign in with your new password."))}`);
 }
 
 export async function updateName(fd: FormData) {
   const l = loc(fd);
   const name = String(fd.get("fullName") ?? "").trim();
-  if (name.length < 2 || name.length > 120) back(l, "/account", "Enter your name (2 to 120 characters).");
+  if (name.length < 2 || name.length > 120) back(l, "/account", msg("Enter your name (2 to 120 characters)."));
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect(href(l, "/login"));
   // RLS (profiles_update_own) restricts this to the caller's own row.
   const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", data.user.id);
-  if (error) back(l, "/account", "Could not save your name.");
+  if (error) back(l, "/account", msg("Could not save your name."));
   redirect(href(l, "/account"));
 }
 
