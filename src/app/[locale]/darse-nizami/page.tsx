@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/t";
+import { rich } from "@/lib/i18n/rich";
+import { msg } from "@/lib/i18n/format";
 import { alternatesFor } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { STAGES, FAQ_GROUPS } from "@/content/site-pages";
@@ -13,39 +16,41 @@ import { JsonLd } from "@/components/json-ld";
 export async function generateMetadata({ params }: PageProps<"/[locale]/darse-nizami">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
+  const t = getT(locale);
   return {
-    title: "The Darse Nizami: the eight-year course, year by year",
-    description: "What the Darse Nizami is, where it comes from, how the eight years are arranged and what a student can do at the end of each stage.",
+    title: t("The Darse Nizami: the eight-year course, year by year"),
+    description: t("What the Darse Nizami is, where it comes from, how the eight years are arranged and what a student can do at the end of each stage."),
     alternates: alternatesFor(locale, "/darse-nizami"),
   };
 }
 
 const ORIGINS: Array<[string, string]> = [
-  ["The name", "The course takes its name from Mulla Nizam al-Din (d. 1748) of Lucknow, who arranged a graded curriculum at the Farangi Mahal. The word darse means a lesson or course; nizami refers to him."],
-  ["The idea", "The curriculum puts the tools first. Language, logic and method are taught early so that the student can later read the sources of law, hadith and tafsir directly, in Arabic, with the classical commentaries."],
-  ["The reach", "It is taught in madrasas across Pakistan, India, Bangladesh and the diaspora. Boards differ in their exact books, but the shape of the course is shared."],
+  [msg("The name"), msg("The course takes its name from Mulla Nizam al-Din (d. 1748) of Lucknow, who arranged a graded curriculum at the Farangi Mahal. The word darse means a lesson or course; nizami refers to him.")],
+  [msg("The idea"), msg("The curriculum puts the tools first. Language, logic and method are taught early so that the student can later read the sources of law, hadith and tafsir directly, in Arabic, with the classical commentaries.")],
+  [msg("The reach"), msg("It is taught in madrasas across Pakistan, India, Bangladesh and the diaspora. Boards differ in their exact books, but the shape of the course is shared.")],
 ];
 
 export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/darse-nizami">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const t = getT(locale);
   const faq = FAQ_GROUPS.find((g) => g.id === "syllabus")!.items;
   return (
     <main>
       <PageHero
-        crumbs={[{ label: "Home", path: href(locale) }, { label: "Darse Nizami", path: href(locale, "/darse-nizami") }]}
-        eyebrow="The course" native="درسِ نظامی"
-        title={<>Eight years, <em className="gold-shimmer pe-2">four stages.</em></>}
-        blurb="An overview of the classical madrasa course: where it comes from, how it is arranged, and what you can do at the end of each stage."
+        crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Darse Nizami"), path: href(locale, "/darse-nizami") }]}
+        eyebrow={t("The course")} native="درسِ نظامی"
+        title={rich(t("Eight years, *four stages.*"), "gold-shimmer pe-2")}
+        blurb={t("An overview of the classical madrasa course: where it comes from, how it is arranged, and what you can do at the end of each stage.")}
       />
 
       <div className="mx-auto max-w-6xl px-5 py-16">
-        <SectionHead eyebrow="Origins" title={<>A course built <em className="text-primary">tools first</em></>} />
+        <SectionHead eyebrow={t("Origins")} title={rich(t("A course built *tools first*"), "text-primary")} />
         <dl className="mt-12 grid gap-px overflow-hidden rounded-[10px] border border-line bg-line md:grid-cols-3">
-          {ORIGINS.map(([t, d]) => (
-            <div key={t} className="bg-sheet p-7">
-              <dt className="font-display text-3xl">{t}</dt>
-              <dd className="mt-3 leading-relaxed text-ink/80">{d}</dd>
+          {ORIGINS.map(([k, d]) => (
+            <div key={k} className="bg-sheet p-7">
+              <dt className="font-display text-3xl">{t(k)}</dt>
+              <dd className="mt-3 leading-relaxed text-ink/80">{t(d)}</dd>
             </div>
           ))}
         </dl>
@@ -53,33 +58,33 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
 
       <section className="khatam relative text-white">
         <div className="relative mx-auto max-w-6xl px-5 py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">The roadmap</p>
-          <h2 className="mt-3 max-w-3xl text-4xl sm:text-6xl">From the alphabet of grammar to <em className="gold-shimmer">the great collections</em></h2>
-          <p className="mt-5 max-w-2xl text-lg text-white/75">The stages below describe the usual shape of the eight years. Individual boards move books between years, so read this as a map, not a timetable.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">{t("The roadmap")}</p>
+          <h2 className="mt-3 max-w-3xl text-4xl sm:text-6xl">{rich(t("From the alphabet of grammar to *the great collections*"), "gold-shimmer")}</h2>
+          <p className="mt-5 max-w-2xl text-lg text-white/75">{t("The stages below describe the usual shape of the eight years. Individual boards move books between years, so read this as a map, not a timetable.")}</p>
           <ol className="mt-14 space-y-0">
             {STAGES.map((st) => (
               <li key={st.n} className="grid gap-x-10 gap-y-4 border-t border-white/15 py-10 md:grid-cols-[9rem_1fr_1fr]">
                 <div>
                   <span aria-hidden="true" className="gold-shimmer font-display text-7xl leading-none">{st.n}</span>
-                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">{st.years}</p>
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">{t(st.years)}</p>
                 </div>
                 <div>
-                  <p lang="ur" dir="rtl" className="urdu w-fit text-2xl font-bold text-gold">{st.ur}</p>
-                  <h3 className="font-display text-3xl sm:text-4xl">{st.title}</h3>
-                  <p className="mt-3 leading-relaxed text-white/75">{st.summary}</p>
+                  {locale === "en-pk" && <p lang="ur" dir="rtl" className="urdu w-fit text-2xl font-bold text-gold">{st.ur}</p>}
+                  <h3 className="font-display text-3xl sm:text-4xl">{t(st.title)}</h3>
+                  <p className="mt-3 leading-relaxed text-white/75">{t(st.summary)}</p>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {st.subjects.map((sl) => { const sub = subjectBySlug(sl)!; return (
                       <li key={sl}><Link href={href(locale, `/subjects/${sl}`)} className="inline-flex items-baseline gap-2 rounded-full border border-gold/40 px-3.5 py-1 text-sm transition-colors hover:border-gold hover:bg-gold/10">
-                        <span lang="ar" dir="rtl" className="arabic-title text-lg text-gold">{sub.ar}</span>{sub.en}</Link></li>
+                        <span lang="ar" dir="rtl" className="arabic-title text-lg text-gold">{sub.ar}</span>{locale === "en-pk" ? sub.en : locale === "ur-pk" ? <span lang="ur">{sub.ur}</span> : null}</Link></li>
                     ); })}
                   </ul>
                 </div>
                 <div className="md:border-s md:border-white/15 md:ps-10">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">In this stage</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{t("In this stage")}</p>
                   <ul className="mt-3 space-y-2 text-white/80">
-                    {st.focus.map((f) => <li key={f} className="flex gap-3"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />{f}</li>)}
+                    {st.focus.map((f) => <li key={f} className="flex gap-3"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />{t(f)}</li>)}
                   </ul>
-                  <p className="font-display mt-6 text-xl leading-snug text-gold">{st.milestone}</p>
+                  <p className="font-display mt-6 text-xl leading-snug text-gold">{t(st.milestone)}</p>
                 </div>
               </li>
             ))}
@@ -90,25 +95,25 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
       <div className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <SectionHead eyebrow="Your darja" title={<>How this site <em className="text-primary">maps to it</em></>} />
+            <SectionHead eyebrow={t("Your darja")} title={rich(t("How this site *maps to it*"), "text-primary")} />
             <div className="prose-ilm mt-6">
-              <p>The library arranges the course by board, then by darja, then by subject. For a board such as Kanz-ul-Madaris the years are numbered from Darja Oola to Darja Sabia (Mauqoof Alaih), with the equivalents in school terms shown beside each.</p>
-              <p>Each darja page lists its subjects. Each subject page lists the books and notes filed under it, and each book shows whether it is free, academy-only or Premium. A darja with no content yet is marked rather than hidden, so you can see the whole course and what is still to come.</p>
+              <p>{t("The library arranges the course by board, then by darja, then by subject. For a board such as Kanz-ul-Madaris the years are numbered from Darja Oola to Darja Sabia (Mauqoof Alaih), with the equivalents in school terms shown beside each.")}</p>
+              <p>{t("Each darja page lists its subjects. Each subject page lists the books and notes filed under it, and each book shows whether it is free, academy-only or Premium. A darja with no content yet is marked rather than hidden, so you can see the whole course and what is still to come.")}</p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={href(locale, "/library")} className="inline-flex items-center rounded-[6px] bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">Open the library</Link>
-              <Link href={href(locale, "/subjects")} className="inline-flex items-center rounded-[6px] border border-line bg-sheet px-6 py-3 font-semibold transition-colors hover:border-primary hover:text-primary">The ten subjects</Link>
+              <Link href={href(locale, "/library")} className="inline-flex items-center rounded-[6px] bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">{t("Open the library")}</Link>
+              <Link href={href(locale, "/subjects")} className="inline-flex items-center rounded-[6px] border border-line bg-sheet px-6 py-3 font-semibold transition-colors hover:border-primary hover:text-primary">{t("The ten subjects")}</Link>
             </div>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">Common questions</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("Common questions")}</p>
             <div className="mt-4 divide-y divide-line border-y border-line">
               {faq.map((f) => (
                 <details key={f.q} className="group py-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                    {f.q}<span aria-hidden="true" className="relative h-4 w-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-gold-deep after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-gold-deep after:transition-transform group-open:after:scale-y-0" />
+                    {t(f.q)}<span aria-hidden="true" className="relative h-4 w-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-gold-deep after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-gold-deep after:transition-transform group-open:after:scale-y-0" />
                   </summary>
-                  <p className="mt-3 leading-relaxed text-muted">{f.a}</p>
+                  <p className="mt-3 leading-relaxed text-muted">{t(f.a)}</p>
                 </details>
               ))}
             </div>
@@ -116,12 +121,12 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
         </div>
       </div>
 
-      <CtaBand eyebrow="Begin" title={<>Know where you are <em className="gold-shimmer">in the course.</em></>}
-        text="Find your darja, see its subjects and open the books filed under each."
-        primary={{ label: "Browse the library", href: href(locale, "/library") }} secondary={{ label: "Study guides", href: href(locale, "/guides") }} />
+      <CtaBand eyebrow={t("Begin")} title={rich(t("Know where you are *in the course.*"), "gold-shimmer")}
+        text={t("Find your darja, see its subjects and open the books filed under each.")}
+        primary={{ label: t("Browse the library"), href: href(locale, "/library") }} secondary={{ label: t("Study guides"), href: href(locale, "/guides") }} />
 
       <JsonLd data={{
-        "@context": "https://schema.org", "@type": "Course", name: "Darse Nizami", description: "The eight-year classical madrasa course of Islamic sciences.",
+        "@context": "https://schema.org", "@type": "Course", name: "Darse Nizami", description: t("The eight-year classical madrasa course of Islamic sciences."),
         url: absoluteUrl(href(locale, "/darse-nizami")), provider: { "@type": "Organization", name: "Ilm Academy" },
       }} />
     </main>

@@ -71,6 +71,13 @@ html[lang^="ar"] .text-xs { font-size: 0.8rem; }
 html[lang^="ar"] .prose-ilm p { font-size: 1.15rem; line-height: 2; }
 html[lang^="ur"] :is(h1, h2, .font-display) { font-family: var(--font-urdu), serif; font-weight: 700; letter-spacing: 0; line-height: 1.8; }
 html[lang^="ar"] :is(h1, h2, .font-display) { font-family: var(--font-amiri), serif; font-weight: 700; letter-spacing: 0; line-height: 1.6; }
+/* Clipped-to-text gold cuts off the long swashes of Nastaliq and Amiri unless the box has room on both sides. */
+html[lang^="ur"] .gold-shimmer, html[lang^="ar"] .gold-shimmer { padding-inline: 0.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Nastaliq and Amiri are drawn larger than the Latin serif at the same size, so display headings are set smaller. */
+html[lang^="ur"] h1 { font-size: clamp(2.2rem, 5.2vw, 4.2rem); line-height: 1.75; }
+html[lang^="ar"] h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: 1.5; }
+html[lang^="ur"] .page-hero h1 { padding-bottom: 0.3em; }
+html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .urdu { font-family: var(--font-urdu), serif; line-height: 2.1; }
 .arabic-title { font-family: var(--font-amiri), serif; line-height: 1.7; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

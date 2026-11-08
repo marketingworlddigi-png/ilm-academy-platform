@@ -59,7 +59,7 @@ export const HOME: readonly Entry[] = [
   // pricing
   ["Simple pricing", "سادہ قیمتیں", "أسعار بسيطة"],
   ["Every book and course marked Free, with an account.", "اکاؤنٹ کے ساتھ ہر وہ کتاب اور کورس جس پر مفت کا نشان ہو۔", "كل كتاب ودورة معلَّمة بأنها مجانية، مع حساب."],
-  ["Save ~{n}%", "تقریباً {n}% بچت", "وفّر نحو {n}%"],
+  ["Save ~{n}%", "تقریباً {n} فیصد بچت", "وفّر نحو {n} في المئة"],
   ["Choose {name}", "{name} منتخب کریں", "اختر {name}"],
   ["per month", "ماہانہ", "شهريًا"],
   ["per year", "سالانہ", "سنويًا"],

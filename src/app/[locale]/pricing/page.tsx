@@ -62,12 +62,12 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
               return (
                 <li key={p.id} className={`flex flex-col rounded-[14px] border p-6 ${best ? "border-primary-dark bg-primary-dark text-white" : "border-line bg-sheet"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-semibold">{p.name}</h2>
+                    <h2 className="text-lg font-semibold">{t(p.name)}</h2>
                     {best && saving > 0 && <Badge tone="gold">{t("Save ~{n}%", { n: saving })}</Badge>}
                   </div>
                   <p className="mt-3 text-3xl font-bold">{formatPkr(p.price_paisa, locale)} <span className={`text-base font-normal ${best ? "text-white/70" : "text-muted"}`}>{periodLabel(p.duration_months, t)}</span></p>
-                  {p.description && <p className={`mt-3 text-sm ${best ? "text-white/80" : "text-muted"}`}>{p.description}</p>}
-                  <PlanAction plan={{ id: p.id, name: p.name, duration_months: p.duration_months }} checkoutHref={href(locale, `/checkout/${p.code}`)} dark={best} locale={locale} msgs={planMsgs} />
+                  {p.description && <p className={`mt-3 text-sm ${best ? "text-white/80" : "text-muted"}`}>{t(p.description)}</p>}
+                  <PlanAction plan={{ id: p.id, name: t(p.name), duration_months: p.duration_months }} checkoutHref={href(locale, `/checkout/${p.code}`)} dark={best} locale={locale} msgs={planMsgs} />
                 </li>
               );
             })}
