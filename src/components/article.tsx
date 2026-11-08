@@ -20,7 +20,7 @@ export function Article({ intro, sections, locale = "en-pk" }: { intro?: string;
         </ol>
       </nav>
       <div className="prose-ilm min-w-0">
-        {intro && <p className="dropcap text-xl leading-[1.8] text-ink/85">{intro}</p>}
+        {intro && <p className={`${locale === "en-pk" ? "dropcap " : ""}text-xl leading-[1.8] text-ink/85`}>{tr(intro)}</p>}
         {sections.map((s) => (
           <section key={s.id} id={s.id} className="scroll-mt-28">
             <h2>{tr(s.h)}</h2>

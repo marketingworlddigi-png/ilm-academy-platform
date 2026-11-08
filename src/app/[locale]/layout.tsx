@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Amiri, Instrument_Sans, Instrument_Serif, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { dirOf, htmlLangOf, isLocale, locales } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/t";
 import { robotsForLocale } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: "Ilm Academy Platform", template: "%s | Ilm Academy Platform" },
-    description: "Multi-academy education marketplace and LMS.",
+    description: isLocale(locale) ? getT(locale)("Multi-academy education marketplace and LMS.") : "Multi-academy education marketplace and LMS.",
     ...(isLocale(locale) ? { robots: robotsForLocale(locale) } : {}),
   };
 }
