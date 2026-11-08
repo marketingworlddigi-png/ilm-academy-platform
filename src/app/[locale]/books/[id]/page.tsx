@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
+import { getT, msg } from "@/lib/i18n/t";
 import { alternatesFor } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { idSchema } from "@/modules/catalog/schemas";
@@ -14,8 +15,8 @@ import { JsonLd } from "@/components/json-ld";
 export const revalidate = 300;
 
 const LICENSE_LABEL: Record<string, string> = {
-  original_work: "Original work", explicit_permission: "Used with the copyright holder's permission", public_domain: "Public domain",
-  open_license: "Open licence", commercial_license: "Commercially licensed", unknown: "Licence on file",
+  original_work: msg("Original work"), explicit_permission: msg("Used with the copyright holder's permission"), public_domain: msg("Public domain"),
+  open_license: msg("Open licence"), commercial_license: msg("Commercially licensed"), unknown: msg("Licence on file"),
 };
 
 const load = (id: string) => (idSchema.safeParse(id).success ? getBook(createPublicClient(), id) : Promise.resolve(null));
@@ -25,14 +26,15 @@ const titleOf = (b: { title: string; title_ur: string | null; title_ar: string |
 export async function generateMetadata({ params }: PageProps<"/[locale]/books/[id]">): Promise<Metadata> {
   const { locale, id } = await params;
   if (!isLocale(locale)) return {};
+  const t = getT(locale);
   const book = await load(id);
-  if (!book) return { title: "Not found", robots: { index: false } };
+  if (!book) return { title: t("Not found"), robots: { index: false } };
   const title = titleOf(book, locale);
-  const description = (book.description ?? `${title}${book.author ? ` by ${book.author}` : ""}. Details, edition and licence information.`).slice(0, 160);
+  const description = (book.description ?? (book.author ? t("{title} by {author}. Details, edition and licence information.", { title, author: book.author }) : t("{title}. Details, edition and licence information.", { title }))).slice(0, 160);
   const cover = coverPublicUrl(book.cover_path, book.updated_at);
   const path = href(locale, `/books/${book.id}`);
   return {
-    title: book.author ? `${title} by ${book.author}` : title,
+    title: book.author ? t("{title} by {author}", { title, author: book.author }) : title,
     description,
     alternates: alternatesFor(locale, `/books/${book.id}`),
     openGraph: { type: "book", title, description, url: absoluteUrl(path), ...(cover ? { images: [{ url: cover }] } : {}) },
@@ -42,11 +44,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/books/[i
 export default async function BookPage({ params }: PageProps<"/[locale]/books/[id]">) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
+  const t = getT(locale);
+  const stop = locale === "ur-pk" ? "\u06d4" : ".";
   const book = await load(id);
   if (!book) notFound();
   const title = titleOf(book, locale);
   const cover = coverPublicUrl(book.cover_path, book.updated_at);
-  const crumbs: Crumb[] = [{ label: "Home", path: href(locale) }, { label: "Library", path: href(locale, "/library") }];
+  const crumbs: Crumb[] = [{ label: t("Home"), path: href(locale) }, { label: t("Library"), path: href(locale, "/library") }];
   if (book.board) {
     const bp = `/library/${book.board.slug}`;
     crumbs.push({ label: nameFor(book.board, locale), path: href(locale, bp) });
@@ -59,8 +63,8 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
   crumbs.push({ label: title, path: href(locale, `/books/${book.id}`) });
 
   const facts: [string, string | number | null][] = [
-    ["Author", book.author], ["Publisher", book.publisher], ["Edition", book.edition],
-    ["Language", book.language], ["Year", book.publication_year], ["Type", book.kind],
+    [t("Author"), book.author], [t("Publisher"), book.publisher], [t("Edition"), book.edition],
+    [t("Language"), book.language], [t("Year"), book.publication_year], [t("Type"), book.kind],
   ];
 
   return (
@@ -70,7 +74,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
         <div>
           {cover
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={cover} alt={`Cover of ${title}`} width={220} height={300} className="w-full max-w-[220px] rounded-[14px] border border-line object-cover shadow-sm" />
+            ? <img src={cover} alt={t("Cover of {title}", { title })} width={220} height={300} className="w-full max-w-[220px] rounded-[14px] border border-line object-cover shadow-sm" />
             : <div aria-hidden="true" className="flex aspect-[3/4] w-full max-w-[220px] items-center justify-center rounded-[14px] border border-line bg-surface text-5xl font-bold text-primary">{title.slice(0, 1)}</div>}
         </div>
         <div>
@@ -79,24 +83,25 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
           {book.description && <p className="mt-6 whitespace-pre-line">{book.description}</p>}
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {facts.filter(([, v]) => v).map(([k, v]) => (<div key={k} className="contents"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>))}
-            <dt className="text-muted">Access</dt><dd>{book.access_tier === "free" ? "Free" : book.access_tier}</dd>
+            <dt className="text-muted">{t("Access")}</dt><dd>{book.access_tier === "free" ? t("Free") : book.access_tier === "premium" ? t("Premium") : book.access_tier === "academy" ? t("Academy members") : book.access_tier}</dd>
           </dl>
           {book.info && (
-            <ReadAction resourceId={book.id} accessTier={book.access_tier} allowOnlineView={book.info.allow_online_view} readHref={href(locale, `/books/${book.id}/read`)} pricingHref={href(locale, "/pricing")} />
+            <ReadAction resourceId={book.id} accessTier={book.access_tier} allowOnlineView={book.info.allow_online_view} readHref={href(locale, `/books/${book.id}/read`)} pricingHref={href(locale, "/pricing")}
+              labels={{ read: t("Read online"), academy: t("Academy members"), premium: t("Premium"), plans: t("See plans") }} />
           )}
           {book.official_source_url && !(book.has_file && book.info?.allow_online_view) && (
             <p className="mt-6">
-              <a className="btn btn-primary" href={book.official_source_url} target="_blank" rel="noopener noreferrer nofollow">Read on official website</a>
-              <span className="mt-2 block text-xs text-muted">Opens the publisher&apos;s own site in a new tab.</span>
+              <a className="btn btn-primary" href={book.official_source_url} target="_blank" rel="noopener noreferrer nofollow">{t("Read on official website")}</a>
+              <span className="mt-2 block text-xs text-muted">{t("Opens the publisher's own site in a new tab.")}</span>
             </p>
           )}
           {book.info && (
             <section className="mt-8 rounded-[14px] border border-line bg-surface p-4 text-sm">
-              <h2 className="font-semibold">Licence</h2>
-              <p className="mt-1 text-muted">{LICENSE_LABEL[book.info.license_type] ?? "Licence on file"}.{book.info.attribution_text ? ` ${book.info.attribution_text}` : ""}</p>
+              <h2 className="font-semibold">{t("Licence")}</h2>
+              <p className="mt-1 text-muted">{t(LICENSE_LABEL[book.info.license_type] ?? "Licence on file")}{stop}{book.info.attribution_text ? ` ${book.info.attribution_text}` : ""}</p>
               <p className="mt-1 text-muted">
-                {book.info.allow_online_view ? "Online reading is permitted." : "Online reading is not permitted."}{" "}
-                {book.info.allow_download ? "Downloading is permitted." : "Downloading is not permitted."}
+                {book.info.allow_online_view ? t("Online reading is permitted.") : t("Online reading is not permitted.")}{" "}
+                {book.info.allow_download ? t("Downloading is permitted.") : t("Downloading is not permitted.")}
               </p>
             </section>
           )}

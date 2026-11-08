@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type ContentsItem = { id: string; href: string; latin: string; note: string; ur?: string | null };
+export type ContentsItem = { id: string; href: string; latin: string; note: string; native?: string | null; nativeLang?: "ur" | "ar" };
 
 /** Darajat laid out like the fihrist of a printed kitab: numeral, name, dotted leader, Urdu name. */
 export function DarjaContents({ items }: { items: ContentsItem[] }) {
@@ -16,7 +16,7 @@ export function DarjaContents({ items }: { items: ContentsItem[] }) {
               <span className="block text-xs text-muted">{it.note}</span>
             </span>
             <span aria-hidden="true" className="leader" />
-            {it.ur && <span lang="ur" dir="rtl" className="urdu shrink-0 whitespace-nowrap text-2xl font-bold text-primary-dark">{it.ur}</span>}
+            {it.native && <span lang={it.nativeLang ?? "ur"} dir="rtl" className={`${it.nativeLang === "ar" ? "arabic-title" : "urdu"} shrink-0 whitespace-nowrap text-2xl font-bold text-primary-dark`}>{it.native}</span>}
           </Link>
         </li>
       ))}

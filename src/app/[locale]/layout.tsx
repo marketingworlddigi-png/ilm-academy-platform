@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Amiri, Instrument_Sans, Instrument_Serif, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Amiri, Instrument_Sans, Instrument_Serif, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { dirOf, htmlLangOf, isLocale, locales } from "@/lib/i18n/config";
 import { robotsForLocale } from "@/lib/seo";
@@ -11,6 +11,8 @@ import "../globals.css";
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans-body", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif-display", display: "swap" });
 const urdu = Noto_Nastaliq_Urdu({ subsets: ["arabic"], variable: "--font-urdu", display: "swap", preload: false });
+// Arabic body text: Noto Naskh Arabic is the common, highly legible Naskh for interfaces; Amiri (classical Naskh) is kept for headings and book titles.
+const naskh = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-naskh", display: "swap", preload: false });
 const amiri = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"], variable: "--font-amiri", display: "swap", preload: false });
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }));
@@ -31,7 +33,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={htmlLangOf(locale)} dir={dirOf(locale)} className={`${sans.variable} ${serif.variable} ${urdu.variable} ${amiri.variable}`}>
+    <html lang={htmlLangOf(locale)} dir={dirOf(locale)} className={`${sans.variable} ${serif.variable} ${urdu.variable} ${naskh.variable} ${amiri.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <SiteHeader locale={locale} />
         <div className="flex-1">{children}</div>

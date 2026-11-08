@@ -56,7 +56,19 @@ h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; lett
 h1 { line-height: 1.02; }
 /* Nastaliq sits low and tall: it needs generous line height. Arabic uses Amiri, which also carries Latin fallbacks. */
 html[lang^="ur"] body { font-family: var(--font-urdu), var(--font-sans-body), serif; line-height: 2.1; }
-html[lang^="ar"] body { font-family: var(--font-amiri), var(--font-sans-body), serif; line-height: 1.9; }
+html[lang^="ar"] body { font-family: var(--font-naskh), var(--font-amiri), var(--font-sans-body), sans-serif; line-height: 1.85; }
+/* Form controls do not inherit the page font by default; without this the inputs would fall back to a system face. */
+html[lang^="ur"] :is(input, textarea, select, button), html[lang^="ar"] :is(input, textarea, select, button) { font-family: inherit; }
+/* Arabic-script text must never be letter-spaced or upper-cased: tracking breaks the joined letters. */
+html[lang^="ur"] *, html[lang^="ar"] * { letter-spacing: 0 !important; text-transform: none !important; }
+/* The native-script line above a page title repeats the title once the whole page is in that script. */
+html[lang^="ur"] .hero-native, html[lang^="ar"] .hero-native { display: none; }
+/* Nastaliq is drawn small for its font-size; keep the smallest text legible. */
+html[lang^="ur"] .text-xs { font-size: 0.9rem; }
+html[lang^="ur"] .text-sm { font-size: 1.02rem; }
+html[lang^="ur"] .prose-ilm p { font-size: 1.15rem; line-height: 2.25; }
+html[lang^="ar"] .text-xs { font-size: 0.8rem; }
+html[lang^="ar"] .prose-ilm p { font-size: 1.15rem; line-height: 2; }
 html[lang^="ur"] :is(h1, h2, .font-display) { font-family: var(--font-urdu), serif; font-weight: 700; letter-spacing: 0; line-height: 1.8; }
 html[lang^="ar"] :is(h1, h2, .font-display) { font-family: var(--font-amiri), serif; font-weight: 700; letter-spacing: 0; line-height: 1.6; }
 .urdu { font-family: var(--font-urdu), serif; line-height: 2.1; }

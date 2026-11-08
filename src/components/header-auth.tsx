@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/[locale]/actions";
 
+export type AuthLabels = { myLearning: string; signOut: string; signIn: string; start: string };
+
 // The header lives in the layout and stays static so public pages remain cacheable. Whether someone is signed in is read in
 // the browser from the session cookie. This only chooses which links to show; every protected page and action still checks the
 // session on the server.
-export function HeaderAuth({ locale, accountHref, loginHref, signupHref }: { locale: string; accountHref: string; loginHref: string; signupHref: string }) {
+export function HeaderAuth({ locale, labels, accountHref, loginHref, signupHref }: { locale: string; labels: AuthLabels; accountHref: string; loginHref: string; signupHref: string }) {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -24,18 +26,18 @@ export function HeaderAuth({ locale, accountHref, loginHref, signupHref }: { loc
   if (signedIn) {
     return (
       <>
-        <Link href={accountHref} className="btn btn-ghost">My learning</Link>
+        <Link href={accountHref} className="btn btn-ghost">{labels.myLearning}</Link>
         <form action={signOut}>
           <input type="hidden" name="locale" value={locale} />
-          <button type="submit" className="btn btn-primary">Sign out</button>
+          <button type="submit" className="btn btn-primary">{labels.signOut}</button>
         </form>
       </>
     );
   }
   return (
     <>
-      <Link href={loginHref} className="btn btn-ghost">Sign in</Link>
-      <Link href={signupHref} className="btn btn-primary">Start learning free</Link>
+      <Link href={loginHref} className="btn btn-ghost">{labels.signIn}</Link>
+      <Link href={signupHref} className="btn btn-primary">{labels.start}</Link>
     </>
   );
 }

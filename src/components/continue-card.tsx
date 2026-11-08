@@ -7,7 +7,13 @@ type Resume = { title: string; academy: string; href: string; percent: number; d
 
 // The homepage is cached and shared, so this card is filled in the browser from the learner's own progress rows
 // (row-level security returns only their own). Visitors who are not signed in see the sign-up prompt instead.
-export function ContinueCard({ locale, signupHref, libraryHref }: { locale: string; signupHref: string; libraryHref: string }) {
+export type ContinueLabels = {
+  freeWithAccount: string; startFirst: string; perks: [string, string, string]; createFree: string; browse: string;
+  continueLearning: string; courseProgress: string; progressLine: string; resume: string;
+};
+
+// progressLine is a template with {done}, {total} and {percent}.
+export function ContinueCard({ locale, signupHref, libraryHref, labels }: { locale: string; signupHref: string; libraryHref: string; labels: ContinueLabels }) {
   const [state, setState] = useState<"loading" | "guest" | "empty" | Resume>("loading");
 
   useEffect(() => {
@@ -36,26 +42,24 @@ export function ContinueCard({ locale, signupHref, libraryHref }: { locale: stri
   if (state === "guest" || state === "empty") {
     return (
       <div className={shell}>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">{state === "guest" ? "Free with an account" : "Start your first lesson"}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">{state === "guest" ? labels.freeWithAccount : labels.startFirst}</p>
         <ul className="mt-3 space-y-1.5 text-sm text-muted">
-          <li>Every book and course marked Free</li>
-          <li>Your progress saved on every device</li>
-          <li>Premium whenever you are ready</li>
+          {labels.perks.map((p) => <li key={p}>{p}</li>)}
         </ul>
-        <Link href={state === "guest" ? signupHref : libraryHref} className="btn btn-primary mt-4 w-full">{state === "guest" ? "Create free account" : "Browse the library"}</Link>
+        <Link href={state === "guest" ? signupHref : libraryHref} className="btn btn-primary mt-4 w-full">{state === "guest" ? labels.createFree : labels.browse}</Link>
       </div>
     );
   }
   return (
     <div className={shell}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">Continue learning</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">{labels.continueLearning}</p>
       <p className="mt-2 font-semibold leading-snug">{state.title}</p>
       <p className="text-sm text-muted">{state.academy}</p>
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent} aria-label="Course progress" className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent} aria-label={labels.courseProgress} className="mt-4 h-2 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-primary" style={{ width: `${state.percent}%` }} />
       </div>
-      <p className="mt-1 text-xs text-muted">{state.done} of {state.total} lessons · {state.percent}%</p>
-      <Link href={state.href} className="btn btn-primary mt-4 w-full">Resume</Link>
+      <p className="mt-1 text-xs text-muted">{labels.progressLine.replace("{done}", String(state.done)).replace("{total}", String(state.total)).replace("{percent}", String(state.percent))}</p>
+      <Link href={state.href} className="btn btn-primary mt-4 w-full">{labels.resume}</Link>
     </div>
   );
 }

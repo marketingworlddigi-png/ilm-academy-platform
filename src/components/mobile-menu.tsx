@@ -1,14 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { HeaderAuth } from "./header-auth";
+import { HeaderAuth, type AuthLabels } from "./header-auth";
+import { LocaleSwitch } from "./locale-switch";
 
 type Item = { href: string; label: string };
-type Lang = { href: string; code: string; label: string; current: boolean };
+type Lang = { code: string; label: string };
+type Labels = AuthLabels & { menu: string; language: string };
 
 // Phone menu (below 768px): a button that opens a full-width panel. Esc closes, Tab stays inside the panel, focus returns to the button.
-export function MobileMenu({ locale, nav, langs, accountHref, loginHref, signupHref }: {
-  locale: string; nav: Item[]; langs: Lang[]; accountHref: string; loginHref: string; signupHref: string;
+export function MobileMenu({ locale, nav, langs, labels, accountHref, loginHref, signupHref }: {
+  locale: string; nav: Item[]; langs: Lang[]; labels: Labels; accountHref: string; loginHref: string; signupHref: string;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -37,24 +39,17 @@ export function MobileMenu({ locale, nav, langs, accountHref, loginHref, signupH
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
-        Menu
+        {labels.menu}
       </button>
       {open && (
-        <div ref={panel} id="mobile-menu" role="dialog" aria-label="Menu" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}
+        <div ref={panel} id="mobile-menu" role="dialog" aria-label={labels.menu} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}
           className="absolute inset-x-0 top-full z-40 border-b border-line bg-sheet px-5 pb-6 pt-2 shadow-lg">
-          <nav aria-label="Primary" className="flex flex-col">
+          <nav aria-label={labels.menu} className="flex flex-col">
             {nav.map((n) => <Link key={n.href} href={n.href} className="border-b border-line py-3.5 text-lg font-semibold text-ink">{n.label}</Link>)}
           </nav>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Language">
-            {langs.map((l) => (
-              <li key={l.code}>
-                <Link href={l.href} hrefLang={l.code} lang={l.code} aria-current={l.current ? "true" : undefined}
-                  className={`block rounded-full border px-4 py-2 text-sm ${l.current ? "border-primary bg-primary font-bold text-white" : "border-line text-muted"}`}>{l.label}</Link>
-              </li>
-            ))}
-          </ul>
+          <LocaleSwitch langs={langs} current={locale} variant="pills" label={labels.language} onPick={() => setOpen(false)} />
           <div className="mt-5 flex flex-col gap-2 [&_.btn]:w-full [&_form]:w-full" onClick={() => setOpen(false)}>
-            <HeaderAuth locale={locale} accountHref={accountHref} loginHref={loginHref} signupHref={signupHref} />
+            <HeaderAuth locale={locale} labels={labels} accountHref={accountHref} loginHref={loginHref} signupHref={signupHref} />
           </div>
         </div>
       )}

@@ -12,6 +12,12 @@ export function nameFor(n: Named, locale: Locale): string {
   return v || n.name_en;
 }
 
+/** Display name without the parenthetical or the school-system equivalent, in the visitor's language. */
+export function plainName(n: Named, locale: Locale): string {
+  const v = nameFor(n, locale);
+  return (locale === "en-pk" ? splitLevelName(v).latin : v).split("(")[0].trim();
+}
+
 export const BOOK_COLUMNS =
   "id, title, title_ur, title_ar, author, publisher, edition, language, publication_year, description, kind, access_tier, cover_path, updated_at, created_at, board_id, level_id, subject_id";
 

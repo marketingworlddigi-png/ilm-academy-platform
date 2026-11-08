@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 // Guests see "Create account"; signed-in visitors never do.
 type State = "guest" | "free" | "premium";
 
-export function FreePlanAction({ signupHref, learnHref }: { signupHref: string; learnHref: string }) {
+export function FreePlanAction({ signupHref, learnHref, labels }: { signupHref: string; learnHref: string; labels: { create: string; current: string; learn: string } }) {
   const [state, setState] = useState<State>("guest");
 
   useEffect(() => {
@@ -25,11 +25,11 @@ export function FreePlanAction({ signupHref, learnHref }: { signupHref: string; 
     return () => { alive = false; };
   }, []);
 
-  if (state === "guest") return <Button href={signupHref} variant="outline" className="mt-6">Create account</Button>;
+  if (state === "guest") return <Button href={signupHref} variant="outline" className="mt-6">{labels.create}</Button>;
   return (
     <>
-      {state === "free" && <p className="mt-6 text-sm font-semibold text-primary">Your current plan</p>}
-      <Button href={learnHref} variant="outline" className={state === "free" ? "mt-3" : "mt-6"}>Go to My learning</Button>
+      {state === "free" && <p className="mt-6 text-sm font-semibold text-primary">{labels.current}</p>}
+      <Button href={learnHref} variant="outline" className={state === "free" ? "mt-3" : "mt-6"}>{labels.learn}</Button>
     </>
   );
 }

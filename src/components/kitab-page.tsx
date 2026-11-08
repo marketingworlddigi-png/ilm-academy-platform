@@ -1,3 +1,6 @@
+import type { Locale } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/t";
+
 // A page of a classical kitab drawn in CSS: the matn (base text) framed in the centre, the sharh and hashiya (commentary) as
 // lines in the margins, a vermilion marginal number, and a gold back leaf. The verse is Quran 96:1, the first revelation.
 // The margin lines are deliberately abstract: no invented scholarly text.
@@ -11,7 +14,8 @@ function Margin({ side }: { side: "start" | "end" }) {
   );
 }
 
-export function KitabPage() {
+export function KitabPage({ locale }: { locale: Locale }) {
+  const t = getT(locale);
   return (
     <figure className="relative mx-auto w-full max-w-[25rem]">
       <div aria-hidden="true" className="drift absolute -inset-10 rounded-full bg-gold/20 blur-3xl" />
@@ -32,9 +36,9 @@ export function KitabPage() {
               <Margin side="end" />
             </div>
             <div className="mt-4 flex items-center justify-between text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-gold-deep">
-              <span>Matn</span>
-              <span className="font-display text-base normal-case tracking-normal text-vermilion">Sūrat al-ʿAlaq · 96:1</span>
-              <span>Sharh</span>
+              <span>{t("Matn")}</span>
+              <span className="font-display text-base normal-case tracking-normal text-vermilion">{t("Sūrat al-ʿAlaq · 96:1")}</span>
+              <span>{t("Sharh")}</span>
             </div>
           </div>
         </div>
@@ -42,9 +46,9 @@ export function KitabPage() {
         <span aria-hidden="true" className="absolute -top-1 end-8 h-12 w-4 bg-vermilion [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]" />
       </div>
       </div>
-      <span aria-hidden="true" className="float-y-b absolute -start-6 top-24 hidden items-center gap-2 rounded-full border border-gold/40 bg-primary-dark/80 px-3 py-1.5 text-xs font-semibold text-gold backdrop-blur sm:flex"><i className="h-1.5 w-1.5 rounded-full bg-gold" />Hashiya</span>
-      <span aria-hidden="true" className="float-y absolute -end-8 top-[46%] hidden items-center gap-2 rounded-full border border-gold/40 bg-primary-dark/80 px-3 py-1.5 text-xs font-semibold text-gold backdrop-blur sm:flex"><i className="h-1.5 w-1.5 rounded-full bg-gold" />Sharh</span>
-      <figcaption className="mt-7 text-center text-sm text-white/70">Matn in the centre, sharh in the margins: the way every kitab is laid out.</figcaption>
+      <span aria-hidden="true" className="float-y-b absolute -start-6 top-24 hidden items-center gap-2 rounded-full border border-gold/40 bg-primary-dark/80 px-3 py-1.5 text-xs font-semibold text-gold backdrop-blur sm:flex"><i className="h-1.5 w-1.5 rounded-full bg-gold" />{t("Hashiya")}</span>
+      <span aria-hidden="true" className="float-y absolute -end-8 top-[46%] hidden items-center gap-2 rounded-full border border-gold/40 bg-primary-dark/80 px-3 py-1.5 text-xs font-semibold text-gold backdrop-blur sm:flex"><i className="h-1.5 w-1.5 rounded-full bg-gold" />{t("Sharh")}</span>
+      <figcaption className="mt-7 text-center text-sm text-white/70">{t("Matn in the centre, sharh in the margins: the way every kitab is laid out.")}</figcaption>
     </figure>
   );
 }
