@@ -27,14 +27,17 @@ export async function login(fd: FormData) {
 export async function signup(fd: FormData) {
   const l = loc(fd);
   const next = fd.get("next") ? postLoginPath(l, fd.get("next")) : undefined;
-  const parsed = signupSchema.safeParse({ fullName: fd.get("fullName"), email: fd.get("email"), password: fd.get("password") });
+  const parsed = signupSchema.safeParse({
+    fullName: fd.get("fullName"), email: fd.get("email"), phone: fd.get("phone") ?? undefined, country: fd.get("country"),
+    level: fd.get("level"), password: fd.get("password"), confirm: fd.get("confirm"),
+  });
   if (!parsed.success) back(l, "/signup", parsed.error.issues[0].message, next);
-  const { fullName, email, password } = parsed.data!;
+  const { fullName, email, phone, country, level, password } = parsed.data!;
   const supabase = await createClient();
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { error } = await supabase.auth.signUp({
     email, password,
-    options: { data: { full_name: fullName }, emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(postLoginPath(l, next))}` },
+    options: { data: { full_name: fullName, phone, country, study_level: level }, emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(postLoginPath(l, next))}` },
   });
   if (error) back(l, "/signup", error.message, next);
   redirect(`${href(l, "/login")}?notice=${encodeURIComponent(msg("Check your email to confirm your account, then sign in."))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);

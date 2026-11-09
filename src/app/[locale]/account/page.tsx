@@ -8,6 +8,8 @@ import { Arrow } from "@/lib/i18n/rich";
 import { fmtDate, msg } from "@/lib/i18n/format";
 import { Badge, Button, Card, EmptyState, ProgressBar, StatCard } from "@/components/ui";
 import { signOut, updateName } from "../actions";
+import { COUNTRIES, NEW_LEVEL_LABEL, UNSURE_LEVEL_LABEL } from "@/lib/auth/registration";
+import { STAGES } from "@/content/site-pages";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
@@ -53,6 +55,16 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
     return { ...c, percent: r?.percent ?? 0, done: r?.completed_lessons ?? 0, total: r?.total_lessons ?? 0 };
   }));
   const fmt = (d: string) => fmtDate(locale, d, "long", "Asia/Karachi");
+
+  // What the student entered when registering. It lives in the auth metadata, so older accounts simply show nothing.
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const countryName = COUNTRIES.find((c) => c[0] === meta.country)?.[1];
+  const stage = STAGES.find((st) => st.n === meta.study_level);
+  const levelText = meta.study_level === "new" ? t(NEW_LEVEL_LABEL) : meta.study_level === "unsure" ? t(UNSURE_LEVEL_LABEL) : stage ? `${t(stage.years)}: ${t(stage.title)}` : null;
+  const registered: Array<[string, string]> = [];
+  if (typeof meta.phone === "string" && meta.phone) registered.push([msg("WhatsApp number"), meta.phone]);
+  if (countryName) registered.push([msg("Country"), t(countryName)]);
+  if (levelText) registered.push([msg("Study stage"), levelText]);
 
   return (
     <main>
@@ -106,6 +118,11 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
             </ul>
           </Card>
           <Card className="p-5">
+            {registered.length > 0 && (
+              <dl className="mb-5 grid gap-x-6 gap-y-3 border-b border-line pb-5 sm:grid-cols-3">
+                {registered.map(([k, v]) => (<div key={k}><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{t(k)}</dt><dd className="mt-1 text-sm" dir="auto">{v}</dd></div>))}
+              </dl>
+            )}
             <form action={updateName} className="flex flex-wrap items-end gap-3">
               <input type="hidden" name="locale" value={locale} />
               <div className="min-w-48 flex-1"><label className="label" htmlFor="fullName">{t("Your name")}</label>
