@@ -4,15 +4,16 @@
    Gold-deep is the only gold safe as text on parchment; bright gold is for fills, rules and text on dark lapis.
    The older names (paper, ink-soft, brand, accent) stay as aliases so every existing page takes the new theme. */
 :root {
-  --ink: #151826;
-  --primary: #0f5a43;
-  --primary-dark: #0a3a2c;
-  --gold: #e3b94d;
-  --gold-deep: #8a6210;
-  --vermilion: #b4412b;
-  --surface: #f6efdd;
-  --paper: #fffcf3;
-  --line: #e3d8bc;
+  --ink: #14192b;
+  --primary: #0c6a7a;
+  --primary-dark: #08323f;
+  --gold: #f5a623;
+  --gold-deep: #9a5a00;
+  --vermilion: #d23a50;
+  --plum: #7b2d83;
+  --surface: #fbf3e8;
+  --paper: #fffdf8;
+  --line: #eadccb;
   --muted: #585a68;
   --danger: #a32222;
   --radius-sm: 10px;
@@ -27,13 +28,14 @@
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-vermilion: var(--vermilion);
+  --color-plum: var(--plum);
   --color-surface: var(--surface);
   --color-paper: var(--surface);
   --color-sheet: var(--paper);
   --color-line: var(--line);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
-  --color-paper-2: #efe5cc;
+  --color-paper-2: #f4e6d2;
   --color-ink-soft: var(--muted);
   --color-brand: var(--primary);
   --color-brand-ink: #ffffff;
@@ -86,17 +88,19 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 /* Midnight-lapis band: deep blue with pooled gold and blue light and a fine film grain. Replaces the old tiled pattern everywhere. */
 .khatam {
   position: relative;
-  background-color: #062a20;
+  background-color: #082f3b;
   background-image:
-    radial-gradient(38rem 26rem at 8% 0%, rgba(227,185,77,.14), transparent 70%),
-    radial-gradient(46rem 32rem at 100% 100%, rgba(36,148,108,.30), transparent 70%),
+    radial-gradient(40rem 28rem at 4% 0%, rgba(123,45,131,.34), transparent 70%),
+    radial-gradient(34rem 26rem at 96% 2%, rgba(210,58,80,.28), transparent 70%),
+    radial-gradient(36rem 24rem at 0% 100%, rgba(245,166,35,.12), transparent 70%),
+    radial-gradient(46rem 32rem at 100% 100%, rgba(40,170,180,.34), transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .khatam-soft { background-image: none; }
 
 /* Gold that catches the light: animated sheen across text. */
 .gold-shimmer {
-  background: linear-gradient(100deg, #b98a24 0%, #f6dc8d 28%, #e3b94d 45%, #fff2c2 55%, #d6a63a 72%, #b98a24 100%);
+  background: linear-gradient(100deg, #c97d0a 0%, #ffd98a 28%, #f5a623 45%, #fff0c9 55%, #e8951a 72%, #c97d0a 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: sheen 6s ease-in-out infinite;
@@ -128,7 +132,7 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 @keyframes spin-ang { to { --ang: 360deg; } }
 .gold-border::before {
   content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--ang), transparent 0 55%, var(--gold) 80%, #fff2c2 90%, transparent 100%);
+  background: conic-gradient(from var(--ang), transparent 0 55%, var(--gold) 80%, #fff0c9 90%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: spin-ang 6s linear infinite;
@@ -149,7 +153,7 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-ghost:hover { border-color: var(--muted); }
 .field { width: 100%; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: .65rem .8rem; font-size: 1rem; }
-.field:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(15,90,67,.16); }
+.field:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(12,106,122,.16); }
 .label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
 
 /* Motion: a staggered rise on load for the hero, and a scroll-linked reveal where the browser supports it (otherwise content simply shows). */
@@ -170,10 +174,10 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .settle { animation: settle 1s cubic-bezier(.2,.7,.2,1) .25s both; transform: rotate(-1.5deg); }
 
 /* Inner-page hero: the midnight band with one large turning gold rosette, a bigger display title and a gold base line. */
-.page-hero { overflow: hidden; border-bottom: 1px solid rgba(227,185,77,.35); }
+.page-hero { overflow: hidden; border-bottom: 1px solid rgba(245,166,35,.35); }
 .page-hero::before {
   content: ""; position: absolute; inset-inline-end: -9rem; top: 50%; width: 36rem; height: 36rem; margin-top: -18rem; pointer-events: none; opacity: .4;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23e3b94d' stroke-width='.6'%3E%3Ccircle cx='100' cy='100' r='97' stroke-opacity='.5'/%3E%3Ccircle cx='100' cy='100' r='92' stroke-opacity='.25'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7' transform='rotate(45 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(22.5 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(67.5 100 100)'/%3E%3Ccircle cx='100' cy='100' r='40' stroke-opacity='.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23f5a623' stroke-width='.6'%3E%3Ccircle cx='100' cy='100' r='97' stroke-opacity='.5'/%3E%3Ccircle cx='100' cy='100' r='92' stroke-opacity='.25'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7' transform='rotate(45 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(22.5 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(67.5 100 100)'/%3E%3Ccircle cx='100' cy='100' r='40' stroke-opacity='.4'/%3E%3C/svg%3E") center / contain no-repeat;
   animation: spin-slow 160s linear infinite;
 }
 .page-hero > div { position: relative; padding-block: 3.5rem 4rem; }
@@ -181,9 +185,11 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .page-hero p[lang] { font-size: clamp(2rem, 4.4vw, 3.25rem); }
 
 /* Library tiles that turn emerald on hover. */
-.tile { position: relative; overflow: hidden; transition: background-color .35s, border-color .35s, transform .35s, box-shadow .35s; }
+.tile { --tile: var(--primary-dark); position: relative; overflow: hidden; transition: background-color .35s, border-color .35s, transform .35s, box-shadow .35s; }
 .tile::after { content: ""; position: absolute; inset-inline-end: -2.5rem; bottom: -2.5rem; width: 9rem; height: 9rem; border: 1px solid var(--gold); opacity: 0; transform: rotate(45deg) scale(.6); transition: opacity .35s, transform .5s; }
-.tile:hover, .tile:focus-visible { background-color: var(--primary-dark); border-color: var(--primary-dark); box-shadow: 0 24px 44px -24px rgba(6,42,32,.7); }
+.tile::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 4px; background: var(--tile); }
+.tile .tile-glyph { color: var(--tile); }
+.tile:hover, .tile:focus-visible { background-color: var(--tile); border-color: var(--tile); box-shadow: 0 24px 44px -24px rgba(8,47,59,.7); }
 .tile:hover::after, .tile:focus-visible::after { opacity: .55; transform: rotate(45deg) scale(1); }
 .tile:hover .tile-ink, .tile:focus-visible .tile-ink { color: #fff; }
 .tile:hover .tile-gold, .tile:focus-visible .tile-gold { color: var(--gold); }

@@ -5,7 +5,7 @@ import { getT, msg } from "@/lib/i18n/t";
 export function GeoStar({ className = "", spin = "spin-slow" }: { className?: string; spin?: "spin-slow" | "spin-slower" | "" }) {
   const sq = (r: number) => <rect x={100 - r} y={100 - r} width={r * 2} height={r * 2} />;
   return (
-    <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="#e3b94d" strokeWidth="0.6" vectorEffect="non-scaling-stroke" className={`${spin} pointer-events-none select-none ${className}`}>
+    <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="#f5a623" strokeWidth="0.6" vectorEffect="non-scaling-stroke" className={`${spin} pointer-events-none select-none ${className}`}>
       <g style={{ vectorEffect: "non-scaling-stroke" }}>
         <circle cx="100" cy="100" r="97" strokeOpacity=".5" />
         <circle cx="100" cy="100" r="92" strokeOpacity=".25" />
@@ -13,7 +13,7 @@ export function GeoStar({ className = "", spin = "spin-slow" }: { className?: st
         <g strokeOpacity=".5" transform="rotate(22.5 100 100)">{sq(52)}<g transform="rotate(45 100 100)">{sq(52)}</g></g>
         <circle cx="100" cy="100" r="40" strokeOpacity=".4" />
         <g strokeOpacity=".35"><g transform="rotate(0 100 100)">{sq(28)}</g><g transform="rotate(45 100 100)">{sq(28)}</g></g>
-        <circle cx="100" cy="100" r="3" fill="#e3b94d" stroke="none" />
+        <circle cx="100" cy="100" r="3" fill="#f5a623" stroke="none" />
       </g>
     </svg>
   );

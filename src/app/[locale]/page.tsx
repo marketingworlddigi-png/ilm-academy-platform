@@ -44,8 +44,8 @@ const FAQ = [
 
 const AUDIENCES = [
   { word: "طالب", title: msg("Madrasa students"), text: msg("Follow your own board's syllabus year by year, with the books, notes and lessons for your darja together in one place."), path: "/library", tone: "bg-primary-dark text-white", sub: "text-white/75", mark: "text-gold" },
-  { word: "متعلّم", title: msg("Part-time learners"), text: msg("Study in the evening or at the weekend. Lessons are short, progress is saved, and a weekly plan fits study around work."), path: "/guides/a-weekly-timetable-for-part-time-students", tone: "bg-primary text-white", sub: "text-white/80", mark: "text-gold" },
-  { word: "مبتدئ", title: msg("Adults starting again"), text: msg("Begin from the language. The subject guides start with sarf and nahw, and the study guides explain how a kitab is read."), path: "/subjects", tone: "bg-gold/35 text-ink", sub: "text-ink/75", mark: "text-primary-dark" },
+  { word: "متعلّم", title: msg("Part-time learners"), text: msg("Study in the evening or at the weekend. Lessons are short, progress is saved, and a weekly plan fits study around work."), path: "/guides/a-weekly-timetable-for-part-time-students", tone: "bg-plum text-white", sub: "text-white/80", mark: "text-gold" },
+  { word: "مبتدئ", title: msg("Adults starting again"), text: msg("Begin from the language. The subject guides start with sarf and nahw, and the study guides explain how a kitab is read."), path: "/subjects", tone: "bg-gold/40 text-ink", sub: "text-ink/75", mark: "text-vermilion" },
   { word: "مدرّس", title: msg("Teachers and madaris"), text: msg("Publish your courses, manage your students and keep your academy separate from every other."), path: "/for-academies", tone: "bg-sheet text-ink", sub: "text-muted", mark: "text-vermilion" },
 ] as const;
 
@@ -56,6 +56,9 @@ const BENTO = [
   "lg:col-span-4", "lg:col-span-4", "lg:col-span-4",
   "lg:col-span-6", "col-span-2 lg:col-span-6",
 ] as const;
+
+// One hue per tile (teal, coral, plum, blue) so the mosaic is colourful without any two neighbours matching.
+const TILE_HUES = ["#0c6a7a", "#c93349", "#7b2d83", "#1b5e9b"] as const;
 
 const TRUST = [
   [msg("Permission on record"), msg("A book is listed only when its licence or publisher permission is recorded.")],
@@ -191,7 +194,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <section className="reveal mx-auto max-w-6xl px-5 py-20">
         <p className={EYEBROW}>{t("Who it is for")}</p>
         <h2 className="mt-2 max-w-3xl text-4xl sm:text-6xl">{rich(t("A place for *every kind of student.*"), "text-primary")}</h2>
-        <ul className="mt-10 grid overflow-hidden rounded-[14px] border border-line shadow-[0_30px_60px_-40px_rgba(6,42,32,0.6)] sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid overflow-hidden rounded-[14px] border border-line shadow-[0_30px_60px_-40px_rgba(8,47,59,0.6)] sm:grid-cols-2 lg:grid-cols-4">
           {AUDIENCES.map((a) => (
             <li key={a.path} className={`group relative flex ${a.tone}`}>
               <Link href={href(locale, a.path)} className="relative flex w-full flex-col p-7 pb-8 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold">
@@ -222,9 +225,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               return (
                 <li key={s.slug} className={BENTO[i]}>
                   <Link href={href(locale, `/subjects/${s.slug}`)}
+                    style={big ? undefined : ({ "--tile": TILE_HUES[i % TILE_HUES.length] } as React.CSSProperties)}
                     className={`${big ? "khatam overflow-hidden text-white" : "tile border border-line bg-sheet"} group relative flex h-full min-h-[11rem] flex-col justify-between rounded-[12px] p-5 sm:p-6 ${big ? "lg:min-h-[23rem] lg:p-9" : ""}`}>
                     {big && <GeoStar className="absolute -end-20 -top-20 h-80 w-80 opacity-40" />}
-                    <span aria-hidden="true" lang="ar" dir="rtl" className={`arabic-title relative text-start leading-none ${big ? "gold-shimmer text-[clamp(5rem,9vw,8rem)]" : "tile-gold text-5xl text-primary-dark sm:text-6xl"}`}>{s.ar}</span>
+                    <span aria-hidden="true" lang="ar" dir="rtl" className={`arabic-title relative text-start leading-none ${big ? "gold-shimmer text-[clamp(5rem,9vw,8rem)]" : "tile-gold tile-glyph text-5xl sm:text-6xl"}`}>{s.ar}</span>
                     <span className="relative mt-6 block">
                       <span className={`font-display block ${big ? "text-4xl" : "tile-ink text-2xl"}`}>{subjectName(s, locale)}</span>
                       <span className={`mt-1 block text-sm leading-relaxed ${big ? "max-w-md text-white/75" : "tile-muted text-muted"}`}>{t(s.field)}</span>
@@ -342,7 +346,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <Link href={href(locale, "/how-it-works")} className="text-sm font-semibold text-primary hover:underline">{t("How it works")} <Arrow /></Link>
           </div>
         </div>
-        <div aria-hidden="true" className="float-y-b relative rounded-[14px] bg-sheet p-4 shadow-[0_50px_90px_-40px_rgba(6,42,32,0.75)] ring-1 ring-gold-deep/30">
+        <div aria-hidden="true" className="float-y-b relative rounded-[14px] bg-sheet p-4 shadow-[0_50px_90px_-40px_rgba(8,47,59,0.75)] ring-1 ring-gold-deep/30">
           <div className="flex gap-1.5 border-b border-line pb-3">
             <span className="h-2.5 w-2.5 rounded-full bg-vermilion/70" /><span className="h-2.5 w-2.5 rounded-full bg-gold" /><span className="h-2.5 w-2.5 rounded-full bg-primary/70" />
             <span className="ms-3 h-2.5 w-40 rounded-full bg-ink/10" />
@@ -520,7 +524,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           {plans.map((p) => {
             const best = p.duration_months === 12;
             return (
-              <li key={p.id} className={`relative flex flex-col rounded-[10px] border p-7 ${best ? "khatam gold-border border-primary-dark text-white shadow-[0_40px_80px_-30px_rgba(6,42,32,0.8)] md:-translate-y-3" : "border-line bg-sheet"}`}>
+              <li key={p.id} className={`relative flex flex-col rounded-[10px] border p-7 ${best ? "khatam gold-border border-primary-dark text-white shadow-[0_40px_80px_-30px_rgba(8,47,59,0.8)] md:-translate-y-3" : "border-line bg-sheet"}`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-lg font-semibold">{p.name}</h3>
                   {best && saving !== null && <Badge tone="gold">{t("Save ~{n}%", { n: saving })}</Badge>}

@@ -64,7 +64,7 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
             <ul className="grid gap-6 md:grid-cols-2">
               {boards.map((b, i) => (
                 <li key={b.id}>
-                  <Link href={href(locale, `/library/${b.slug}`)} className="khatam group relative flex h-full min-h-[18rem] flex-col overflow-hidden rounded-[10px] border border-primary-dark p-8 text-white shadow-[0_30px_60px_-34px_rgba(6,42,32,0.8)] transition-[transform,box-shadow] duration-300 hover:shadow-[0_40px_70px_-30px_rgba(6,42,32,0.95)] motion-safe:hover:-translate-y-1">
+                  <Link href={href(locale, `/library/${b.slug}`)} className="khatam group relative flex h-full min-h-[18rem] flex-col overflow-hidden rounded-[10px] border border-primary-dark p-8 text-white shadow-[0_30px_60px_-34px_rgba(8,47,59,0.8)] transition-[transform,box-shadow] duration-300 hover:shadow-[0_40px_70px_-30px_rgba(8,47,59,0.95)] motion-safe:hover:-translate-y-1">
                     <GeoStar className="absolute -end-16 -top-16 h-72 w-72 opacity-50 transition-opacity duration-500 group-hover:opacity-90" />
                     <span aria-hidden="true" className="gold-shimmer font-display relative text-7xl leading-none">{i + 1}</span>
                     <span className="font-display relative mt-6 block text-4xl leading-tight sm:text-5xl">{nameFor(b, locale)}</span>
