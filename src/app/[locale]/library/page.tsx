@@ -82,7 +82,7 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
         <aside className="mt-16 grid gap-6 rounded-[10px] border border-gold-deep/40 bg-sheet p-8 md:grid-cols-[1fr_auto] md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("Our promise on books")}</p>
-            <p className="font-display mt-2 text-3xl leading-snug">{t("If we cannot show the permission, we do not publish the book.")}</p>
+            <p className="font-display mt-2 text-3xl leading-snug">{t("If we cannot show the permission, we do not list the book.")}</p>
             <p className="mt-2 max-w-2xl text-muted">{t("Every title in the library carries a recorded licence or publisher permission. Read how that check works on the copyright page.")}</p>
           </div>
           <Link href={href(locale, "/copyright")} className="inline-flex items-center justify-center rounded-[6px] bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">{t("Copyright and permissions")}</Link>

@@ -39,7 +39,7 @@ export const CHROME: readonly Entry[] = [
   ["Create account", "اکاؤنٹ بنائیں", "إنشاء حساب"],
 
   // footer
-  ["The Darse Nizami syllabus, taught year by year. Books are published only where distribution permission is recorded.", "درسِ نظامی کا نصاب، سال بہ سال۔ کتابیں صرف اسی صورت شائع کی جاتی ہیں جب اشاعت کی اجازت درج ہو۔", "منهج الدرس النظامي، يُدرَّس سنةً بعد سنة. لا تُنشر الكتب إلا حيث تكون إجازة النشر موثَّقة."],
+  ["The Darse Nizami syllabus, taught year by year. Books are listed only where distribution permission is recorded.", "درسِ نظامی کا نصاب، سال بہ سال۔ کتابیں صرف اسی صورت درج کی جاتی ہیں جب تقسیم کی اجازت درج ہو۔", "منهج الدرس النظامي، يُدرَّس سنةً بعد سنة. لا تُدرَج الكتب إلا حيث يكون إذن التوزيع موثَّقًا."],
   ["Learn", "سیکھیں", "تعلّم"],
   ["Teach", "پڑھائیں", "درِّس"],
   ["Account", "اکاؤنٹ", "الحساب"],

@@ -61,9 +61,9 @@ export const FAQ_GROUPS: FaqGroup[] = [
     id: "books", title: msg("Books and permissions"),
     items: [
       { q: msg("Are the books free?"), a: msg("Some are free with an account and some are marked Premium. The access level is shown on every book.") },
-      { q: msg("How do you decide which books to publish?"), a: msg("A book is published only if a licence or publisher permission is recorded for it. If we cannot show the permission, we do not publish the book.") },
+      { q: msg("How do you decide which books to list?"), a: msg("A book is listed only if a licence or publisher permission is recorded for it. If we cannot show the permission, we do not list the book.") },
       { q: msg("Can I download a book?"), a: msg("Books are read in the browser reader. What a reader may do with a title is set by the permission on record for it.") },
-      { q: msg("Why is a book I want missing?"), a: msg("Usually because no distribution permission has been recorded for it yet. We would rather list fewer books than publish one we cannot show the permission for.") },
+      { q: msg("Why is a book I want missing?"), a: msg("Usually because no distribution permission has been recorded for it yet. We would rather list fewer books than include one we cannot show the permission for.") },
     ],
   },
   {

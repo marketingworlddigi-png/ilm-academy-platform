@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/copyrigh
   const t = getT(locale);
   return {
     title: t("Copyright and permissions: how books reach the library"),
-    description: t("Every book in the Ilm Academy library is published only after its licence or publisher permission is recorded. How we check, what the access levels mean and how to raise a concern."),
+    description: t("Every book in the Ilm Academy library is listed only after its licence or publisher permission is recorded. How we check, what the access levels mean and how to raise a concern."),
     alternates: alternatesFor(locale, "/copyright"),
   };
 }
@@ -25,10 +25,10 @@ const SECTIONS: GuideSection[] = [
   {
     id: "rule", h: msg("The rule we work by"),
     p: [
-      msg("A book is published in the library only when a licence or publisher permission for it is recorded. If the permission is missing, the book stays out of public view, however useful it might be."),
+      msg("A book is listed in the library only when a licence or publisher permission for it is recorded. If the permission is missing, the book stays out of public view, however useful it might be."),
       msg("This is enforced in the database, not just in editorial practice: the library queries return only those titles that carry a valid permission record."),
     ],
-    callout: { title: msg("In one line"), text: msg("If we cannot show the permission, we do not publish the book.") },
+    callout: { title: msg("In one line"), text: msg("If we cannot show the permission, we do not list the book.") },
   },
   {
     id: "types", h: msg("Kinds of permission"),

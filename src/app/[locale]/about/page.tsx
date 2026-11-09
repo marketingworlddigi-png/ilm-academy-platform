@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/about">)
 }
 
 const PRINCIPLES: Array<{ t: string; d: string }> = [
-  { t: msg("Permission before publication"), d: msg("A book enters the library only when a licence or publisher permission is on record. A shorter library with its permissions in order is better than a larger one built on guesswork.") },
+  { t: msg("Permission before listing"), d: msg("A book enters the library only when a licence or publisher permission is on record. A shorter library with its permissions in order is better than a larger one built on guesswork.") },
   { t: msg("The syllabus, not a substitute"), d: msg("We arrange the course the way boards and madrasas arrange it, year by year, so that online study sits beside the classroom instead of replacing it.") },
   { t: msg("Teachers, named"), d: msg("Courses belong to academies and teachers who are identified, reviewed and approved. Learning from a named teacher is part of how this tradition has always worked.") },
   { t: msg("Plain about what we are"), d: msg("A completion certificate records a course completed. It is not a board qualification or an ijazah, and we say so wherever it matters.") },

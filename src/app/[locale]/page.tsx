@@ -58,7 +58,7 @@ const BENTO = [
 ] as const;
 
 const TRUST = [
-  [msg("Permission on record"), msg("A book is published only when its licence or publisher permission is recorded.")],
+  [msg("Permission on record"), msg("A book is listed only when its licence or publisher permission is recorded.")],
   [msg("Certificates anyone can check"), msg("Each certificate carries a code that a teacher, employer or family can verify online.")],
   [msg("Payments checked by a person"), msg("Bank, JazzCash and Easypaisa receipts are reviewed by a person before a plan is activated.")],
   [msg("Academies kept separate"), msg("Each approved academy sees only its own students and courses.")],
@@ -134,7 +134,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               : <p lang="ur" dir="rtl" className="urdu rise mt-5 text-3xl text-gold sm:text-4xl" style={delay(2)}>درسِ نظامی، سال بہ سال</p>}
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/75" style={delay(3)}>
               {t("Books, notes and courses from independent academies and teachers, organised by board, level and subject.")}{" "}
-              {t("Every book is published only after its distribution permission has been verified.")}
+              {t("Every book is listed only after its distribution permission has been verified.")}
             </p>
             <form action={href(locale, "/search")} role="search" className="rise mt-7 flex max-w-xl gap-2" style={delay(4)}>
               <input name="q" type="search" aria-label={t("Search books and courses")} placeholder={t("Search a book, subject or course")}
@@ -394,7 +394,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <h2 className="mt-3 text-4xl sm:text-6xl">{rich(t("Built on *verified permission.*"), "gold-shimmer")}</h2>
             <blockquote className="relative mt-8 border-s-2 border-gold ps-6 font-display text-2xl leading-snug text-white/90 sm:text-3xl">
               <span aria-hidden="true" className="absolute -top-6 start-4 font-display text-7xl leading-none text-gold/60">&ldquo;</span>
-              {t("We would rather list fewer books than publish one we cannot show the permission for.")}
+              {t("We would rather list fewer books than include one we cannot show the permission for.")}
             </blockquote>
             <div className="mt-8"><Button href={href(locale, "/copyright")} variant="outline" size="lg">{t("Copyright and permissions")}</Button></div>
           </div>

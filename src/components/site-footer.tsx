@@ -20,7 +20,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo tone="light" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t("The Darse Nizami syllabus, taught year by year. Books are published only where distribution permission is recorded.")}</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t("The Darse Nizami syllabus, taught year by year. Books are listed only where distribution permission is recorded.")}</p>
         </div>
         <nav aria-label={t("Subjects")}>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{t("Subjects")}</p>

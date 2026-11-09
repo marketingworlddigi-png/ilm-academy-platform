@@ -83,9 +83,9 @@ export const LANDING: readonly Entry[] = [
   // ---- home: trust
   ["Why you can rely on it", "آپ اس پر کیوں بھروسا کر سکتے ہیں", "لماذا تثق به"],
   ["Built on *verified permission.*", "*تصدیق شدہ اجازت* پر قائم۔", "قائم على *إذن موثَّق.*"],
-  ["We would rather list fewer books than publish one we cannot show the permission for.", "ہم کم کتابیں درج کرنا پسند کریں گے مگر کوئی ایسی کتاب شائع نہیں کریں گے جس کی اجازت دکھا نہ سکیں۔", "نفضّل أن نعرض كتبًا أقل على أن ننشر كتابًا لا نستطيع إظهار إذنه."],
+  ["We would rather list fewer books than include one we cannot show the permission for.", "ہم کم کتابیں درج کرنا پسند کریں گے مگر کوئی ایسی کتاب شامل نہیں کریں گے جس کی اجازت دکھا نہ سکیں۔", "نفضّل أن نعرض كتبًا أقل على أن نُدرج كتابًا لا نستطيع إظهار إذنه."],
   ["Permission on record", "اجازت کا ریکارڈ", "إذن مسجَّل"],
-  ["A book is published only when its licence or publisher permission is recorded.", "کتاب اسی وقت شائع ہوتی ہے جب اس کا لائسنس یا ناشر کی اجازت ریکارڈ پر ہو۔", "لا يُنشر الكتاب إلا إذا سُجّل ترخيصه أو إذن ناشره."],
+  ["A book is listed only when its licence or publisher permission is recorded.", "کتاب اسی وقت درج کی جاتی ہے جب اس کا لائسنس یا ناشر کی اجازت ریکارڈ پر ہو۔", "لا يُدرَج الكتاب إلا إذا سُجّل ترخيصه أو إذن ناشره."],
   ["Certificates anyone can check", "ایسی اسناد جنہیں کوئی بھی جانچ سکے", "شهادات يمكن لأي شخص فحصها"],
   ["Each certificate carries a code that a teacher, employer or family can verify online.", "ہر سند پر ایک کوڈ ہوتا ہے جسے استاد، آجر یا گھر والے آن لائن جانچ سکتے ہیں۔", "تحمل كل شهادة رمزًا يستطيع المعلّم أو صاحب العمل أو الأسرة التحقق منه عبر الإنترنت."],
   ["Payments checked by a person", "ادائیگیاں جنہیں ایک فرد جانچتا ہے", "مدفوعات يراجعها شخص"],
