@@ -13,6 +13,7 @@ const EXPLORE: Array<[string, string, string]> = [
   ["/darse-nizami", msg("The Darse Nizami"), msg("The eight years, stage by stage")],
   ["/subjects", msg("The ten subjects"), msg("Nahw to Faraid, each explained")],
   ["/guides", msg("Study guides"), msg("How to study, memorise and revise")],
+  ["/glossary", msg("Glossary"), msg("Terms every student meets")],
   ["/how-it-works", msg("How it works"), msg("For students")],
   ["/for-academies", msg("For academies"), msg("Publish your courses online")],
   ["/about", msg("About"), msg("Why Ilm Academy exists")],
@@ -29,7 +30,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40">
       <div className="hidden bg-primary-dark text-white md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2 text-xs">
-          <p className="hidden text-white/80 sm:block">{t("Kanz-ul-Madaris and Tanzeem-ul-Madaris syllabus, organised year by year")}</p>
+          <p className="hidden items-center gap-3 text-white/80 sm:flex">
+            <span lang="ar" dir="rtl" className="arabic-title text-base leading-none text-gold">بسم الله الرحمن الرحيم</span>
+            <span aria-hidden="true" className="h-3 w-px bg-white/30" />
+            {t("Kanz-ul-Madaris and Tanzeem-ul-Madaris syllabus, organised year by year")}
+          </p>
           <LocaleSwitch langs={langs} current={locale} label={t("Language")} />
         </div>
       </div>

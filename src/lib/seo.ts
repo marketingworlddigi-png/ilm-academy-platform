@@ -3,7 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 import { SUBJECTS } from "@/content/subjects";
 import { GUIDES } from "@/content/guides";
 
-const STATIC_PAGES = ["/about", "/darse-nizami", "/how-it-works", "/for-academies", "/subjects", "/guides", "/faq", "/copyright"];
+const STATIC_PAGES = ["/about", "/darse-nizami", "/how-it-works", "/for-academies", "/subjects", "/guides", "/faq", "/glossary", "/copyright"];
 
 /**
  * Languages whose pages have real, human-reviewed translations. Until Urdu and Arabic copy lands, those routes

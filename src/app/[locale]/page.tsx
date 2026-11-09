@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { href, isLocale } from "@/lib/i18n/config";
+import { href, htmlLangOf, isLocale } from "@/lib/i18n/config";
 import { getT, msg } from "@/lib/i18n/t";
 import { Arrow, rich } from "@/lib/i18n/rich";
 import { notFound } from "next/navigation";
@@ -14,7 +14,12 @@ import { Badge, Button, Card, CourseCard } from "@/components/ui";
 import { KitabPage } from "@/components/kitab-page";
 import { GeoStar, SubjectMarquee } from "@/components/ornaments";
 import { ContinueCard } from "@/components/continue-card";
+import { JsonLd } from "@/components/json-ld";
 import { courseIsPremium } from "@/modules/courses/access";
+import { SUBJECTS, subjectName } from "@/content/subjects";
+import { GUIDES } from "@/content/guides";
+import { GLOSSARY } from "@/content/glossary";
+import { FAQ_GROUPS, STAGES } from "@/content/site-pages";
 
 export const revalidate = 300;
 
@@ -29,11 +34,45 @@ const STEPS = [
   [msg("Finish and get certified"), msg("Complete every lesson and pass the tests to earn a certificate anyone can verify online.")],
 ] as const;
 
+// The three home-only questions first, then three from the full FAQ so the page answers the most common worries.
 const FAQ = [
   [msg("Which boards and darajat are covered?"), msg("The library is organised by board and level. Boards and levels appear here as soon as their syllabus has been added, so an empty darja simply means it is still being prepared.")],
   [msg("How do I pay with JazzCash or Easypaisa?"), msg("Choose a plan, send the amount to the account shown at checkout, then enter the transaction ID from the SMS and upload the receipt. We check it and activate Premium once approved.")],
   [msg("Can my madrasa use Ilm Academy?"), msg("Yes. Register your academy, and once approved you can add teachers, publish courses and run your students, separate from every other academy.")],
+  ...[FAQ_GROUPS[0].items[0], FAQ_GROUPS[1].items[0], FAQ_GROUPS[2].items[2]].map((f) => [f.q, f.a] as const),
 ] as const;
+
+const AUDIENCES = [
+  { word: "طالب", title: msg("Madrasa students"), text: msg("Follow your own board's syllabus year by year, with the books, notes and lessons for your darja together in one place."), path: "/library", tone: "bg-primary-dark text-white", sub: "text-white/75", mark: "text-gold" },
+  { word: "متعلّم", title: msg("Part-time learners"), text: msg("Study in the evening or at the weekend. Lessons are short, progress is saved, and a weekly plan fits study around work."), path: "/guides/a-weekly-timetable-for-part-time-students", tone: "bg-primary text-white", sub: "text-white/80", mark: "text-gold" },
+  { word: "مبتدئ", title: msg("Adults starting again"), text: msg("Begin from the language. The subject guides start with sarf and nahw, and the study guides explain how a kitab is read."), path: "/subjects", tone: "bg-gold/35 text-ink", sub: "text-ink/75", mark: "text-primary-dark" },
+  { word: "مدرّس", title: msg("Teachers and madaris"), text: msg("Publish your courses, manage your students and keep your academy separate from every other."), path: "/for-academies", tone: "bg-sheet text-ink", sub: "text-muted", mark: "text-vermilion" },
+] as const;
+
+// Bento layout for the ten subjects: different sizes so the grid reads as a mosaic, not ten identical cards.
+const BENTO = [
+  "col-span-2 lg:col-span-6 lg:row-span-2",
+  "lg:col-span-3", "lg:col-span-3", "lg:col-span-3", "lg:col-span-3",
+  "lg:col-span-4", "lg:col-span-4", "lg:col-span-4",
+  "lg:col-span-6", "col-span-2 lg:col-span-6",
+] as const;
+
+const TRUST = [
+  [msg("Permission on record"), msg("A book is published only when its licence or publisher permission is recorded.")],
+  [msg("Certificates anyone can check"), msg("Each certificate carries a code that a teacher, employer or family can verify online.")],
+  [msg("Payments checked by a person"), msg("Bank, JazzCash and Easypaisa receipts are reviewed by a person before a plan is activated.")],
+  [msg("Academies kept separate"), msg("Each approved academy sees only its own students and courses.")],
+] as const;
+
+const LESSON_POINTS = [
+  msg("Lessons that follow the syllabus, in order."),
+  msg("A short quiz after each lesson."),
+  msg("Questions and answers under the lesson."),
+  msg("Private notes that stay with the lesson."),
+  msg("A certificate you can show and anyone can verify."),
+] as const;
+
+const TEASER_TERMS = ["matn", "sharh", "hashiya", "sanad", "ijazah", "darja", "isnad", "fatwa"];
 
 const EYEBROW = "text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep";
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -75,6 +114,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     { n: courseCount.count ?? 0, label: (courseCount.count ?? 0) === 1 ? t("Published course") : t("Published courses") },
     { n: academyCount.count ?? 0, label: (academyCount.count ?? 0) === 1 ? t("Approved academy") : t("Approved academies") },
   ].filter((x) => x.n > 0);
+  const terms = GLOSSARY.flatMap((g) => g.terms);
+  const teaser = TEASER_TERMS.flatMap((s) => { const x = terms.find((y) => y.slug === s); return x ? [x] : []; });
+  const featured = GUIDES.slice(0, 3);
 
   return (
     <main>
@@ -145,6 +187,69 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </section>
       )}
 
+      {/* Who it is for: one continuous strip of four coloured panels, not four identical cards. */}
+      <section className="reveal mx-auto max-w-6xl px-5 py-20">
+        <p className={EYEBROW}>{t("Who it is for")}</p>
+        <h2 className="mt-2 max-w-3xl text-4xl sm:text-6xl">{rich(t("A place for *every kind of student.*"), "text-primary")}</h2>
+        <ul className="mt-10 grid overflow-hidden rounded-[14px] border border-line shadow-[0_30px_60px_-40px_rgba(6,42,32,0.6)] sm:grid-cols-2 lg:grid-cols-4">
+          {AUDIENCES.map((a) => (
+            <li key={a.path} className={`group relative flex ${a.tone}`}>
+              <Link href={href(locale, a.path)} className="relative flex w-full flex-col p-7 pb-8 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold">
+                <span aria-hidden="true" lang="ar" dir="rtl" className={`arabic-title text-start text-6xl leading-none transition-transform duration-300 group-hover:-translate-y-1 ${a.mark}`}>{a.word}</span>
+                <h3 className="font-display mt-8 text-3xl leading-tight">{t(a.title)}</h3>
+                <p className={`mt-3 leading-relaxed ${a.sub}`}>{t(a.text)}</p>
+                <span className={`mt-6 inline-flex items-center gap-2 text-sm font-semibold ${a.mark}`}><Arrow /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* The ten subjects as a mosaic of different-sized tiles. */}
+      <section className="reveal border-y border-line bg-sheet/70">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className={EYEBROW}>{t("The ten sciences")}</p>
+              <h2 className="mt-2 text-4xl sm:text-6xl">{rich(t("Ten subjects, *each with its own guide.*"), "text-primary")}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-muted">{t("Open a subject to see what it covers, the texts commonly studied and how to approach it.")}</p>
+            </div>
+            <Link href={href(locale, "/subjects")} className="text-sm font-semibold text-primary hover:underline">{t("Explore the subjects")} <Arrow /></Link>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-12 lg:gap-4">
+            {SUBJECTS.map((s, i) => {
+              const big = i === 0;
+              return (
+                <li key={s.slug} className={BENTO[i]}>
+                  <Link href={href(locale, `/subjects/${s.slug}`)}
+                    className={`${big ? "khatam overflow-hidden text-white" : "tile border border-line bg-sheet"} group relative flex h-full min-h-[11rem] flex-col justify-between rounded-[12px] p-5 sm:p-6 ${big ? "lg:min-h-[23rem] lg:p-9" : ""}`}>
+                    {big && <GeoStar className="absolute -end-20 -top-20 h-80 w-80 opacity-40" />}
+                    <span aria-hidden="true" lang="ar" dir="rtl" className={`arabic-title relative text-start leading-none ${big ? "gold-shimmer text-[clamp(5rem,9vw,8rem)]" : "tile-gold text-5xl text-primary-dark sm:text-6xl"}`}>{s.ar}</span>
+                    <span className="relative mt-6 block">
+                      <span className={`font-display block ${big ? "text-4xl" : "tile-ink text-2xl"}`}>{subjectName(s, locale)}</span>
+                      <span className={`mt-1 block text-sm leading-relaxed ${big ? "max-w-md text-white/75" : "tile-muted text-muted"}`}>{t(s.field)}</span>
+                      <span className={`mt-3 hidden text-xs font-semibold uppercase tracking-[0.18em] sm:block ${big ? "text-gold" : "tile-gold text-gold-deep"}`}>{t(s.stage)}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* A single hadith, set large, between the dense sections. */}
+      <section className="khatam reveal overflow-hidden text-center text-white">
+        <GeoStar spin="spin-slower" className="absolute left-1/2 top-1/2 h-[40rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 opacity-25" />
+        <figure className="relative mx-auto max-w-4xl px-5 py-24">
+          <p lang="ar" dir="rtl" className="arabic-title gold-shimmer text-[clamp(2.5rem,6.5vw,5rem)] leading-snug">طلب العلم فريضة على كل مسلم</p>
+          {locale !== "ar" && <blockquote className="mx-auto mt-6 max-w-2xl font-display text-2xl text-white/90 sm:text-3xl">{t("Seeking knowledge is an obligation upon every Muslim.")}</blockquote>}
+          <figcaption className="mt-5 flex items-center justify-center gap-4 text-xs font-semibold uppercase tracking-[0.3em] text-gold">
+            <span aria-hidden="true" className="h-px w-10 bg-gold/70" />{t("Reported by Ibn Majah")}<span aria-hidden="true" className="h-px w-10 bg-gold/70" />
+          </figcaption>
+        </figure>
+      </section>
+
       {levels.length > 0 && board && (
         <section className="reveal mx-auto max-w-6xl px-5 py-20">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -177,6 +282,35 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </section>
       )}
 
+      {/* The four stages of the eight years: a sticky introduction beside a stacked list. */}
+      <section className="reveal border-y border-line bg-sheet/70">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[22rem_1fr]">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <p className={EYEBROW}>{t("The eight years")}</p>
+            <h2 className="mt-2 text-4xl sm:text-5xl">{rich(t("Four stages, *one journey.*"), "text-primary")}</h2>
+            <p className="mt-4 leading-relaxed text-muted">{t("The course moves from the language to the tools of reasoning, then to the sources, then to the great texts. Each stage ends with something you can do.")}</p>
+            <Link href={href(locale, "/darse-nizami")} className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">{t("Read the course roadmap")} <Arrow /></Link>
+          </div>
+          <ol className="relative">
+            <span aria-hidden="true" className="absolute inset-y-4 start-[1.65rem] w-px bg-gradient-to-b from-gold via-gold-deep/50 to-transparent" />
+            {STAGES.map((s) => (
+              <li key={s.n} className="relative flex gap-6 pb-12 last:pb-0">
+                <span aria-hidden="true" className="font-display relative z-10 grid h-[3.3rem] w-[3.3rem] shrink-0 place-items-center rounded-full border border-gold bg-primary-dark text-xl text-gold shadow-[0_0_0_6px_var(--surface)]">{s.n}</span>
+                <div className="min-w-0 pt-1">
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <p className={EYEBROW}>{t(s.years)}</p>
+                    {locale === "en-pk" && <span lang="ur" dir="rtl" className="urdu text-2xl font-bold text-primary-dark">{s.ur}</span>}
+                  </div>
+                  <h3 className="font-display mt-1 text-3xl">{t(s.title)}</h3>
+                  <p className="mt-2 max-w-xl leading-relaxed text-muted">{t(s.summary)}</p>
+                  <p className="mt-4 max-w-xl border-s-2 border-gold ps-4 text-sm leading-relaxed text-ink/85"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">{t("By the end of the stage")}</span>{t(s.milestone)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {levels.length > 1 && (
         <section className="khatam reveal overflow-hidden text-white">
           <GeoStar spin="spin-slower" className="absolute -end-32 top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 opacity-25" />
@@ -191,6 +325,48 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
       )}
+
+      {/* What a lesson contains, with a drawn (not real) preview of the lesson page. */}
+      <section className="reveal mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 lg:grid-cols-[1fr_1.05fr]">
+        <div>
+          <p className={EYEBROW}>{t("Inside a lesson")}</p>
+          <h2 className="mt-2 text-4xl sm:text-5xl">{rich(t("Everything for a lesson, *on one page.*"), "text-primary")}</h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted">{t("Read or watch, test yourself, ask a question and keep your own notes without leaving the lesson.")}</p>
+          <ul className="mt-7 space-y-3">
+            {LESSON_POINTS.map((x) => (
+              <li key={x} className="flex gap-3 leading-relaxed text-ink/85"><span aria-hidden="true" className="mt-2.5 h-2 w-2 shrink-0 rotate-45 bg-gold" />{t(x)}</li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Button href={href(locale, "/courses")} variant="primary" size="lg">{t("All courses")}</Button>
+            <Link href={href(locale, "/how-it-works")} className="text-sm font-semibold text-primary hover:underline">{t("How it works")} <Arrow /></Link>
+          </div>
+        </div>
+        <div aria-hidden="true" className="float-y-b relative rounded-[14px] bg-sheet p-4 shadow-[0_50px_90px_-40px_rgba(6,42,32,0.75)] ring-1 ring-gold-deep/30">
+          <div className="flex gap-1.5 border-b border-line pb-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-vermilion/70" /><span className="h-2.5 w-2.5 rounded-full bg-gold" /><span className="h-2.5 w-2.5 rounded-full bg-primary/70" />
+            <span className="ms-3 h-2.5 w-40 rounded-full bg-ink/10" />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-[1.35fr_1fr]">
+            <div className="rounded-[10px] border border-line bg-paper-2/60 p-5">
+              <p lang="ar" dir="rtl" className="arabic-title text-center text-3xl text-primary-dark">بسم الله الرحمن الرحيم</p>
+              <div className="ornament mx-auto my-3 max-w-[10rem]"><span /></div>
+              <div className="space-y-2.5">
+                {["w-full", "w-11/12", "w-full", "w-4/5", "w-full", "w-2/3"].map((w, i) => <span key={i} className={`block h-2 rounded-full bg-ink/12 ${w}`} style={{ marginInlineStart: i % 3 === 0 ? 0 : "auto" }} />)}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 text-xs font-semibold">
+              {[t("Reader"), t("Notes"), t("Quizzes"), t("Assignments")].map((label, i) => (
+                <span key={label} className={`rounded-[8px] border px-3 py-2.5 ${i === 0 ? "border-primary bg-primary text-white" : "border-line bg-sheet text-muted"}`}>{label}</span>
+              ))}
+              <div className="mt-auto rounded-[8px] bg-gold/30 p-3">
+                <span className="block h-2 w-3/4 rounded-full bg-ink/25" />
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-ink/10"><span className="grow-x block h-full w-3/5 rounded-full bg-primary" /></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {courses.length > 0 && (
         <section className="reveal border-y border-line bg-sheet/70">
@@ -208,6 +384,81 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
       )}
+
+      {/* Why it can be trusted: a large pull-quote beside four plain statements. */}
+      <section className="khatam reveal overflow-hidden text-white">
+        <GeoStar className="absolute -start-40 top-1/2 h-[40rem] w-[40rem] -translate-y-1/2 opacity-20" />
+        <div className="relative mx-auto grid max-w-6xl gap-14 px-5 py-24 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">{t("Why you can rely on it")}</p>
+            <h2 className="mt-3 text-4xl sm:text-6xl">{rich(t("Built on *verified permission.*"), "gold-shimmer")}</h2>
+            <blockquote className="relative mt-8 border-s-2 border-gold ps-6 font-display text-2xl leading-snug text-white/90 sm:text-3xl">
+              <span aria-hidden="true" className="absolute -top-6 start-4 font-display text-7xl leading-none text-gold/60">&ldquo;</span>
+              {t("We would rather list fewer books than publish one we cannot show the permission for.")}
+            </blockquote>
+            <div className="mt-8"><Button href={href(locale, "/copyright")} variant="outline" size="lg">{t("Copyright and permissions")}</Button></div>
+          </div>
+          <ul className="divide-y divide-white/15 border-y border-white/15">
+            {TRUST.map(([title, text], i) => (
+              <li key={title} className="flex gap-5 py-6">
+                <span aria-hidden="true" className="font-display w-9 shrink-0 text-4xl leading-none text-gold">{i + 1}</span>
+                <div>
+                  <h3 className="font-display text-2xl">{t(title)}</h3>
+                  <p className="mt-1 leading-relaxed text-white/75">{t(text)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Featured guides in an editorial layout: one large piece, two smaller. */}
+      <section className="reveal mx-auto max-w-6xl px-5 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className={EYEBROW}>{t("From the guides")}</p>
+            <h2 className="mt-2 text-4xl sm:text-5xl">{rich(t("Read this *before you begin.*"), "text-primary")}</h2>
+          </div>
+          <Link href={href(locale, "/guides")} className="text-sm font-semibold text-primary hover:underline">{t("All guides")} <Arrow /></Link>
+        </div>
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <Link href={href(locale, `/guides/${featured[0].slug}`)} className="group khatam relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[14px] p-8 text-white sm:p-10">
+            <GeoStar className="absolute -end-24 -top-24 h-96 w-96 opacity-35" />
+            <p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-gold">{t(featured[0].category)} · {t("{n} min read", { n: featured[0].minutes })}</p>
+            <h3 className="font-display relative mt-3 text-4xl leading-tight sm:text-5xl">{t(featured[0].title)}</h3>
+            <p className="relative mt-3 max-w-xl leading-relaxed text-white/75">{t(featured[0].dek)}</p>
+            <span className="relative mt-5 text-sm font-semibold text-gold group-hover:underline">{t("Read the guide")} <Arrow /></span>
+          </Link>
+          <div className="flex flex-col divide-y divide-line border-y border-line">
+            {featured.slice(1).map((g) => (
+              <Link key={g.slug} href={href(locale, `/guides/${g.slug}`)} className="group flex flex-1 flex-col justify-center py-6">
+                <p className={EYEBROW}>{t(g.category)} · {t("{n} min read", { n: g.minutes })}</p>
+                <h3 className="font-display mt-2 text-3xl leading-tight group-hover:underline">{t(g.title)}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{t(g.dek)}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Glossary teaser: Arabic terms set large, each linking to its entry. */}
+      <section className="reveal border-y border-line bg-paper-2/60">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <p className={EYEBROW}>{t("Glossary")}</p>
+            <h2 className="mt-2 text-4xl sm:text-5xl">{rich(t("Words every student *meets early.*"), "text-primary")}</h2>
+            <p className="mt-4 leading-relaxed text-muted">{t("A short glossary explains the terms used in the madrasa, from matn and sharh to ijazah and taqlid.")}</p>
+            <div className="mt-6"><Button href={href(locale, "/glossary")} variant="primary">{t("Open the glossary")}</Button></div>
+          </div>
+          <ul className="flex flex-wrap items-baseline gap-x-8 gap-y-3" lang="ar" dir="rtl">
+            {teaser.map((x, i) => (
+              <li key={x.slug}>
+                <Link href={href(locale, `/glossary#${x.slug}`)} className={`arabic-title text-primary-dark transition-colors hover:text-vermilion ${i % 3 === 0 ? "text-6xl" : i % 3 === 1 ? "text-4xl" : "text-5xl"}`}>{x.ar}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className="reveal mx-auto max-w-6xl px-5 py-20">
         <p className={EYEBROW}>{t("How it works")}</p>
@@ -297,6 +548,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               </details>
             ))}
           </div>
+          <p className="mt-6"><Link href={href(locale, "/faq")} className="text-sm font-semibold text-primary hover:underline">{t("See all questions")} <Arrow /></Link></p>
         </div>
       </section>
 
@@ -310,6 +562,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <div className="mt-8"><Button href={href(locale, "/signup")} variant="gold" size="lg">{t("Start learning free")}</Button></div>
         </div>
       </section>
+
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "FAQPage", inLanguage: htmlLangOf(locale),
+        mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: t(q), acceptedAnswer: { "@type": "Answer", text: t(a) } })),
+      }} />
     </main>
   );
 }

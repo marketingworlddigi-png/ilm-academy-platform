@@ -7,11 +7,12 @@ import { PAGES } from "./pages";
 import { ACCOUNT } from "./account";
 import { EDITORIAL } from "./editorial";
 import { EDITORIAL_UI } from "./editorial-ui";
+import { LANDING } from "./landing";
 
 /** One entry per English sentence: [english, urdu, arabic]. Add new areas by importing them here. */
 export type Entry = readonly [en: string, ur: string, ar: string];
 
-const AREAS: ReadonlyArray<readonly Entry[]> = [CHROME, HOME, LIBRARY, COMMERCE, PAGES, ACCOUNT, EDITORIAL, EDITORIAL_UI];
+const AREAS: ReadonlyArray<readonly Entry[]> = [CHROME, HOME, LIBRARY, COMMERCE, PAGES, ACCOUNT, EDITORIAL, EDITORIAL_UI, LANDING];
 
 const build = (idx: 1 | 2) => {
   const map: Record<string, string> = {};
