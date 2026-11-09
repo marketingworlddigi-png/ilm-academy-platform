@@ -34,6 +34,16 @@ export const DISALLOWED_PATHS = [
   "/api/",
 ];
 
+/**
+ * Search and answer-engine crawlers named explicitly so the intent is on record: the public pages may be read, cited and
+ * summarised by generative search (GEO). They follow the same DISALLOWED_PATHS as everyone else, so reader pages for books
+ * and anything private stay closed. Remove a name here to opt that crawler out.
+ */
+export const AI_CRAWLERS = [
+  "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User",
+  "Google-Extended", "Applebot-Extended", "Bingbot", "Amazonbot", "DuckAssistBot", "meta-externalagent", "MistralAI-User", "cohere-ai",
+] as const;
+
 export type SitemapSource = {
   boards: { slug: string; updated_at: string }[];
   levels: { slug: string; board_slug: string }[];

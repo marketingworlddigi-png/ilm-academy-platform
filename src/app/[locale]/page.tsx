@@ -20,6 +20,7 @@ import { SUBJECTS, subjectName } from "@/content/subjects";
 import { GUIDES } from "@/content/guides";
 import { GLOSSARY } from "@/content/glossary";
 import { FAQ_GROUPS, STAGES } from "@/content/site-pages";
+import { QuickAnswer } from "@/components/quick-answer";
 
 export const revalidate = 300;
 
@@ -189,6 +190,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
       )}
+
+      <div className="mx-auto max-w-6xl px-5 pt-14"><QuickAnswer label={t("In short")}>{t("Ilm Academy is an online home for the Darse Nizami, the classical eight-year madrasa course. It lists books and notes only where distribution permission is recorded, hosts lesson-by-lesson courses from approved academies, and offers long study guides in English, Urdu and Arabic.")}</QuickAnswer></div>
 
       {/* Who it is for: one continuous strip of four coloured panels, not four identical cards. */}
       <section className="reveal mx-auto max-w-6xl px-5 py-20">

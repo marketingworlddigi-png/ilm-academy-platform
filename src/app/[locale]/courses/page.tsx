@@ -8,6 +8,8 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { CourseFilter } from "@/components/course-filter";
 import { courseIsPremium } from "@/modules/courses/access";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export const revalidate = 300;
 
@@ -34,6 +36,7 @@ export default async function CoursesPage({ params }: PageProps<"/[locale]/cours
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-12">
+      <JsonLd data={webPageLd({ locale, path: "/courses", type: "CollectionPage", name: t("Courses from approved academies"), description: t("Browse courses published by approved academies. Create a free account to enroll and open every lesson.") })} />
       <Breadcrumbs crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Courses"), path: href(locale, "/courses") }]} />
       <h1 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">{t("Courses")}</h1>
       <p className="mt-2 max-w-2xl text-ink-soft">{t("Courses are run by approved academies. Anyone can read the outline; create a free account to enroll and open every lesson.")}</p>

@@ -5,11 +5,11 @@ import { href, htmlLangOf, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { rich } from "@/lib/i18n/rich";
 import { alternatesFor } from "@/lib/seo";
-import { absoluteUrl } from "@/lib/site";
 import { SUBJECTS, subjectBySlug, subjectName } from "@/content/subjects";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
+import { articleLd } from "@/lib/schema";
 
 // Titles written with Urdu-only letters (ی ہ ٹ ڈ ک گ ...) are set in Nastaliq; the rest in Naskh.
 const isUrdu = (text: string) => /[ٹڈڑکگںھہیے]/.test(text);
@@ -56,7 +56,7 @@ export default async function SubjectGuidePage({ params }: PageProps<"/[locale]/
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div className="prose-ilm !max-w-none">
             <h2>{t("What is {name}?", { name })}</h2>
-            {s.overview.map((x, i) => <p key={i} className={i === 0 && first ? "dropcap text-xl" : ""}>{t(x)}</p>)}
+            {s.overview.map((x, i) => <p key={i} className={i === 0 ? (first ? "quick-answer dropcap text-xl" : "quick-answer") : ""}>{t(x)}</p>)}
           </div>
           <aside className="self-start rounded-[10px] border border-gold-deep/40 bg-sheet p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("Pitfalls to avoid")}</p>
@@ -153,10 +153,7 @@ export default async function SubjectGuidePage({ params }: PageProps<"/[locale]/
         "@context": "https://schema.org", "@type": "FAQPage", inLanguage: htmlLangOf(locale),
         mainEntity: s.faq.map((f) => ({ "@type": "Question", name: t(f.q), acceptedAnswer: { "@type": "Answer", text: t(f.a) } })),
       }} />
-      <JsonLd data={{
-        "@context": "https://schema.org", "@type": "Article", headline: t("{name}: what it covers and how to study it", { name }),
-        url: absoluteUrl(href(locale, `/subjects/${s.slug}`)), inLanguage: htmlLangOf(locale), about: s.en,
-      }} />
+      <JsonLd data={articleLd({ locale, path: `/subjects/${s.slug}`, headline: t("{name}: what it covers and how to study it", { name }), about: s.en, keywords: [s.en, "Darse Nizami", "madrasa"] })} />
     </main>
   );
 }

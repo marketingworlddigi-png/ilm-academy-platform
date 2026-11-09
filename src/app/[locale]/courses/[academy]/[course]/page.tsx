@@ -13,6 +13,8 @@ import { courseIsPremium } from "@/modules/courses/access";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { enrollInCourse, leaveCourse } from "../../../course-actions";
 import { claimCertificate } from "../../../certificate-actions";
+import { courseLd } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 type OutlineRow = { lesson_id: string; module_id: string; title: string; is_preview: boolean };
 
@@ -82,6 +84,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/[
 
   return (
     <main>
+      <JsonLd data={courseLd({ locale, path: `/courses/${c.academy.slug}/${c.slug}`, name: c.title, description: c.summary ?? c.title, academyName: c.academy.name, free: !courseIsPremium(c) })} />
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
           <div><Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Courses"), path: href(locale, "/courses") }, { label: c.title, path: here }]} /></div>

@@ -11,6 +11,8 @@ import { PlanAction } from "@/components/plan-action";
 import { FreePlanAction } from "@/components/free-plan-action";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export const revalidate = 300;
 
@@ -36,6 +38,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
   const saving = monthly && yearly ? Math.round((1 - yearly.price_paisa / (monthly.price_paisa * 12)) * 100) : 0;
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/pricing", type: "WebPage", name: t("Pricing: Premium access to books and notes"), description: t("Free books stay free. Premium unlocks the books and notes marked Premium. Pay by bank transfer, JazzCash or Easypaisa.") })} />
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
           <div><Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Pricing"), path: href(locale, "/pricing") }]} /></div>

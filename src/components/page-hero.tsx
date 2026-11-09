@@ -18,7 +18,7 @@ export function PageHero({ crumbs, eyebrow, title, native, nativeLang = "ur", bl
           <p lang={nativeLang} dir="rtl" className={`${nativeLang === "ar" ? "arabic-title" : "urdu"} hero-native rise mt-4 w-fit font-bold text-gold`} style={delay(1)}>{native}</p>
         )}
         <h1 className={`rise ${native ? "mt-2" : "mt-4"} max-w-3xl`} style={delay(2)}>{title}</h1>
-        {blurb && <div className="rise mt-4 max-w-2xl text-lg leading-relaxed text-white/75" style={delay(3)}>{blurb}</div>}
+        {blurb && <div className="quick-answer rise mt-4 max-w-2xl text-lg leading-relaxed text-white/75" style={delay(3)}>{blurb}</div>}
         {children && <div className="rise mt-6" style={delay(4)}>{children}</div>}
       </div>
     </section>

@@ -1,17 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { href, htmlLangOf, isLocale } from "@/lib/i18n/config";
+import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { rich } from "@/lib/i18n/rich";
 import { alternatesFor } from "@/lib/seo";
-import { absoluteUrl } from "@/lib/site";
 import { GUIDES, guideBySlug } from "@/content/guides";
 import { subjectBySlug, subjectName } from "@/content/subjects";
 import { PageHero } from "@/components/page-hero";
 import { Article } from "@/components/article";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
+import { articleLd } from "@/lib/schema";
 
 export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
 
@@ -68,10 +68,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
         text={t("The library arranges books by board, darja and subject, each with its permission verified.")}
         primary={{ label: t("Open the library"), href: href(locale, "/library") }} secondary={{ label: t("All guides"), href: href(locale, "/guides") }} />
 
-      <JsonLd data={{
-        "@context": "https://schema.org", "@type": "Article", headline: t(g.title), description: t(g.dek), inLanguage: htmlLangOf(locale),
-        url: absoluteUrl(href(locale, `/guides/${g.slug}`)),
-      }} />
+      <JsonLd data={articleLd({ locale, path: `/guides/${g.slug}`, headline: t(g.title), description: t(g.dek), section: t("Study guides") })} />
     </main>
   );
 }

@@ -10,6 +10,8 @@ import { GeoStar } from "@/components/ornaments";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { getT, msg } from "@/lib/i18n/t";
 import { rich } from "@/lib/i18n/rich";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export const revalidate = 300;
 
@@ -40,6 +42,7 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
   const levelCounts = await Promise.all(boards.map(async (b) => (await listLevels(db, b.id)).length));
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/library", type: "CollectionPage", name: t("Library: books and notes by board, level and subject"), description: t("Browse books and study notes organised by board, level and subject. Every resource is listed only after its distribution permission has been verified.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Library"), path: href(locale, "/library") }]}
         eyebrow={t("The library")} native="کتب خانہ"

@@ -8,6 +8,8 @@ import { alternatesFor } from "@/lib/seo";
 import { SUBJECTS, subjectName } from "@/content/subjects";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/subjects">): Promise<Metadata> {
   const { locale } = await params;
@@ -26,6 +28,7 @@ export default async function SubjectsPage({ params }: PageProps<"/[locale]/subj
   const t = getT(locale);
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/subjects", type: "CollectionPage", name: t("The ten core Darse Nizami subjects explained"), description: t("Nahw, Sarf, Mantiq, Balaghah, Fiqh, Usul al-Fiqh, Hadith, Tafsir, Aqidah and Faraid: what each subject covers, which classical texts are commonly studied and how to approach it.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Subjects"), path: href(locale, "/subjects") }]}
         eyebrow={t("The curriculum")} native="علوم" nativeLang="ar"

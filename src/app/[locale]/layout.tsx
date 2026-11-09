@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amiri, Instrument_Sans, Instrument_Serif, Noto_Naskh_Arabic, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
-import { dirOf, htmlLangOf, isLocale, locales } from "@/lib/i18n/config";
-import { getT } from "@/lib/i18n/t";
+import { dirOf, htmlLangOf, isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { robotsForLocale } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { JsonLd } from "@/components/json-ld";
+import { organizationLd, SITE_DESCRIPTION, SITE_NAME, websiteLd } from "@/lib/schema";
 import "../globals.css";
 
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans-body", display: "swap" });
@@ -19,14 +20,31 @@ const amiri = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"], vari
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }));
 
+const OG_LOCALE: Record<Locale, string> = { "en-pk": "en_PK", "ur-pk": "ur_PK", ar: "ar_AR" };
+
+export const viewport: Viewport = { themeColor: "#08323f", colorScheme: "light" };
+
 // metadataBase makes every relative URL in page metadata (canonicals, Open Graph images) resolve to the real domain.
 // Robots is per language: pages not yet translated are noindex,follow. Pages may override (e.g. not-found).
+// Open Graph and Twitter defaults give every page a share card; pages that set their own openGraph (books) replace these.
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: "Ilm Academy Platform", template: "%s | Ilm Academy Platform" },
-    description: isLocale(locale) ? getT(locale)("Multi-academy education marketplace and LMS.") : "Multi-academy education marketplace and LMS.",
+    title: { default: `${SITE_NAME}: Darse Nizami online`, template: `%s | ${SITE_NAME}` },
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    manifest: "/manifest.webmanifest",
+    openGraph: {
+      type: "website", siteName: SITE_NAME, locale: isLocale(locale) ? OG_LOCALE[locale] : "en_PK",
+      images: [{ url: "/og-default.png", width: 1200, height: 630, alt: `${SITE_NAME}: the Darse Nizami, online` }],
+    },
+    twitter: { card: "summary_large_image", images: ["/og-default.png"] },
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } : {}),
+    },
+    formatDetection: { telephone: false, email: false, address: false },
     ...(isLocale(locale) ? { robots: robotsForLocale(locale) } : {}),
   };
 }
@@ -40,6 +58,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <SiteHeader locale={locale} />
         <div className="flex-1">{children}</div>
         <SiteFooter locale={locale} />
+        <JsonLd data={organizationLd()} />
+        <JsonLd data={websiteLd(locale)} />
       </body>
     </html>
   );

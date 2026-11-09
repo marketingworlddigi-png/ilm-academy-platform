@@ -8,6 +8,8 @@ import { alternatesFor } from "@/lib/seo";
 import { GUIDES } from "@/content/guides";
 import { PageHero } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/guides">): Promise<Metadata> {
   const { locale } = await params;
@@ -27,6 +29,7 @@ export default async function GuidesPage({ params }: PageProps<"/[locale]/guides
   const [lead, ...rest] = GUIDES;
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/guides", type: "CollectionPage", name: t("Study guides for students of the classical sciences"), description: t("Practical guides on reading a kitab, learning nahw and sarf, memorising texts, planning a part-time week and choosing an online course.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Guides"), path: href(locale, "/guides") }]}
         eyebrow={t("Study guides")} native="رہنمائی"

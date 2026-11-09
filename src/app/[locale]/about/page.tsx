@@ -9,6 +9,9 @@ import { alternatesFor } from "@/lib/seo";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { GeoStar } from "@/components/ornaments";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
+import { QuickAnswer } from "@/components/quick-answer";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
   const { locale } = await params;
@@ -40,12 +43,15 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
   const t = getT(locale);
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/about", type: "AboutPage", name: t("About Ilm Academy: the Darse Nizami, organised and taught online"), description: t("Why Ilm Academy exists, what it is building, how books are vetted for permission, and the principles behind the library and courses.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("About"), path: href(locale, "/about") }]}
         eyebrow={t("About us")} native="ہمارا مقصد"
         title={rich(t("The Darse Nizami, *made reachable.*"), "gold-shimmer pe-2")}
         blurb={t("Ilm Academy brings the classical madrasa course into one organised place: the syllabus, the books, and the teachers, arranged the way a student actually moves through them.")}
       />
+
+      <div className="mx-auto max-w-6xl px-5 pt-14"><QuickAnswer label={t("In short")}>{t("Ilm Academy is not a publisher. It lists Darse Nizami books and notes only where a licence or publisher permission is recorded, hosts courses taught by approved academies, and offers study guides. A certificate shows that a course was completed. It is not a board qualification or an ijazah.")}</QuickAnswer></div>
 
       <div className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">

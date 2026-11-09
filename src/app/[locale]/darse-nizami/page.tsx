@@ -12,6 +12,7 @@ import { subjectBySlug } from "@/content/subjects";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
+import { QuickAnswer } from "@/components/quick-answer";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/darse-nizami">): Promise<Metadata> {
   const { locale } = await params;
@@ -43,6 +44,8 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
         title={rich(t("Eight years, *four stages.*"), "gold-shimmer pe-2")}
         blurb={t("An overview of the classical madrasa course: where it comes from, how it is arranged, and what you can do at the end of each stage.")}
       />
+
+      <div className="mx-auto max-w-6xl px-5 pt-14"><QuickAnswer label={t("In short")}>{t("The Darse Nizami is the classical eight-year madrasa curriculum, named after Mulla Nizam al-Din of Lucknow (d. 1748). It teaches the tools first, which are Arabic grammar, logic and fiqh, so that a student can later read hadith and tafsir in the original.")}</QuickAnswer></div>
 
       <div className="mx-auto max-w-6xl px-5 py-16">
         <SectionHead eyebrow={t("Origins")} title={rich(t("A course built *tools first*"), "text-primary")} />

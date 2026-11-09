@@ -9,6 +9,8 @@ import { PageHero } from "@/components/page-hero";
 import { Article } from "@/components/article";
 import { CtaBand } from "@/components/cta-band";
 import type { GuideSection } from "@/content/guides";
+import { JsonLd } from "@/components/json-ld";
+import { webPageLd } from "@/lib/schema";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/copyright">): Promise<Metadata> {
   const { locale } = await params;
@@ -78,6 +80,7 @@ export default async function CopyrightPage({ params }: PageProps<"/[locale]/cop
   const t = getT(locale);
   return (
     <main>
+      <JsonLd data={webPageLd({ locale, path: "/copyright", type: "WebPage", name: t("Copyright and permissions: how books reach the library"), description: t("Every book in the Ilm Academy library is listed only after its licence or publisher permission is recorded. How we check, what the access levels mean and how to raise a concern.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Copyright"), path: href(locale, "/copyright") }]}
         eyebrow={t("Trust")} title={rich(t("Copyright and *permissions.*"), "gold-shimmer pe-2")}
