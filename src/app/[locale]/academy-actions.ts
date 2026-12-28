@@ -7,12 +7,15 @@ import { saveRegistrationDetails } from "@/modules/academy-platform/pending";
 import { idSchema } from "@/modules/catalog/schemas";
 import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { finish, localeOf, raw } from "./admin/action-utils";
+import { isAcademyMode } from "@/lib/site-mode";
 
 // Registration goes through register_academy() (validates, caps, audits, makes the caller owner). Profile edits are plain
 // updates: RLS lets only that academy's staff write, and a trigger blocks status/owner/slug changes.
 
 export async function registerAcademy(fd: FormData) {
   const l = localeOf(fd);
+  // The academy's own site runs one academy: nobody registers another here, whatever they post.
+  if (isAcademyMode()) return finish(l, "/account", "error", NOT_FOUND_OR_DENIED);
   const { supabase, user } = await requireUser(l);
   const parsed = registerAcademyFormSchema.safeParse(answersFromForm(fd));
   if (!parsed.success) return finish(l, "/academy/register", "error", parsed.error.issues[0]?.message ?? "Check the form and try again.");

@@ -5,6 +5,7 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { requireStaffUser } from "@/lib/auth/session";
 import { ACADEMY_STATUS_LABEL } from "@/modules/academies/schemas";
 import { Flash, flashFrom } from "@/components/admin/ui";
+import { isAcademyMode } from "@/lib/site-mode";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My academies", robots: { index: false, follow: false } };
@@ -43,7 +44,8 @@ export default async function MyAcademiesPage({ params, searchParams }: PageProp
           ))}
         </ul>
       )}
-      <p className="mt-8"><Link className="btn btn-primary" href={href(locale, "/academy/register")}>Register an academy</Link></p>
+      {/* The academy's own site has one academy; registering another is a platform feature and that page is not found there. */}
+      {!isAcademyMode() && <p className="mt-8"><Link className="btn btn-primary" href={href(locale, "/academy/register")}>Register an academy</Link></p>}
     </main>
   );
 }

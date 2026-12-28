@@ -26,7 +26,7 @@ export type AcademyGuide = {
 export const GUIDES: AcademyGuide[] = [
   {
     slug: "what-age-to-start-quran-classes",
-    photo: "boys-reading",
+    photo: "arched-corridor",
     title: "What age should a child start Quran classes?",
     seoTitle: "What Age Should a Child Start Quran Classes? A Parent's Guide",
     description: "Most children are ready for Quran lessons between five and seven. How to tell if yours is, what to do if not yet, and how to start well.",
@@ -164,7 +164,7 @@ export const GUIDES: AcademyGuide[] = [
   },
   {
     slug: "how-to-choose-an-online-quran-teacher",
-    photo: "students-laptops",
+    photo: "webcam",
     title: "How to choose an online Quran teacher",
     seoTitle: "How to Choose an Online Quran Teacher: 8 Checks Before You Pay",
     description: "A checklist for parents choosing an online Quran teacher or academy: what to ask, what to watch in a trial lesson, and the warning signs.",
@@ -554,7 +554,7 @@ export const GUIDES: AcademyGuide[] = [
   },
   {
     slug: "how-to-understand-the-quran-if-you-do-not-speak-arabic",
-    photo: "tafsir-session",
+    photo: "tafsir-volumes",
     title: "How to understand the Quran when you do not speak Arabic",
     seoTitle: "How to Understand the Quran Without Speaking Arabic: A Practical Start",
     description: "Practical ways to understand the Quran if you do not speak Arabic: how to read a translation, what tafsir adds and how a little Arabic goes a long way.",

@@ -166,7 +166,10 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         <div className="flex flex-wrap gap-3">
           {isAdmin === true && <Button href={href(locale, "/admin")}>{t("Open admin")}</Button>}
           <Button href={href(locale, "/account/payments")} variant="outline">{t("My payments")}</Button>
-          <Button href={href(locale, "/academy")} variant="outline">{t("My academies")}</Button>
+          {/* Only for people who run an academy. A student has nothing to open there, so they never see it. */}
+          {(memberships ?? []).some((m) => m.status === "active" && (m.role === "academy_owner" || m.role === "academy_admin")) && (
+            <Button href={href(locale, "/academy")} variant="outline">{t("My academies")}</Button>
+          )}
           <form action={signOut}>
             <input type="hidden" name="locale" value={locale} />
             <Button type="submit" variant="ghost">{t("Sign out")}</Button>
