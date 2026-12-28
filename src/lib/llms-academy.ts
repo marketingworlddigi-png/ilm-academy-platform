@@ -5,7 +5,7 @@ import { BRAND_NAME, UPDATED_LABEL, TRIAL_HREF, ENROLL_HREF } from "@/content/ac
 import { AUDIENCES } from "@/content/academy/audiences";
 import { COURSES, GROUPS, GROUP_ORDER, whoText, type Course } from "@/content/academy/courses";
 import { ALL_FAQ } from "@/content/academy/faq";
-import { CURRENCIES, DAYS, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TRIAL, money, price } from "@/content/academy/fees";
+import { CURRENCIES, DAYS, GROUP_MAX, INCLUDED, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TRIAL, money, price } from "@/content/academy/fees";
 import { GUIDES } from "@/content/academy/guides";
 import { PLACES } from "@/content/academy/places";
 import { ABOUT, HOW, POLICIES, TEACHERS } from "@/content/academy/policies";
@@ -51,7 +51,7 @@ export function buildAcademyLlmsFullTxt(courses: Course[] = COURSES): string {
   out.push("## About", "", ABOUT.lead, "");
   for (const p of ABOUT.paras) out.push(p, "");
 
-  out.push("## Fees", "", `Source: ${url("/fees")}`, "", `Every plan is ${LESSON_MINUTES} minutes a lesson, billed monthly, per student, with no contract and no setup fee. A group has at most ${GROUP_MAX} students. Brothers and sisters learning together get ${SIBLING_DISCOUNT}% off each additional child.`, "");
+  out.push("## Fees", "", `Source: ${url("/fees")}`, "", `Every plan is ${LESSON_MINUTES} minutes a lesson, billed monthly, per student, with no contract and no setup fee. Where a course needs more time, or a family asks, a lesson can run to ${LONGER_LESSON_MINUTES} minutes, priced in proportion. A group has at most ${GROUP_MAX} students. Brothers and sisters learning together get ${SIBLING_DISCOUNT}% off each additional child.`, "");
   for (const band of ["core", "advanced"] as const) {
     out.push(band === "core" ? "Most courses:" : "Hifz, Tafsir and Arabic Language:", "");
     for (const d of DAYS) {
@@ -69,7 +69,7 @@ export function buildAcademyLlmsFullTxt(courses: Course[] = COURSES): string {
   for (const c of TEACHERS.choose) out.push(`- ${c.h}: ${c.p}`);
   out.push("", "How teachers are chosen:", "");
   for (const v of TEACHERS.vetting) out.push(`- ${v}`);
-  out.push("", TEACHERS.notYet, "");
+  out.push("");
 
   out.push("## How it works", "");
   HOW.steps.forEach((s, i) => out.push(`${i + 1}. ${s.h}: ${s.p}`));

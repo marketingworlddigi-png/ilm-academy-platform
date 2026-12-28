@@ -118,7 +118,7 @@ describe("nothing is claimed that is not true yet", () => {
   });
 
   it("does not say a person has reviewed the copy, or that a teaching team wrote it, until that is true", () => {
-    // The pages show "Last updated". Saying "reviewed by" or "written by our teachers" would be a claim nobody has earned yet.
+    // The pages do not claim a review. Saying "reviewed by" or "written by our teachers" would be a claim nobody has earned yet.
     const re = /\b(?:last reviewed|reviewed by|checked by (?:a|our)|written by (?:the|our) (?:academy'?s? )?(?:teach|scholar|team|ustad)|our scholars|our teaching team)/i;
     expect(find(re)).toEqual([]);
   });

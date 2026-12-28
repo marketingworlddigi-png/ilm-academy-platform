@@ -4,11 +4,11 @@ import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui";
 import { ENROLL_HREF, TRIAL_HREF } from "@/content/academy/brand";
 import { COURSES, GROUPS, GROUP_ORDER, courseBySlug, whoText, type Course, type GroupId } from "@/content/academy/courses";
-import { LESSON_MINUTES, money, price } from "@/content/academy/fees";
+import { LESSON_MINUTES, LONGER_LESSON_MINUTES, money, price } from "@/content/academy/fees";
 import { GROUP_TONE, cardLine, pagePhoto } from "@/content/academy/posters";
 import { academyCourseLd, academyCourseListLd, academyPageLd } from "@/lib/academy-schema";
 import { AUDIENCE_TONE, AudienceTags, Card, CoursePhoto, FactStrip, FeatureCard, GROUP_ACCENT, IconChip, PhotoFrame, TONE, TickList } from "../blocks";
-import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Updated, Wrap } from "../bits";
+import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Wrap } from "../bits";
 import { CourseArt } from "../course-art";
 import { ArrowIcon, BookIcon, ClockIcon, CoinIcon, HeartIcon, LayersIcon, PeopleIcon, RepeatIcon, TargetIcon, VideoIcon, ChatIcon } from "../icons";
 
@@ -45,7 +45,7 @@ function CourseCard({ c }: { c: Course }) {
             <Link href={`/courses/${c.slug}`} className="outline-offset-4 after:absolute after:inset-0 after:content-['']">{c.name}</Link>
           </h3>
           <p className="mt-2 flex-1 leading-relaxed text-ink">{cardLine(c)}</p>
-          <AudienceTags who={c.who} className="mt-4" />
+          <AudienceTags who={c.who} minutes={LESSON_MINUTES} className="mt-4" />
           <span aria-hidden="true" className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary group-hover:text-primary-dark">
             View the course <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </span>
@@ -85,7 +85,6 @@ export function CoursesHub({ courses = COURSES }: { courses?: Course[] }) {
               );
             })}
           </ul>
-          <p className="mt-6 text-center text-sm text-muted">Every lesson is {LESSON_MINUTES} minutes. The tags on each course show who it is for: kids, men, women, or all three.</p>
         </Wrap>
       </section>
 
@@ -105,7 +104,6 @@ export function CoursesHub({ courses = COURSES }: { courses?: Course[] }) {
                 {courses.filter((c) => c.group === g).map((c) => <CourseCard key={c.slug} c={c} />)}
               </ul>
             </div>
-            {i === GROUP_ORDER.length - 1 && <p className="mt-10"><Updated /></p>}
           </Section>
         );
       })}
@@ -132,7 +130,7 @@ export function CoursePage({ course: c }: { course: Course }) {
   const photo = pagePhoto(`/courses/${c.slug}`, c.poster);
   const facts = [
     { icon: <PeopleIcon className="h-5 w-5" />, tone: "teal" as const, label: "For", value: whoText(c.who) },
-    { icon: <ClockIcon className="h-5 w-5" />, tone: "gold" as const, label: "Lesson", value: `${LESSON_MINUTES} minutes` },
+    { icon: <ClockIcon className="h-5 w-5" />, tone: "gold" as const, label: "Lesson", value: `${LESSON_MINUTES} minutes, up to ${LONGER_LESSON_MINUTES} on request` },
     { icon: <LayersIcon className="h-5 w-5" />, tone: "plum" as const, label: "Level", value: c.level },
     { icon: <CoinIcon className="h-5 w-5" />, tone: "rose" as const, label: "Fees", value: `From ${group} a month in a group, ${one} one-to-one` },
   ].filter((f) => f.value);
@@ -192,7 +190,7 @@ export function CoursePage({ course: c }: { course: Course }) {
             )}
             <FeatureCard icon={<ClockIcon className="h-6 w-6" />} tone="gold" title={c.time ? "How long it takes" : "How long a lesson is"}>
               {c.time && <p className="text-lg">{c.time}</p>}
-              <p className={`${c.time ? "mt-3 text-sm text-muted" : "text-lg"}`}>Every lesson is {LESSON_MINUTES} minutes unless the table on the <Link className="underline underline-offset-4" href="/fees">fees page</Link> says otherwise.</p>
+              <p className={`${c.time ? "mt-3 text-sm text-muted" : "text-lg"}`}>A lesson is {LESSON_MINUTES} minutes. Where a course needs more time, or you ask for it, it can run to {LONGER_LESSON_MINUTES} minutes, priced in proportion. The <Link className="underline underline-offset-4" href="/fees">fees page</Link> has the details.</p>
             </FeatureCard>
           </div>
         </div>
@@ -245,7 +243,6 @@ export function CoursePage({ course: c }: { course: Course }) {
               </div>
             )}
           </div>
-          <p className="mt-10"><Updated /></p>
         </Section>
       )}
 

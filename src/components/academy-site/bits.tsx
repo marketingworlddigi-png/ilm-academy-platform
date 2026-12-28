@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { Button } from "@/components/ui";
-import { ENROLL_HREF, ENROLL_LABEL, UPDATED, UPDATED_LABEL, TRIAL_HREF, contact } from "@/content/academy/brand";
+import { ENROLL_HREF, ENROLL_LABEL, TRIAL_HREF, contact } from "@/content/academy/brand";
 import { academyFaqLd } from "@/lib/academy-schema";
 import type { PhotoKey } from "@/content/banners";
 import { PageBackdrop } from "./page-photo";
@@ -43,15 +43,6 @@ export function H2({ children, id, light }: { children: ReactNode; id?: string; 
 export const Lead = ({ children, light }: { children: ReactNode; light?: boolean }) => (
   <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${light ? "text-white/75" : "text-muted"}`}>{children}</p>
 );
-
-/** The words that say when the page was last changed. A span, so it can sit inside the caller's own paragraph. Search and answer engines read the same date in the markup. */
-export function Updated({ className = "" }: { className?: string }) {
-  return (
-    <span className={`text-sm text-muted ${className}`}>
-      Last updated <time dateTime={UPDATED}>{UPDATED_LABEL}</time>
-    </span>
-  );
-}
 
 function Tick() {
   return (

@@ -10,7 +10,7 @@ import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TRIAL, money, p
 import { ABOUT, CONTACT, HOW, POLICIES, TEACHERS, type Policy } from "@/content/academy/policies";
 import { academyFaqLd, academyPageLd } from "@/lib/academy-schema";
 import { Callout, Card, ChecklistPanel, ExampleWeek, FeatureCard, FormCard, IconChip, MinusList, PhotoBand, PhotoFrame, Rail, TickList, TileLink, TocNav } from "../blocks";
-import { ContactLines, EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Updated } from "../bits";
+import { ContactLines, EnrollLink, FaqList, Section, SectionHead, TrialBand, Top } from "../bits";
 import { FeeTable } from "../fee-table";
 import { ContactForm, TrialForm } from "../forms";
 import { ArrowIcon, BookIcon, CalendarIcon, ChatIcon, CheckIcon, ClockIcon, CoinIcon, InfoIcon, LockIcon, MailIcon, PeopleIcon, RepeatIcon, ShieldIcon, SwapIcon, UserIcon } from "../icons";
@@ -102,7 +102,6 @@ export function FeesPage() {
         <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHead eyebrow="Questions" title="About paying" />
-            <p className="mt-6"><Updated /></p>
           </div>
           <FaqList items={FAQ_GROUPS.find((g) => g.id === "money")?.items ?? []} variant="cards" />
         </div>
@@ -208,8 +207,8 @@ export async function EnrollPage({ course }: { course?: string }) {
   );
 }
 
-const CHOICE_ICON = [PeopleIcon, RepeatIcon, SwapIcon] as const;
-const CHOICE_TONE = ["teal", "gold", "rose"] as const;
+const CHOICE_ICON = [PeopleIcon, RepeatIcon, SwapIcon, UserIcon] as const;
+const CHOICE_TONE = ["teal", "gold", "rose", "plum"] as const;
 
 export function TeachersPage() {
   return (
@@ -241,10 +240,6 @@ export function TeachersPage() {
         </div>
       </PhotoBand>
 
-      <Section className="!py-12 sm:!py-16">
-        <Callout icon={<InfoIcon className="h-5 w-5" />} tone="gold">{TEACHERS.notYet}</Callout>
-        <p className="mt-8"><Updated /></p>
-      </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/teachers", name: "Our Quran teachers", description: TEACHERS.description })} />
     </>
@@ -286,7 +281,6 @@ export function HowPage() {
                 See the fees <ArrowIcon className="h-4 w-4" />
               </Link>
             </p>
-            <p className="mt-6"><Updated className="!text-ink/70" /></p>
           </div>
         </div>
       </Section>
@@ -331,7 +325,6 @@ export function AboutPage() {
             <MinusList className="mt-6" items={ABOUT.notPromises} />
           </Card>
         </div>
-        <p className="mt-10"><Updated /></p>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/about", type: "AboutPage", name: "About the academy", description: ABOUT.description })} />
@@ -373,7 +366,6 @@ export function FaqPage() {
                 <FaqList className="mt-5" items={g.items} schema={false} variant="cards" />
               </div>
             ))}
-            <p><Updated /></p>
           </div>
         </div>
       </Section>
@@ -468,7 +460,6 @@ export function PolicyPage({ policy: p }: { policy: Policy }) {
                 </div>
               ))}
             </div>
-            <p className="mt-10 border-t border-line pt-5"><Updated /></p>
           </article>
         </div>
       </Section>

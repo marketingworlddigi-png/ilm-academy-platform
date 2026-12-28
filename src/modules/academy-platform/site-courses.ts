@@ -1,5 +1,5 @@
 import { COURSES, whoText, type Course } from "@/content/academy/courses";
-import { LESSON_MINUTES } from "@/content/academy/fees";
+import { LESSON_MINUTES, LONGER_LESSON_MINUTES } from "@/content/academy/fees";
 import { href, type Locale } from "@/lib/i18n/config";
 import { isAcademyMode } from "@/lib/site-mode";
 
@@ -35,7 +35,7 @@ function fit(text: string, max: number): string {
 function describe(c: Course): string {
   return [
     c.answer,
-    [c.who.length > 0 && `For: ${whoText(c.who)}`, `Lesson length: ${LESSON_MINUTES} minutes`, `Level: ${c.level}`].filter(Boolean).join("\n"),
+    [c.who.length > 0 && `For: ${whoText(c.who)}`, `Lesson length: ${LESSON_MINUTES} minutes, up to ${LONGER_LESSON_MINUTES} where the course needs it or on request`, `Level: ${c.level}`].filter(Boolean).join("\n"),
     `How a lesson goes\n${c.lesson}`,
     `How long it takes\n${c.time}`,
   ].join("\n\n");

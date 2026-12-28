@@ -19,7 +19,7 @@ export const HERO_LINES: HeroLine[] = [
   {
     id: "kids",
     title: "Online Quran classes for kids",
-    text: "Children from age 5 begin with the Arabic letters, then read aloud to a teacher who listens to every line. Thirty-minute lessons, and a short written note for parents after each one.",
+    text: "Children begin with the Arabic letters, then read aloud to a teacher who listens to every line. Younger ones are welcome too, if they can follow a lesson. Thirty-minute lessons, and a short written note for parents after each one.",
     ms: 7500,
   },
   {

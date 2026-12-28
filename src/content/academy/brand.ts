@@ -20,9 +20,9 @@ export function brandLines(name: string = BRAND_NAME): { main: string; sub: stri
   return m ? { main: m[1], sub: m[2] } : { main: name.trim(), sub: null };
 }
 
-/** The date the academy copy was last changed. Update it when the copy changes; it shows on the pages and in the schema. It does not claim a person has reviewed the content. */
-export const UPDATED = "2026-12-26";
-export const UPDATED_LABEL = "26 December 2026";
+/** The date the academy copy was last changed. Update it when the copy changes. It is not shown on the pages; it goes into the page data that search engines read, the sitemap and llms.txt. It does not claim a person has reviewed the content. */
+export const UPDATED = "2026-12-28";
+export const UPDATED_LABEL = "28 December 2026";
 
 /** The picture shown when a page is shared on WhatsApp, Facebook or X. It carries the academy name, so change it (public/og-academy.png) when the name changes. */
 export const OG_IMAGE = "/og-academy.png";

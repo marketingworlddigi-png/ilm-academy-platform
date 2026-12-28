@@ -8,7 +8,7 @@ import { LESSON_MINUTES, money, price } from "@/content/academy/fees";
 import { PLACES, type Place } from "@/content/academy/places";
 import { academyPageLd } from "@/lib/academy-schema";
 import { AUDIENCE_TONE, COUNTRY, Callout, Card, CoursePhoto, FactStrip, FeatureCard, IconChip, Pill, Rail, TONE, TickList, TileLink, type Tone } from "../blocks";
-import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Updated, Wrap } from "../bits";
+import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Wrap } from "../bits";
 import { ArrowIcon, ClockIcon, CoinIcon, GlobeIcon, InfoIcon, LockIcon, ShieldIcon, SmileIcon, SproutIcon, TargetIcon, UserIcon } from "../icons";
 
 // Pages written for one kind of searcher: a parent of a child, an adult beginner, a sister, a new Muslim, and a family in a particular country.
@@ -89,7 +89,6 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
         <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHead eyebrow="Questions" title={`Asked by ${a.name === "Kids" ? "parents" : a.name.toLowerCase()}`} />
-            <p className="mt-6"><Updated /></p>
           </div>
           <FaqList items={a.faq} variant="cards" />
         </div>
@@ -166,7 +165,6 @@ export function PlacesIndex() {
           <li><FeatureCard icon={<ClockIcon className="h-6 w-6" />} tone="gold" title="Times in your time zone">Times are shown in your own time zone, and the teacher works around school hours and work.</FeatureCard></li>
           <li><FeatureCard icon={<CoinIcon className="h-6 w-6" />} tone="rose" title="Fees in your currency">Fees are shown in dollars, pounds, Canadian dollars, euros or Australian dollars, so you see the real figure before you book.</FeatureCard></li>
         </ul>
-        <p className="mt-10"><Updated /></p>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/online-quran-classes", type: "CollectionPage", name: "Online Quran classes in the USA, UK, Canada, Australia and Europe", description: PLACES_META.description })} />
@@ -272,7 +270,6 @@ export function PlacePage({ place: p }: { place: Place }) {
         <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHead eyebrow="Questions" title={`For families in ${p.short}`} />
-            <p className="mt-6"><Updated /></p>
           </div>
           <FaqList items={p.faq} variant="cards" />
         </div>

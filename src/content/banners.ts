@@ -48,6 +48,7 @@ export const PHOTOS = {
   childrenClass: { slug: "children-quran-class-blackboard", w: 1920, h: 1278, bg: "#929190", pos: "55% 55%", win: "55% 55%", caption: msg("A children's Quran class in a mosque, with the Arabic letters on a blackboard"), author: "AMISOM Public Information", licence: "CC0", source: commons("2015_06_16_Ramadan_Preparations-10_(18704259928).jpg") },
   girlOnline: { slug: "girl-online-quran-lesson", w: 1920, h: 1280, bg: "#665a33", pos: "40% 50%", win: "36% 50%", caption: msg("A girl follows a Quran lesson on a laptop"), author: "Emrancitrok", licence: "CC BY-SA 4.0", source: commons("In_a_remote_village,_learning_the_Quran_digitally.jpg") },
   sherDor: { slug: "samarkand-sher-dor", w: 1920, h: 1372, bg: "#9eabba", pos: "55% 45%", win: "55% 42%", caption: msg("Sher-Dor Madrasa, Samarkand"), author: "Bgag", licence: "CC0", source: commons("Sher-Dor_Madrasa_02.jpg") },
+  masjidAlHaram: { slug: "masjid-al-haram", w: 1920, h: 1200, bg: "#585753", pos: "50% 55%", win: "50% 55%", caption: msg("Masjid al-Haram, Makkah"), author: "Bjelica", licence: "CC0", source: commons("Kaaba_at_night_in_2024.jpg") },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -57,6 +58,12 @@ export type PhotoKey = keyof typeof PHOTOS;
  * at random as the backdrop of another page, so no child's face turns up behind an unrelated page such as fees or privacy.
  */
 export const CHILDREN_PHOTOS: readonly PhotoKey[] = ["childrenLesson", "childrenClass", "girlOnline"];
+
+/**
+ * Photographs that belong to one subject and are used only where that subject is the point (the Umrah Rulings course). They are never picked
+ * at random as the backdrop of another page, so the Kaaba does not turn up behind fees or privacy.
+ */
+export const SUBJECT_PHOTOS: readonly PhotoKey[] = ["masjidAlHaram"];
 
 export type SlideDef = {
   photo: PhotoKey;

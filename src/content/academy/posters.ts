@@ -1,4 +1,4 @@
-import { CHILDREN_PHOTOS, PHOTOS, type PhotoKey } from "@/content/banners";
+import { CHILDREN_PHOTOS, PHOTOS, SUBJECT_PHOTOS, type PhotoKey } from "@/content/banners";
 import type { Course, GroupId } from "./courses";
 
 /**
@@ -33,7 +33,7 @@ export const POSTERS: Record<string, { photo: PhotoKey; pos: string; line: strin
   "islam-for-new-muslims": { photo: "sherDor", pos: "55% 45%", line: "For people who have recently become Muslim: prayer and belief first, at your own pace." },
   "everyday-manners": { photo: "tafsir", pos: "75% 40%", line: "The manners of the Sunnah for children: eating, greeting, speaking, and treating parents and teachers." },
   "islamic-studies-for-women": { photo: "mamluk", pos: "30% 55%", line: "Prayer and fasting rulings, modesty and family rights, taught by a female teacher." },
-  "umrah-rulings": { photo: "wazirKhan", pos: "70% 30%", line: "The steps of Umrah in order, and the mistakes pilgrims commonly make." },
+  "umrah-rulings": { photo: "masjidAlHaram", pos: "50% 55%", line: "The steps of Umrah in order, and the mistakes pilgrims commonly make." },
 };
 
 /**
@@ -45,7 +45,7 @@ export function pagePhoto(path: string, own?: { photo: PhotoKey; pos: string }):
   if (poster) return { key: poster.photo, pos: poster.pos };
   let h = 7;
   for (const ch of path) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const keys = (Object.keys(PHOTOS) as PhotoKey[]).filter((k) => !CHILDREN_PHOTOS.includes(k));
+  const keys = (Object.keys(PHOTOS) as PhotoKey[]).filter((k) => !CHILDREN_PHOTOS.includes(k) && !SUBJECT_PHOTOS.includes(k));
   const key = keys[h % keys.length];
   return { key, pos: PHOTOS[key].pos };
 }

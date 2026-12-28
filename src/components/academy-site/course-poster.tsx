@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { PHOTOS } from "@/content/banners";
 import { GROUP_TONE, cardLine, posterOf } from "@/content/academy/posters";
 import type { Course } from "@/content/academy/courses";
+import { LESSON_MINUTES } from "@/content/academy/fees";
 import { AudienceTags } from "./blocks";
 
 /** Title size in container-width units, stepped down as the name gets longer so every title fits the poster in at most three lines. */
@@ -43,7 +44,7 @@ export function CoursePosterCard({ c, eager = false }: { c: Course; eager?: bool
           <Link href={`/courses/${c.slug}`} className="outline-offset-4 after:absolute after:inset-0 after:content-['']">{c.name}</Link>
         </h3>
         <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">{cardLine(c)}</p>
-        {c.who.length > 0 && <AudienceTags who={c.who} className="mt-3 border-t border-line pt-3" />}
+        <AudienceTags who={c.who} minutes={LESSON_MINUTES} className="mt-3 border-t border-line pt-3" />
         <span aria-hidden="true" className="pcard-btn mt-4 inline-flex w-fit items-center gap-2.5 rounded-full bg-primary-dark py-1.5 ps-4 pe-1.5 text-sm font-semibold text-white">
           View course
           <span className="pcard-btn-dot grid h-7 w-7 place-items-center rounded-full bg-gold text-ink">

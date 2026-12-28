@@ -4,7 +4,7 @@ import { TRIAL_HREF } from "@/content/academy/brand";
 import { courseBySlug } from "@/content/academy/courses";
 import { GUIDES, guideBySlug, type AcademyGuide } from "@/content/academy/guides";
 import { academyArticleLd, academyPageLd } from "@/lib/academy-schema";
-import { Updated, Section, SectionHead, TrialBand, Top } from "../bits";
+import { Section, SectionHead, TrialBand, Top } from "../bits";
 import { CoursePhoto, Pill, TONE, TocNav, type Tone } from "../blocks";
 import { GuidePhotoFill, GuidePhotoFrame } from "../guide-photo";
 import { ArrowIcon, ClockIcon } from "../icons";
@@ -67,7 +67,6 @@ export function GuidesHub() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {rest.map((g, i) => <li key={g.slug}><GuideCard g={g} tone={TONES[(i + 1) % TONES.length]} /></li>)}
         </ul>
-        <p className="mt-10"><Updated /></p>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/guides", type: "CollectionPage", name: "Guides for parents and new learners", description: GUIDES_META.description })} />
@@ -103,7 +102,7 @@ export function GuidePage({ guide: g }: { guide: AcademyGuide }) {
                 ))}
               </div>
               <p className="mt-10 border-t border-line pt-5 text-sm text-muted">
-                Published by the academy. <Updated className="inline" />
+                Published by the academy.
               </p>
             </article>
           </div>

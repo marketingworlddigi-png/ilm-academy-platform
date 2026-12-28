@@ -2,7 +2,7 @@
  * Questions families ask before booking. Each answer opens with the answer itself, in one or two sentences, because that is the
  * part search engines and AI assistants quote. Nothing here names a school of thought; that conversation happens when a family asks.
  */
-import { GROUP_MAX, LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
+import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
 
 export type QA = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: QA[] };
@@ -30,7 +30,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
   {
     id: "lessons", title: "Lessons and progress",
     items: [
-      { q: "How long is a lesson?", a: `Every lesson is ${LESSON_MINUTES} minutes, whichever course you take. A very young child can start with shorter lessons if the teacher thinks that suits them better.` },
+      { q: "How long is a lesson?", a: `A lesson is ${LESSON_MINUTES} minutes, whichever course you take. Where a course needs more time, or you ask for it, a lesson can run to ${LONGER_LESSON_MINUTES} minutes, priced in proportion. A very young child can start with shorter lessons if the teacher thinks that suits them better.` },
       { q: "How many lessons a week do we need?", a: "Three or four for steady progress, two if time is short. Fewer than two is hard, because a week is long enough for a young student to forget what they learned." },
       { q: "Is a group class as good as a one-to-one class?", a: `It is different. In a group of at most ${GROUP_MAX}, each student reads for a shorter part of the lesson, so progress is slower, and the fee is lower. A student who needs more attention does better one-to-one.` },
       { q: "How will I know how my child is doing?", a: "You get a written note after every lesson, a short message each month on progress, and a call when the teacher wants to change the plan." },

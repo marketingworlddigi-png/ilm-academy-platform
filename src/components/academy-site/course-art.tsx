@@ -99,39 +99,26 @@ function HifzArt() {
 }
 
 /**
- * One hand, palm up, drawn as a single outline: the wrist is at the origin and the fingers point up, the thumb on the right.
- * The four fingers are slim, of different lengths (little finger shortest, middle finger longest) and parted by a small notch; the thumb leans away from the palm.
+ * A sun rising over the horizon, for the duas of the day: a gold half disc with its rays, a soft ring around it and the sun's light
+ * lying on the ground below, with two small lights above. No hands or faces, so it reads the same to everyone.
  */
-const HAND = (() => {
-  const tops = [-38, -46, -50, -46];
-  const w = 5.4;
-  const gap = 1.2;
-  const r = w / 2;
-  let x = -12.6;
-  let d = "M-10 0 C-13 -8 -13.2 -18 -12.6 -29 ";
-  tops.forEach((t, i) => {
-    if (i > 0) d += `L${r2(x)} -31 `;
-    d += `L${r2(x)} ${r2(t + r)} A${r} ${r} 0 0 1 ${r2(x + w)} ${r2(t + r)} L${r2(x + w)} -31 `;
-    x += w + gap;
-  });
-  d += "L12.6 -27 C14.5 -30 17.5 -36 19.6 -41.8 A3 3 0 0 1 25.4 -40.2 C26.5 -33 21 -20 14.5 -9 C13.2 -5 11.8 -2 10 0 Z";
-  return d;
-})();
-
-/** Two open hands held up together, as when making a supplication, with a few small lights rising above them. */
 function DuaArt() {
+  const cx = 60;
+  const cy = 80;
+  const ray = (deg: number, from: number, to: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `M${r2(cx + from * Math.cos(a))} ${r2(cy - from * Math.sin(a))} L${r2(cx + to * Math.cos(a))} ${r2(cy - to * Math.sin(a))}`;
+  };
   return (
     <g>
-      <circle cx="60" cy="19" r="2.8" {...GOLD} />
-      <circle cx="47" cy="27" r="1.9" fill="#fff" fillOpacity="0.8" />
-      <circle cx="73" cy="27" r="1.9" fill="#fff" fillOpacity="0.8" />
-      <path d="M40 40 Q60 12 80 40" {...CREAM} strokeOpacity={0.3} strokeDasharray="1 5" />
-      <g transform="translate(47 107) rotate(-10) scale(-1.3 1.3)">
-        <path d={HAND} {...SOFT} strokeWidth={1.7} />
-      </g>
-      <g transform="translate(73 107) rotate(10) scale(1.3 1.3)">
-        <path d={HAND} {...SOFT} strokeWidth={1.7} />
-      </g>
+      <path d={`M${cx - 22} ${cy} A22 22 0 0 1 ${cx + 22} ${cy} Z`} {...GOLD} />
+      <path d={`M${cx - 31} ${cy} A31 31 0 0 1 ${cx + 31} ${cy}`} {...CREAM} strokeOpacity={0.5} strokeDasharray="1 5" />
+      {([[12, 44], [42, 50], [72, 46], [108, 46], [138, 50], [168, 44]] as const).map(([deg, to]) => <path key={deg} d={ray(deg, 38, to)} {...LINE} />)}
+      <path d="M14 80 H106" {...LINE} />
+      <path d="M34 90 H86" {...CREAM} strokeOpacity={0.7} />
+      <path d="M46 99 H74" {...CREAM} strokeOpacity={0.45} />
+      <circle cx="30" cy="30" r="2.4" fill="#fff" fillOpacity="0.8" />
+      <circle cx="92" cy="24" r="1.8" fill="#fff" fillOpacity="0.8" />
     </g>
   );
 }

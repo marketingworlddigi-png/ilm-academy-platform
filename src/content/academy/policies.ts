@@ -8,7 +8,7 @@
  * The owner approved the refund and cancellation wording on 2026-12-22 (one-week refund window, cancelled-lessons line). That is
  * the owner's approval of the terms, not a lawyer's review, so the lawyer reading above is still outstanding.
  */
-import { GROUP_MAX, LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
+import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
 
 export type Block = { h: string; p?: string; list?: string[] };
 export type Policy = {
@@ -113,7 +113,7 @@ export const POLICIES: Policy[] = [
     blocks: [
       {
         h: "The lessons",
-        p: `Each lesson is ${LESSON_MINUTES} minutes unless the course says otherwise. A group lesson has at most ${GROUP_MAX} students. We give a teacher's name and the lesson link by email before the first lesson. If a teacher is ill or cannot teach, we find another teacher or move the lesson, and never charge for a lesson that did not happen.`,
+        p: `Each lesson is ${LESSON_MINUTES} minutes. Where a course needs more time, or you ask for it, a lesson can run to ${LONGER_LESSON_MINUTES} minutes and is priced in proportion. A group lesson has at most ${GROUP_MAX} students. We give a teacher's name and the lesson link by email before the first lesson. If a teacher is ill or cannot teach, we find another teacher or move the lesson, and never charge for a lesson that did not happen.`,
       },
       {
         h: "Fees",
@@ -176,6 +176,7 @@ export const TEACHERS = {
     { h: "Male or female", p: "Both are available for every course. You say which you prefer when you book. Girls and women are always offered a female teacher, and boys can have one too." },
     { h: "Same teacher each week", p: "A child reads better for someone they know. You keep the same teacher unless you ask for another one." },
     { h: "Changing teacher", p: "If it is not working, say so. We change the teacher without a charge and without questions." },
+    { h: "You know who is teaching", p: "Before your first lesson we tell you your teacher's name and what they have taught." },
   ],
   vetting: [
     "Each teacher recites to us from the Quran, and we listen for correct pronunciation and for the rules of tajweed.",
@@ -184,7 +185,6 @@ export const TEACHERS = {
     "Each teacher signs the safeguarding policy and is checked for a clean record for work with children where a check is available.",
     "Teachers are checked again at the end of their first month, and their lessons are reviewed throughout the year.",
   ],
-  notYet: "We have not yet published teacher names or photographs. When you book, we tell you the name of the teacher before the lesson, and what they have taught.",
 };
 
 /* ───────────── How it works ───────────── */
@@ -218,7 +218,7 @@ export const ABOUT = {
   paras: [
     "Families who live in the West often have the same problem. They want their children to read the Quran and know their faith, and the nearest mosque class is full, too far, or taught in a way their children do not respond to. Adults who never had the chance as children often have no one to ask.",
     "We teach by live video, one-to-one or in a group of at most four, in English, with Arabic for the Quran. Lessons are at the family's own time and in the family's own time zone.",
-    "Lessons are short. We keep them to 30 minutes for most courses, because most students learn more in four short lessons than in one long one.",
+    "Lessons are short. We start at 30 minutes and go up to 45 where a course needs it or a family asks, because most students learn more in four short lessons than in one long one.",
     "We are open about what we do not yet have. We do not publish teacher names or photographs yet, and we do not claim a number of students or a rating we cannot show. When we have them, they will be on this site.",
   ],
   promises: [

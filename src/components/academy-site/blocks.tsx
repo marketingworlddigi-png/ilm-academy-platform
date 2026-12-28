@@ -6,7 +6,7 @@ import { AUDIENCE_LABEL, AUDIENCE_ORDER, type Audience } from "@/content/academy
 import { POSTERS } from "@/content/academy/posters";
 import { PHOTOS, type PhotoKey } from "@/content/banners";
 import { PHOTO_CREDITS_SHOWN } from "@/lib/site-routes";
-import { ArrowIcon, CheckIcon, MinusIcon } from "./icons";
+import { ArrowIcon, CheckIcon, ClockIcon, MinusIcon } from "./icons";
 
 // The building blocks the inner pages are made from, in the same style as the home page: white cards with a coloured top bar, icon
 // chips, numbered rails, dark checklist panels and framed photographs. Server components only. Every picture here is decorative, so
@@ -266,13 +266,23 @@ export function Pill({ children, tone = "teal" }: { children: ReactNode; tone?: 
 
 const AUDIENCE_PILL: Record<Audience, Tone> = { kids: "gold", men: "teal", women: "plum" };
 
-/** Who a course is for, as small tags: Kids, Men, Women, in that order, in any mix. Says nothing when the list is empty. */
-export function AudienceTags({ who, className = "" }: { who: readonly Audience[]; className?: string }) {
+/**
+ * Who a course is for, as small tags: Kids, Men, Women, in that order, in any mix. Give `minutes` to end the row with a quiet
+ * lesson-length tag ("30 min") in a neutral colour, so it never reads as one more kind of learner. Says nothing when there is nothing to show.
+ */
+export function AudienceTags({ who, minutes, className = "" }: { who: readonly Audience[]; minutes?: number; className?: string }) {
   const have = AUDIENCE_ORDER.filter((a) => who.includes(a));
-  if (have.length === 0) return null;
+  if (have.length === 0 && !minutes) return null;
   return (
-    <ul aria-label="Who this course is for" className={`flex flex-wrap gap-2 ${className}`}>
+    <ul aria-label={minutes ? "Who this course is for and how long a lesson is" : "Who this course is for"} className={`flex flex-wrap gap-2 ${className}`}>
       {have.map((a) => <li key={a}><Pill tone={AUDIENCE_PILL[a]}>{AUDIENCE_LABEL[a]}</Pill></li>)}
+      {minutes ? (
+        <li>
+          <span className="inline-block rounded-full bg-paper-2 px-3 py-1 text-xs font-semibold tracking-wide text-ink-soft ring-1 ring-line">
+            <ClockIcon className="me-1.5 inline h-3.5 w-3.5 align-[-0.2em]" />{minutes} min
+          </span>
+        </li>
+      ) : null}
     </ul>
   );
 }

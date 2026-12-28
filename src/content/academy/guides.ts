@@ -55,7 +55,7 @@ export const GUIDES: AcademyGuide[] = [
         h: "If they are younger than five",
         p: [
           "Skip the letters. Say the daily duas aloud together, short ones to begin with, and listen to a recitation of a short surah while they play or in the car. A child who hears the Quran every day learns the sound of it long before they can read it.",
-          "If you want a lesson with a teacher, a short lesson of ten or fifteen minutes can work for a four-year-old, as long as it feels like a game. If your child cries or goes quiet, stop and try again in six months.",
+          "We take children younger than five too, as long as they can follow a lesson. The teacher keeps it like a game, with sounds and short duas, and a parent stays nearby. If your child cries or goes quiet, stop and try again in six months.",
         ],
       },
       {
@@ -93,7 +93,7 @@ export const GUIDES: AcademyGuide[] = [
       {
         h: "Stage two: reading the Quran",
         p: [
-          "To get through the whole Quran in nazra, reading from the page with a teacher, expect somewhere between one and two years at three or four lessons a week. A juz a month is a pace many families aim for, which would be a little over two years. Many students go faster in the last third, because the earlier pages have trained their eyes.",
+          "To get through the whole Quran in nazra, reading from the page with a teacher, expect somewhere between one and two years at three or four lessons a week. A juz a month is a gentler pace that many families choose, and at that pace the whole Quran takes thirty months, which is two and a half years. Many students go faster in the last third, because the earlier pages have trained their eyes.",
           "Fluency comes later, and it comes from reading the same material many times. A student who has finished the Quran once will often read it much better the second time.",
         ],
       },
@@ -155,7 +155,7 @@ export const GUIDES: AcademyGuide[] = [
       {
         h: "The embarrassment",
         p: [
-          "It goes quickly. Your teacher has taught adults who are older than you, and who started with less. In a one-to-one lesson, no one else hears you. In a group of women or of men, everyone else is also starting.",
+          "It goes quickly. Your teacher has taught adults who are older than you, and who started with less. In a one-to-one lesson, no one else hears you. In a small group, everyone else is also starting.",
         ],
       },
     ],
@@ -184,7 +184,7 @@ export const GUIDES: AcademyGuide[] = [
           "The teacher listens first. A good teacher lets the student read a line before saying anything.",
           "Mistakes are corrected in the moment, not saved for the end. A student who is told at the end that three words were wrong will not remember which.",
           "Patience. Your child may be shy on screen. A good teacher waits and tries again without sighing.",
-          "Time zone. Lessons that start at 5 am or 11 pm because the teacher is somewhere else are a problem. Ask what time the lesson will be in your zone.",
+          "Time zone. Ask what time the lesson will be in your own zone. A teacher who can only offer 5 am or 11 pm is not a good fit.",
           "A plan in writing: what course, how many lessons a week, what the first month will cover.",
           "A price in writing, in your currency, with no setup fee and no long contract.",
           "You can sit in. If a school objects to a parent in the room, walk away.",
@@ -239,7 +239,7 @@ export const GUIDES: AcademyGuide[] = [
       {
         h: "What you can do at home",
         list: [
-          "Put the device in a shared room, not a bedroom, for children under 12.",
+          "Put the device in a shared room, not a bedroom. For children under 10, an adult should be nearby for the whole lesson.",
           "Stay nearby for the first few lessons and check in from time to time.",
           "Use the lesson link you were sent, not a personal account.",
           "Tell your child they can stop a lesson and come to you at any time, and that they will not be in trouble.",
@@ -346,7 +346,7 @@ export const GUIDES: AcademyGuide[] = [
       {
         h: "Eid and the days around it",
         p: [
-          "Lessons around Eid are moved, not skipped. Tell us a few days early and we will set a time.",
+          "Lessons around Eid are moved, not skipped. Tell us as soon as you know, and at least 12 hours before the lesson, and we will set a new time.",
         ],
       },
     ],

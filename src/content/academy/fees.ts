@@ -65,6 +65,8 @@ export const money = (n: number, cur: Currency) => `${SYMBOL[cur]}${n}`;
 export const GROUP_MAX = 4;
 export const SIBLING_DISCOUNT = 15;
 export const LESSON_MINUTES = 30;
+/** A longer lesson, for a course that needs more time or when a family asks. The standard stays 30 minutes on every card and tag; a longer lesson is priced in proportion. */
+export const LONGER_LESSON_MINUTES = 45;
 
 export const TRIAL = {
   minutes: 30,
@@ -101,7 +103,7 @@ export const INCLUDED = [
 ];
 
 export const FEE_NOTES = [
-  "Prices are per student, per month, for 30-minute lessons. Longer lessons are priced the same way in proportion.",
+  `Prices are per student, per month, for ${LESSON_MINUTES}-minute lessons. Where a course needs more time, or you ask for it, a lesson can run to ${LONGER_LESSON_MINUTES} minutes, priced the same way in proportion.`,
   `Brothers and sisters learning together get ${SIBLING_DISCOUNT}% off each additional child.`,
   "Fees are shown in US dollars, British pounds, Canadian dollars, euros and Australian dollars. Families in other countries are quoted in their own currency when they enquire. There is no setup fee and no contract.",
   "Anyone who enquires is quoted in writing before they pay anything.",

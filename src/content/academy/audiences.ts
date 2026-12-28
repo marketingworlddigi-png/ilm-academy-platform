@@ -28,8 +28,8 @@ export const AUDIENCES: Audience[] = [
     intent: "online quran classes for kids",
     title: "Online Quran classes for kids",
     seoTitle: "Online Quran Classes for Kids: Live One-to-One Lessons with a Teacher",
-    description: "Live Quran lessons for children aged 5 and up, one-to-one or in a group of four, with short lessons, patient teachers and a parent report every month.",
-    answer: "Children learn the Quran online best in short, live, one-to-one lessons with a teacher who keeps the class moving. Ours are 30 minutes, start from age 5, and come with a written note after each lesson so parents know what to practice.",
+    description: "Live Quran lessons for children, including under-fives who can follow, one-to-one or in a group of four, with patient teachers and a monthly parent report.",
+    answer: "Children learn the Quran online best in short, live, one-to-one lessons with a teacher who keeps the class moving. Ours are 30 minutes, take children younger than five if they can follow a lesson, and come with a written note after each lesson so parents know what to practice.",
     heading: "Quran lessons built around a child's attention",
     why: [
       { h: "Thirty minutes, not an hour", p: "Most children cannot hold one task for an hour. Lessons are 30 minutes, and a younger child can start with two shorter lessons in a week instead of four." },
