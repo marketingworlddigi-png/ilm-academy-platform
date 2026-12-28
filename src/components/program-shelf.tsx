@@ -105,7 +105,8 @@ export function ProgramShelf({ tabs, items, labels, autoAdvance }: { tabs: { id:
       if (e.isIntersecting) lastMove.current = Date.now();
     }, { threshold: 0.4 });
     seen.observe(r);
-    // A one-second check against the time of the last move, so a touch or a button press simply moves that time forward.
+    // A quarter-second check against the time of the last move, so a touch or a button press simply moves that time forward. It was a
+    // one-second check, which let the move slip to the next whole second and made a 6 second wait feel like 7.
     const id = window.setInterval(() => {
       if (held.current.hover || held.current.focus || !inView.current || document.hidden) return;
       if (Date.now() - lastMove.current < autoAdvance) return;
@@ -116,7 +117,7 @@ export function ProgramShelf({ tabs, items, labels, autoAdvance }: { tabs: { id:
       if (max < 4) return;
       if (Math.abs(m.el.scrollLeft) >= max - 4) m.el.scrollTo({ left: 0, behavior: "smooth" });
       else go(1);
-    }, 1000);
+    }, 250);
     return () => { window.clearInterval(id); seen.disconnect(); };
   }, [autoAdvance, live, measure, go]);
 

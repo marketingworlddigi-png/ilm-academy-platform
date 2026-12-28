@@ -117,7 +117,7 @@ function Courses({ courses }: { courses: Course[] }) {
       </Wrap>
       <Wrap className="pb-10 pt-6 sm:pb-12">
         <ProgramShelf
-          tabs={SHELF_TABS} autoAdvance={6000}
+          tabs={SHELF_TABS} autoAdvance={5000}
           items={courses.map((c, i) => ({ id: c.slug, tabs: tabsFor(c), node: <CoursePosterCard c={c} eager={i < 3} /> }))}
           labels={{
             filter: "Filter courses", region: "Courses, use the arrows to see more", prev: "Previous", next: "Next",
