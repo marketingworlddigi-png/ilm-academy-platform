@@ -33,7 +33,7 @@ export function GuidePhotoFrame({ photo, aspect = "aspect-[16/9]", className = "
           className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: p.pos }} />
         <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(4,26,34,0.4),transparent_50%)]" />
       </div>
-      <figcaption className="sr-only">Photograph: {p.caption}.</figcaption>
+      <figcaption className="sr-only">Picture: {p.caption}.</figcaption>
     </figure>
   );
 }

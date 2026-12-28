@@ -164,7 +164,7 @@ export const GUIDES: AcademyGuide[] = [
   },
   {
     slug: "how-to-choose-an-online-quran-teacher",
-    photo: "webcam",
+    photo: "academy-lesson",
     title: "How to choose an online Quran teacher",
     seoTitle: "How to Choose an Online Quran Teacher: 8 Checks Before You Pay",
     description: "A checklist for parents choosing an online Quran teacher or academy: what to ask, what to watch in a trial lesson, and the warning signs.",

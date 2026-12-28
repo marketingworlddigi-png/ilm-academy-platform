@@ -7,7 +7,7 @@
  * the academy, and the captions say only what the picture shows.
  */
 export type GuidePhoto = {
-  /** File name without the size, e.g. "webcam" for webcam-960.webp. */
+  /** File name without the size, e.g. "academy-lesson" for academy-lesson-960.webp. */
   file: string;
   /** Pixel size of the large file. */
   w: number;
@@ -23,7 +23,7 @@ export const GUIDE_PHOTOS = {
   "arched-corridor": { file: "arched-corridor", w: 1440, h: 960, bg: "#b09658", pos: "50% 50%", caption: "Boys studying at low desks along a long arched corridor" },
   "quran-cover": { file: "quran-cover", w: 1600, h: 1067, bg: "#8f8176", pos: "50% 50%", caption: "A Quran with a green and gold cover" },
   "majlis-reading": { file: "majlis-reading", w: 1600, h: 1067, bg: "#686e63", pos: "50% 50%", caption: "Men reading the Quran together, seated on cushions" },
-  "webcam": { file: "webcam", w: 1600, h: 1067, bg: "#c86f56", pos: "50% 50%", caption: "A webcam standing on a desk" },
+  "academy-lesson": { file: "academy-lesson", w: 1600, h: 1067, bg: "#0a4452", pos: "50% 50%", caption: "A drawing of a live online lesson on a laptop, with a Quran page on one side and two video tiles on the other" },
   "child-keyboard": { file: "child-keyboard", w: 1600, h: 1067, bg: "#a5756e", pos: "50% 100%", caption: "A child's hands typing on a keyboard" },
   "lap-quran": { file: "lap-quran", w: 1600, h: 1067, bg: "#8e8984", pos: "50% 50%", caption: "An open Quran resting on a reader's lap" },
   "mosque-ramadan": { file: "mosque-ramadan", w: 1600, h: 1067, bg: "#7d7163", pos: "50% 50%", caption: "Readers sitting in a circle with the Quran in a mosque" },
