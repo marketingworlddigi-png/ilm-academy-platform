@@ -25,7 +25,7 @@ export function academyNavData(courses: Course[] = COURSES): NavData {
     more: [
       { href: "/about", label: "About us" },
       { href: "/faq", label: "Questions and answers" },
-      { href: "/guides", label: "Parent guides" },
+      { href: "/guides", label: "Guides" },
       { href: "/contact", label: "Contact" },
     ],
     trialHref: TRIAL_HREF,

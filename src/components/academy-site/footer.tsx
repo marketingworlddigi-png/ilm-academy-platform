@@ -70,7 +70,7 @@ export function AcademyFooter() {
             <li><Link href="/how-it-works" className={a}>How it works</Link></li>
             <li><Link href="/about" className={a}>About us</Link></li>
             <li><Link href="/faq" className={a}>Questions and answers</Link></li>
-            <li><Link href="/guides" className={a}>Parent guides</Link></li>
+            <li><Link href="/guides" className={a}>Guides</Link></li>
             <li><Link href="/contact" className={a}>Contact</Link></li>
             <li><Link href="/login" className={a}>Student login</Link></li>
           </ul>
