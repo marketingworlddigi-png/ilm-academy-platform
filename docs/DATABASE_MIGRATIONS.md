@@ -23,7 +23,7 @@ All four are **additive** (CREATE only; no DROP, TRUNCATE or data deletion). The
 ## Migration 11: resubmit for review
 `20261104000011_resubmit_academy.sql` adds `resubmit_academy(uuid)` (owner only; needs_info or rejected back to pending; same 3-academy cap; audited) and replaces `academies_guard` in place so only that function can make the transition, through a transaction-local flag. No DROP, no data deleted.
 
-## Is it applied? Check query (migrations 5 to 22)
+## Is it applied? Check query (migrations 5 to 23)
 Run in the Supabase SQL editor. Every column must be `true`:
 ```sql
 select
@@ -55,7 +55,12 @@ select
   to_regprocedure('public.claim_certificate(uuid)') is not null
     and to_regclass('public.certificates') is not null                                                         as m20_certificates,
   to_regclass('public.lesson_notes') is not null                                                               as m21_lesson_notes,
-  pg_get_functiondef('public.complete_lesson(uuid)'::regprocedure) like '%Pass the lesson quiz first%'            as m22_quiz_gate;
+  pg_get_functiondef('public.complete_lesson(uuid)'::regprocedure) like '%Pass the lesson quiz first%'            as m22_quiz_gate,
+  pg_get_functiondef('public.can_access_resource(uuid,text)'::regprocedure) like '%A free book may be viewed without an account%'
+    and exists (select 1 from pg_policies where schemaname = 'storage' and policyname = 'resources_private_read_free') as m23_free_books_open,
+  (select count(*) = 3 from information_schema.columns where table_schema = 'public' and table_name = 'profiles'
+    and column_name in ('gender', 'country', 'study_level'))
+    and pg_get_functiondef('public.handle_new_user()'::regprocedure) like '%study_level%'                             as m24_profile_registration;
 ```
 Add one clause per new migration.
 
@@ -113,6 +118,333 @@ Add one clause per new migration.
 
 ## Migration 22: quiz gate
 `20261113000022_quiz_gate.sql` replaces `complete_lesson` in place (same signature, grants kept). A lesson that has a quiz can be marked complete only after the learner has passed that quiz; lessons without a quiz, and lessons already completed, are unaffected. No table changes, no DROP.
+
+## Migration 23: free books open for reading
+`20261114000023_free_books_open_reading.sql` replaces `can_access_resource` in place (same signature, grants kept) and adds the storage policy `resources_private_read_free` (role `anon`). No DROP, no data deleted. Run once, after migration 22.
+- A visitor who is not signed in may now **view** a book whose access tier is `free`. The legal gate still runs first (approved record with evidence, not expired, online view granted, published, academy active).
+- Unchanged: **download** needs a signed-in account; premium and academy books need an account with the right entitlement or membership; the `review` purpose is staff only.
+- The storage policy asks the same function, so for the anonymous role it only ever opens the file of a free, published, view-permitted book.
+- Until it is applied the site still works: a visitor who is not signed in is shown the sign-in notice instead of the reader.
+
+## Migration 24: registration details on the profile
+`20261115000024_profile_registration_details.sql` adds three nullable columns to `public.profiles` (`gender` male/female, `country` two-letter code, `study_level` new/I-IV/unsure), replaces `handle_new_user()` in place so new sign-ups fill them from the sign-up form, and backfills `country` and `study_level` for accounts that already exist. No DROP, no data deleted. Run once, after migration 23.
+- Gender is asked on the sign-up form from now on. Accounts made before it was asked have none until the student adds it on **My account**; the backfill never invents it.
+- A super admin already reads every profile (`profiles_select`), so there is no policy change. The new **Admin > Students** page lists who registered, with counts by gender.
+- Email address and WhatsApp number are deliberately not copied; they stay in the auth account.
+- The trigger turns an unexpected value into NULL rather than raising, so a malformed sign-up request can never be rejected by this table.
+- Until it is applied the site still works: sign-up and My account load as before, and Admin > Students shows a notice saying the migration has not been run.
+
+## Migration 25: the academy platform (white-label storefront, admissions, students, plans and billing)
+`20261116000025_academy_platform.sql` turns an academy into a product the platform sells by subscription. It is additive: new columns, new tables, new functions, one storage bucket. It replaces `academies_guard`, `is_enrolled` and `enroll_in_course` in place (same signatures, grants kept; the guard keeps the resubmit exception from migration 11). No DROP, no data deleted. Run once, after migration 24.
+- **Branding and white-label.** `academies` gains tagline, welcome message, logo, cover, brand and accent colour, contact and social links, city, country, `admissions_open` and `hide_platform_brand`. Images live in the public bucket `academy-assets` (2 MB, png/jpeg/webp), writable only by that academy's staff under their own folder. `academy_storefront(slug)` is the one public read for an approved academy.
+- **Plans and subscriptions.** `academy_plans` (Starter, Growth, Scale, **placeholder prices: set the real ones in Admin > Academy plans**), one `academy_subscriptions` row per academy (a 14-day trial starts when it is approved), and `academy_invoices` with manual payment proof reviewed by a platform administrator, the same way student payments are. The billing state (trial, active, grace, lapsed) is worked out from dates; there is no scheduled job. Only a **lapsed** academy stops taking new students: existing students keep learning.
+- **Plan limits.** Courses and teachers are hard limits (error 53400, "Upgrade your plan"); students are not capped. White-labelling is a plan feature. A platform administrator is never limited.
+- **Students belong to the academy.** Enrolling in a course makes you one of its students (also back-filled for existing enrolments). A suspended or removed student cannot open the academy's courses; reinstating restores everything. `memberships.phone` holds the number a student gave the academy.
+- **Fees and admission.** Courses gain `enrollment_mode` (open / admission), `fee_paisa`, `fee_period`, `starts_on` and `seats`. A course with a fee must be by admission. The fee is information: the academy collects it from the student itself, the platform never takes a cut. `submit_admission`, `withdraw_admission` and `decide_admission` run the application; approving enrols the student and a full course refuses.
+- **Announcements** to the whole academy (owner/admin) or one course (any teacher of it); students read the ones that are theirs.
+- **Dashboard functions** for staff (`academy_overview`, `academy_course_stats`, `academy_students`, `academy_activity`, `academy_billing`) and for platform administrators (`platform_overview`, `platform_academies`, the all-academies form of `academy_activity`).
+- Until it is applied the site still works: the new dashboard pages show a notice saying the migration has not been run.
+- Check that it ran:
+```sql
+select (select count(*) from public.academy_plans) as plans, (select count(*) from public.academy_subscriptions) as subscriptions;
+-- 3 | one per academy
+```
+
+## Migration 26: smart admission (guided application with a WhatsApp check)
+`20261116000026_smart_admission.sql` replaces the one-box "apply" form with a guided application: WhatsApp number check, student details, course and timing, review. Run once, **after migration 25**. It adds two tables, two columns and four functions, and **replaces one function** (`submit_admission`): the old five-argument form is dropped and recreated with an optional sixth argument, so existing five-argument calls keep working. No data is deleted.
+- **WhatsApp check.** `phone_verifications` holds one-time codes; the database never sees a code, only a keyed hash the server makes (a plain hash of a six-digit code would be guessable). A person gets 1 code a minute and 5 an hour; a code lasts 10 minutes and allows 5 tries. `verified_phones` lists the numbers a person has proved they own; nobody can write to it directly, a number only becomes verified by passing `check_phone_verification`. Both tables have row level security with no client write policy.
+- **Details.** `admissions.details` keeps the extra answers (father's name, gender, date of birth, country, city, language, class days, preferred time, profession, fee understanding), cleaned and size-limited by `clean_admission_details`. `admissions.whatsapp_verified` is true when the number on the application is one the person verified.
+- **What the server needs for the code to be sent.** The WhatsApp Cloud API: `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_OTP_TEMPLATE` (an approved Meta authentication template), optional `WHATSAPP_OTP_LANG`, and `PHONE_VERIFY_SECRET` for the keyed hash. Until these are set the wizard skips the check and the application shows "not verified"; nothing breaks.
+- Until it is applied the application still goes through, but without the extra answers (the server retries with the original five arguments), and the WhatsApp check cannot run. Apply it before you rely on the guided form.
+- Check that it ran:
+```sql
+select (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('phone_verifications', 'verified_phones')) as tables,
+       (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'admissions' and column_name in ('details', 'whatsapp_verified')) as columns;
+-- 2 | 2
+```
+
+## Migration 27: is this academy address taken?
+`20261116000027_academy_slug_check.sql` adds one read-only function, `academy_slug_taken(slug)`, so the academy sign-up form can say "that address is taken" **before** the account is created (before this, a person could confirm their email and only then learn the address was gone). It answers yes or no and nothing else, which anyone could already learn by trying the link. No table, policy or data changes. Run once, after migration 26.
+- Until it is applied the form still works; it just cannot warn early.
+- Check that it ran:
+```sql
+select public.academy_slug_taken('this-address-does-not-exist-123');
+-- false
+```
+
+## Migration 28: academy registration answers
+`20261117000028_academy_profile.sql` adds twelve nullable columns to `academies` for what the upgraded sign-up form asks: `academy_type`, `subjects`, `board`, `audience`, `teaching_modes`, `languages`, `established_year`, `student_range`, `teacher_range`, `owner_role`, `referral_source` and `terms_accepted_at`. Each holds short fixed codes, checked by a constraint as well as in the app. Nothing existing changes: no policy, no function, no trigger, and older academies simply have empty answers. Run once, after migration 27.
+- Until it is applied, registration still works: the extra answers are skipped and only the basics (name, address, contact details) are saved. The admin review page and the storefront show the answers only when they exist.
+- The one-line description from the form goes into the existing `description` column.
+- `owner_role`, `referral_source` and `terms_accepted_at` are for the academy and the platform team only; the storefront never shows them.
+- It also adds one function, `set_owner_phone(academy, phone)`. The owner's private WhatsApp number is saved on the owner's own `memberships.phone` row through it, never in an `academies` column, because anyone can read every column of an active academy row. The number is copied to the public `contact_whatsapp` column only if the owner ticks "show my WhatsApp number". Only the academy's owner can call it, and the platform team and the academy's admins can read the number.
+- Check that it ran:
+```sql
+select column_name from information_schema.columns
+where table_schema = 'public' and table_name = 'academies' and column_name in ('academy_type', 'subjects', 'board', 'terms_accepted_at');
+-- four rows
+```
+
+## Migration 29: the student "Your background" answers
+`20261117000029_student_background.sql` adds eleven nullable columns to `profiles` for the optional questions on the student sign-up form and the account page: `education_level`, `occupation`, `islamic_education`, `study_goal`, `interests`, `study_modes`, `study_languages`, `availability`, `age_group`, `city` and `referral_source`. Each holds short fixed codes, checked by a constraint as well as in the app. Age is a band (under 18, 18 to 24 and so on), never a date of birth. Run once, after migration 28.
+- It replaces the sign-up trigger `handle_new_user` with migration 24's version plus the new answers, and adds two helpers: `pick_codes` (keeps the allowed items of a list) and `apply_student_details` (nobody can call it from the API). The new part runs in its own block, so a bad answer can never stop an account being created: an unexpected value just becomes empty.
+- No policy changes. A student reads and edits only their own row, and platform administrators read every row. An academy's student list never shows these answers.
+- It copies answers onto accounts that signed up after the app was updated but before this ran, only where the profile has none yet.
+- Until it is applied, sign-up still works (the answers wait in the account's metadata, and the trigger copies them when this runs), the "Your background" card on My account is hidden, and the admin students page shows the plain table.
+- The lists live in `src/lib/auth/student-profile.ts`. `tests/db/student-background.test.ts` signs up one account for every code on every list, so the app and the database cannot drift apart.
+- Check that it ran:
+```sql
+select column_name from information_schema.columns
+where table_schema = 'public' and table_name = 'profiles' and column_name in ('education_level', 'interests', 'age_group', 'city');
+-- four rows
+```
+
+## Migration 30: publishing no longer needs an approved permission
+`20261118000030_remove_distribution_permission_gate.sql` removes the rule that a book could only be published, listed, read or downloaded while it had an approved distribution permission. Publishing a book is now the only switch. It drops the publish guard trigger and function and `resource_permission_valid()`, rewords `resources_insert_guard()` (academy staff still create resources as drafts), and loosens `resource_legally_allows()` and the `resources_read` policy. The `copyright_permissions` table stays as an optional record (owner, source, licence, attribution). The access tiers (free, premium, academy) in `can_access_resource` are unchanged. No row is touched. Run once, after migration 29.
+- Check that it ran:
+```sql
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('resources_publish_guard', 'resource_permission_valid');
+-- 0
+```
+
+## Migrations 31 to 37: the academy toolkit (run together)
+Seven migrations that turn the academy dashboard into a working school office: helpers with limited access, classes and attendance, fees, notifications, branding and web addresses, and the older features brought under the same helper rules. They are also pasted as one file, `supabase/combined-migrations-31-37.sql`, in the right order. Run it **once**, after migration 30, in the Supabase SQL editor. The order matters (36 needs 31 to 35, 37 needs 35). Everything is additive apart from functions replaced in place; no table is dropped and no row is deleted. Until it is applied every new page shows a "needs a database update" notice instead of failing.
+- Check that all seven ran (one row, every number must match):
+```sql
+select
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'memberships' and column_name in ('scopes', 'staff_title')) as m31_columns,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('academy_batches', 'batch_students', 'class_sessions', 'class_attendance')) as m32_tables,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('fee_settings', 'student_fees', 'fee_payments')) as m33_tables,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('notification_prefs', 'notifications', 'email_outbox')) as m34_tables,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('certificate_designs', 'academy_domains')) as m35_tables,
+  (select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'academy_plans' and column_name = 'custom_domain') or (table_name = 'academies' and column_name = 'app_short_name'))) as m35_columns,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'student_preregistrations') as m36_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'academy_storefront' and pg_get_functiondef(p.oid) like '%app_short_name%') as m37_function;
+-- 2 | 4 | 3 | 3 | 2 | 2 | 1 | 1
+```
+`tests/db/` runs these exact files against a throwaway database, and the combined file was run the same way (migrations 1 to 30, then the combined file) with the check above returning the numbers shown.
+
+### Migration 31: helpers with limited access
+`20261119000031_staff_scopes.sql` adds `memberships.scopes` and `memberships.staff_title`. A full administrator has no scopes (exactly as before). A limited helper holds a short list from `students`, `admissions`, `classes`, `fees`, `announcements`. `is_academy_staff()` now means owner or **full** administrator, so a limited helper cannot reach billing, branding, courses or anything built before this; that is the safe default. New `has_scope(academy, scope)` is the check the newer areas use, and `my_academy_access(academy)` tells the app what the signed-in person may open.
+
+### Migration 32: classes and attendance
+`20261119000032_classroom.sql` adds batches (a group taught together), the timetable of class sessions with a live-class link, and attendance: `academy_batches`, `batch_students`, `class_sessions`, `class_attendance`. We do not host video: the academy pastes a Zoom, Meet or Jitsi link (https only) and students open it from their dashboard. The owner, full administrators and helpers with the `classes` scope run everything; a teacher assigned to a batch runs that batch's sessions and attendance but cannot change who is in it; a student sees only their own batches, sessions and attendance. Clients can only read; changes go through `save_batch`, `schedule_sessions`, `mark_attendance` and similar functions that explain a refusal in plain words.
+
+### Migration 33: the fee ledger
+`20261119000033_fees.sql` adds `fee_settings`, `student_fees` and `fee_payments`. An academy charges one student or a whole batch (one fee or instalments), records what it collects, and lets students send proof of a bank or wallet transfer for approval. Every approved payment gets a receipt number from the academy's own prefix. Money is whole paisa. Students pay the academy directly (bank, JazzCash, Easypaisa, cash); **the platform never holds student fees**. The owner, full administrators and helpers with the `fees` scope run the ledger; a student sees only their own fees. `local_today()` fixes "today" to Pakistan time for due dates.
+
+### Migration 34: notifications and email
+`20261119000034_notifications.sql` adds `notifications` (the in-app inbox), `notification_prefs` and `email_outbox`, plus triggers that write a notification when an announcement is posted, a student is added to a batch, a class is cancelled, a fee is raised, a payment is decided or an admission is decided. Email is queued only for people who have not switched it off. Messages carry a kind and parameters so the app shows them in English, Urdu or Arabic. Reminder jobs (`queue_class_reminders`, `queue_fee_reminders`, `prune_notifications`) can only be run with the service key.
+- **What the server needs for email to actually go out:** `RESEND_API_KEY`, `EMAIL_FROM`, `SUPABASE_SECRET_KEY`, and `CRON_SECRET` (at least 16 characters) with a scheduler calling the cron route (add `?prune=1` once a day; send `Authorization: Bearer <CRON_SECRET>`). On Cloudflare the scheduler is the Worker itself: `cloudflare/worker.ts` is the Worker's entry point and has a `scheduled` handler, and `wrangler.jsonc` lists two timers, `17 * * * *` (hourly: queue class and fee reminders, send waiting email) and `43 3 * * *` (daily: the same plus the tidy-up from `?prune=1`). Only `CRON_SECRET` has to be set as a Worker secret for the timers to work. Without these the inbox still works and emails simply wait in the queue.
+- **Staff alert (no migration):** when a request is saved, `src/app/[locale]/trial-actions.ts` also emails the staff straight away (`src/modules/notifications/request-alert.ts`) to the public contact address and any `ENQUIRY_ALERT_EMAILS`. The email's reply-to is the visitor, and it links to the Requests page. A failure to send is only logged and never changes what the visitor sees.
+
+### Migration 35: branding, own web address, syllabus templates
+`20261119000035_branding_domains_templates.sql`: (1) `academy_plans.custom_domain` (on for Growth and Scale, off for Starter; the platform admin can change it); (2) `academies.app_short_name`, the home-screen name for the installable app; (3) `certificate_designs` and `certificate_print()` for branded certificates; (4) `academy_domains` and the functions `set_custom_domain`, `remove_custom_domain`, `record_domain_state` (service key or platform admin only), `resolve_domain` and `academy_domain`, which the web server uses to turn an address into an academy; (5) `create_course_from_outline()` which makes a draft course with modules and lessons in one step (the template text lives in the app). Hostnames with two-letter endings such as `.pk` are accepted.
+- **What the server needs for own web addresses to go live:** Cloudflare for SaaS (`CF_API_TOKEN`, `CF_ZONE_ID`, `CUSTOM_DOMAIN_TARGET`, a fallback origin and a `*/*` Workers route). Until then the platform admin can switch an address's state by hand on the academy's admin page.
+
+### Migration 36: helper rules for the older features, and student import
+`20261119000036_staff_roles_retrofit.sql` teaches the older features the helper rules: the student list and suspending students need the `students` scope, applications need `admissions`, announcements need `announcements`, and the dashboard numbers and activity feed show only what a helper's scope covers. Invitations can carry the helper's permissions and title (`invite_to_academy`, `set_staff_access`, `academy_team`). It adds the spreadsheet student import: people not yet signed up are kept in `student_preregistrations` by email and are enrolled, and put in their batch, the first time they sign in with that confirmed address (`import_students`, `claim_student_preregistrations`, `cancel_preregistration`). Nothing changes for the owner or a full administrator.
+
+### Migration 37: the app name on the public page
+`20261119000037_storefront_app_name.sql` replaces `academy_storefront()` so the public page and the installable-app manifest can read `app_short_name`. Safe to run twice; needs migration 35.
+
+## Phase 2: grow the academy (run one at a time, after migrations 31 to 37)
+Each migration below is its own file in `supabase/migrations/`. Paste them in number order. Until one is applied, its pages show a "needs a database update" notice instead of failing.
+
+To save pasting seven times, migrations 38 to 44 are also joined into one file, `supabase/combined-migrations-38-44.sql`, in the right order. Run it **once**, after migrations 1 to 37 (including `combined-migrations-31-37.sql`), in the Supabase SQL editor. The order matters (39 needs 38, 40 needs 39, 43 needs 33, 44 needs 25, 32, 33 and 42); the editor runs the paste as one request, so a failure should leave nothing half-applied. Then run the check query of each migration below. The poster maker (Share > Make a poster) needs no migration: it draws the picture in the browser and stores nothing.
+
+### Migration 38: report cards
+`20261120000038_report_cards.sql` adds terms with a pass mark, tests per subject, marks per student, and a teacher's remark with a conduct grade: `report_terms`, `report_assessments`, `report_marks`, `report_remarks`. Staff with the `classes` scope run it; the clients only read, and changes go through functions (`save_report_term`, `save_assessment`, `save_marks`, `save_report_remark`, `set_report_term_published`, and others). A student never reads the tables: `my_report_cards()` returns only their own cards, and only for published terms. An absent student scores zero; a student not marked yet is left out of the total rather than counted as zero. Grades use fixed bands (A+ 90, A 80, B 70, C 60, D 50, E 40, F below). Attendance on the card counts held sessions inside the term dates. While a term is published its tests are locked but marks can still be corrected. Publishing tells every student with marks once and queues their email. It also widens `notifications_kind_check` to allow the `report_card` kind.
+- Check it ran (one row, expect `4 | 1 | 1`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('report_terms', 'report_assessments', 'report_marks', 'report_remarks')) as m38_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_report_cards') as m38_student_function,
+  (select count(*) from pg_constraint where conname = 'notifications_kind_check' and pg_get_constraintdef(oid) like '%report_card%') as m38_notice_kind;
+-- 4 | 1 | 1
+```
+
+### Migration 39: parent view
+`20261120000039_parent_view.sql` lets a parent follow their child: attendance, fees and published report cards, read only. It adds the plan flag `academy_plans.parent_view` (on for Growth and Scale, off for Starter; change it per plan in Admin > Academy plans), the table `parent_links`, and `parent_claim_attempts` (a count of wrong codes, used to slow guessing). Staff with the `students` scope make an 8-character one-time code for a student (`create_parent_link`, at most 4 live links per student, valid 14 days); the parent signs in at `/parent` and enters it (`claim_parent_link`; 8 wrong codes in an hour locks the parent out for an hour). A parent never reads a table: `my_children()`, `parent_child_attendance`, `parent_child_fees` and `parent_child_report_cards` each check that the link is active, the academy's plan still includes the parent view and the student is still active, so access stops at once when any of those change. Staff or the parent can end a link (`revoke_parent_link`). Every step is written to the audit log (`parent.code_created`, `parent.linked`, `parent.link_ended`).
+- Check it ran (one row, expect `1 | 2 | 1 | 1`):
+```sql
+select
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'academy_plans' and column_name = 'parent_view') as m39_plan_flag,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('parent_links', 'parent_claim_attempts')) as m39_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'claim_parent_link') as m39_claim,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'parent_child_report_cards') as m39_cards;
+-- 1 | 2 | 1 | 1
+```
+
+### Migration 40: Hifz diary
+`20261120000040_hifz_diary.sql` (needs migration 39) lets a teacher record, for each student and each day, the three parts of a hifz class: sabaq (the new lesson), sabqi (recent revision) and manzil (older revision). Each entry holds what was recited, the number of lines, how it went (excellent, good, fair, weak), the number of mistakes and an optional note; saving the same student, day and part again replaces it. Staff with the `classes` scope write and read everything (`save_hifz_entry`, `delete_hifz_entry`, `hifz_overview`, `hifz_diary`) at Academy > Hifz diary. A student reads only their own diary (`my_hifz`, shown at `/learn/hifz`); a linked parent reads their child's under the same checks as attendance and fees (`parent_child_hifz`: active link, plan includes the parent view, student still active). Entries can be dated up to a year back and never in the future.
+- Check it ran (one row, expect `1 | 6`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'hifz_entries') as m40_table,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('save_hifz_entry', 'delete_hifz_entry', 'hifz_overview', 'hifz_diary', 'my_hifz', 'parent_child_hifz')) as m40_functions;
+-- 1 | 6
+```
+
+### Migration 41: recitation
+`20261120000041_recitation.sql` (standalone, but it needs Supabase's `storage` schema, which every project has) lets a student record themselves reciting in the browser and send the recording to their teacher, who listens, chooses how it went (excellent, good, fair, weak) and writes feedback. Recordings are files in a new private bucket, `recitations`, at `<academy id>/<student id>/<file>` (8 MB each, 10 minutes at most); the table `recitations` holds what each one is and the teacher's reply. A student may have 3 recordings waiting for feedback and 100 stored per academy. Only the student and the academy's `classes`-scope staff can hear a recording, and either may delete it (`submit_recitation`, `review_recitation`, `delete_recitation`, `recitation_inbox`, `my_recitations`). Staff are told when a recording arrives (`recitation_new`); the student is told, and emailed, the first time their recording is answered (`recitation_reviewed`). Students use `/learn/recitations`; staff use Academy > Recitations. Recordings count against the project's Storage quota.
+- Check it ran (one row, expect `1 | 5 | 1`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'recitations') as m41_table,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('submit_recitation', 'review_recitation', 'delete_recitation', 'recitation_inbox', 'my_recitations')) as m41_functions,
+  (select count(*) from storage.buckets where id = 'recitations') as m41_bucket;
+-- 1 | 5 | 1
+```
+
+### Migration 42: visitor questions and student reviews
+`20261120000042_enquiries_reviews.sql` (standalone) adds two things to an academy's public page. **Questions:** anyone, signed in or not, can send a question from the page (name, a phone or email, the question, optionally which course). It lands in Academy > Questions with WhatsApp, phone and email buttons; staff with the `admissions` scope mark it answered, add a note, or delete it, and are told when one arrives (`enquiry_new`). The database limits abuse: 30 questions an hour per academy, 3 a day per phone number or email, 1000 kept per academy; the page adds a hidden trap field and a 3 second minimum fill time against robots. **Reviews:** an active student of at least 7 days may write one review (1 to 5 stars, 10 to 600 characters) of their academy and change or delete it later. The page shows the first name only. The owner and full administrators reply, or hide a review with a written reason the student can read; hidden reviews are not counted in the average. The academy is told of a new review once (`review_new`). Tables `enquiries` and `academy_reviews`; functions `submit_enquiry`, `enquiry_inbox`, `handle_enquiry`, `delete_enquiry`, `my_review_state`, `submit_review`, `delete_my_review`, `review_inbox`, `reply_to_review`, `set_review_hidden`, `public_reviews`. Students write at `/learn/review`; staff use Academy > Questions and Academy > Reviews. Until it is applied the public page shows neither the question form nor reviews.
+- Phone numbers and emails of visitors are kept until staff delete them: there is no automatic clean-up.
+- The average is shown as text and stars only. No star rating is written into the page's search-engine markup.
+- Check it ran (one row, expect `2 | 11 | 1`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('enquiries', 'academy_reviews')) as m42_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('submit_enquiry', 'enquiry_inbox', 'handle_enquiry', 'delete_enquiry', 'my_review_state', 'submit_review', 'delete_my_review', 'review_inbox', 'reply_to_review', 'set_review_hidden', 'public_reviews')) as m42_functions,
+  (select count(*) from pg_constraint c where c.conrelid = 'public.notifications'::regclass and c.contype = 'c' and pg_get_constraintdef(c.oid) like '%enquiry_new%' and pg_get_constraintdef(c.oid) like '%review_new%') as m42_notice_kinds;
+-- 2 | 11 | 1
+```
+
+### Migration 43: discount codes
+`20261120000043_discount_codes.sql` (needs migration 33, the fees model) lets an academy make codes such as SIBLING10. Staff with the `fees` scope make, turn off, turn on and delete codes at Academy > Fees > Discount codes. A code takes a percentage (1 to 99) or a fixed amount in rupees off a fee; it can be limited to one course, given a last day, or limited to a number of students. A student types the code under their fee on My fees. The discount applies to every instalment of that fee at once, and the new amounts show straight away. The platform still takes no money: the student pays the academy as before, now a smaller amount.
+- Rules the database enforces: one use per student per code; a fee is never made free (Rs 1 always stays on each instalment); a percentage is rounded per instalment, a fixed amount is shared across instalments in proportion with the last instalment taking the remainder; a code cannot be added to a fee that already has a discount or a payment sent or approved; a code made for one course only works on fees charged for that course. A cancelled fee gives its use back. A used code cannot be deleted (turn it off instead). Up to 200 codes per academy. Unknown, turned-off, ended and fully-used codes all show the same message, so a code cannot be guessed from the reply.
+- Each use is recorded (who, which code, how much) and written to the activity log (`coupon.created`, `coupon.on`, `coupon.off`, `coupon.deleted`, `coupon.redeemed`).
+- Tables `coupons` and `coupon_redemptions`; functions `create_coupon`, `set_coupon_active`, `delete_coupon`, `coupon_list`, `coupon_uses`, `coupons_open`, `redeem_coupon`. Students see the box on My fees only when their academy has a code that works.
+- Code guessing is not rate-limited. A signed-in student with an open fee could try codes one after another; every miss gives the same message and a code can be turned off at any time.
+- Check it ran (one row, expect `2 | 7`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('coupons', 'coupon_redemptions')) as m43_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('create_coupon', 'set_coupon_active', 'delete_coupon', 'coupon_list', 'coupon_uses', 'coupons_open', 'redeem_coupon')) as m43_functions;
+-- 2 | 7
+```
+
+### Migration 44: academy insights
+`20261120000044_academy_insights.sql` (needs migrations 25, 32, 33 and 42) adds one read-only function, `academy_insights(academy, weeks)`, behind the Insights page at Academy > Insights. It changes no table and no data. Only the owner and full administrators can open it (helpers with limited scopes never see the page, because it names students and shows fee totals).
+- What it shows: students now and enrolments, applications and questions per week for the last 12 weeks; class attendance per week and per batch (present and late against all marks that were not excused; the batch list covers the last 8 weeks, lowest first); applications of the last 90 days split by where they stand, with the typical time to a decision; applications and questions waiting more than 3 days; fees collected in the last 30 days against the 30 before, and what is overdue; the average of reviews that are shown.
+- "Students to check on" are students absent from at least 3 of their last 5 marked classes in a batch within the last 8 weeks. A student with fewer than 3 marked classes is not listed.
+- Weeks start on Monday and follow Pakistan time. The current week is drawn lighter and labelled "so far".
+- What it cannot show: visitors to the public page and sign-up rates. The platform does not record page visits, and the page says so rather than invent a figure.
+- Check it ran (one row, expect `1`):
+```sql
+select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'academy_insights') as m44_functions;
+-- 1
+```
+
+## Phase 3: the class library and online payments (run one at a time, after migration 44)
+
+### Migration 45: class library
+`20261121000045_class_library.sql` (needs migrations 25, 31 and 41) gives each academy a private library of books, notes, worksheets, slides and audio that its own students can open. Files live in a new private bucket, `academy-library`, at `<academy id>/<file>` (50 MB each: PDF, Word, PowerPoint, PNG, JPEG, WebP, MP3, M4A, OGG); the table `academy_files` holds what each one is. Staff with the `classes` scope add, change and delete files (`add_academy_file`, `update_academy_file`, `delete_academy_file`, `academy_library`, `academy_storage`) at Academy > Library. A file is for every student of the academy or for the students enrolled in one course, and can be hidden. Students open them from `/learn/library` (`my_library`); the storage policy (`academy_library_can_read`) applies the same rule, so a pasted link does not work for someone who may not read the file. Links last one hour.
+- Plan allowance: `academy_plans.storage_mb` (new column; starter 1024, growth 10240, scale 51200 as placeholders; edit them at Admin > Academy plans). The allowance counts library files and student recordings together. Upload is refused when the plan is full or the subscription has lapsed, both in the storage policy and in `add_academy_file`.
+- Copyright: the uploader must tick that the academy has the right to share the file; the time is stored in `rights_confirmed_at`. Every add, change and delete is written to the audit log (`library.added`, `library.updated`, `library.deleted`).
+- Limits: 2000 files per academy. A course that still has files cannot be deleted (clear its files first), so a file never becomes visible to everyone by accident.
+- Parents have no library access. Teachers can read what is shared with students but have no page of their own for it yet.
+- Check it ran (one row, expect `1 | 6 | 1 | 1`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'academy_files') as m45_table,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('add_academy_file', 'update_academy_file', 'delete_academy_file', 'academy_library', 'my_library', 'academy_storage')) as m45_functions,
+  (select count(*) from storage.buckets where id = 'academy-library') as m45_bucket,
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'academy_plans' and column_name = 'storage_mb') as m45_plan_column;
+-- 1 | 6 | 1 | 1
+```
+
+### Migration 46: online payments
+`20261122000046_online_payments.sql` (needs migration 33) lets a student pay a fee through a payment gateway instead of sending a screenshot. The money goes from the student straight to the academy's own gateway account; the platform never holds it and takes no cut. When the gateway confirms, an approved payment is added to the ledger with a receipt number and the student is told, exactly as if the academy had approved a proof. No card number, wallet PIN or bank login is sent to or stored by this platform.
+- Tables (none readable by browsers except where noted): `academy_gateways` (one row per academy: provider, on/off, mode, merchant reference and the webhook signing secret, which is never readable by a browser or shown on any page); `payment_intents` (one row per attempt: students read their own, fee staff read the academy's); `payment_events` (every gateway message by its event ID, so a repeated message is applied once). `fee_payments.source` now also allows `gateway`.
+- Functions: `get_gateway`, `save_gateway` (the owner or a platform admin only, because it decides where fees are collected), `online_payment_status`, `start_online_payment` (the database works out the amount; the browser never chooses the price or the destination; at most 10 attempts per student per hour, and never more than what is still owed after approved and waiting payments), `list_payment_intents`, `resolve_payment_review`, plus two that only the server key can run: `mark_intent_redirected` and `apply_gateway_event`.
+- Outcomes of a gateway message: `paid` (a gateway payment with a receipt is added), `failed`, `refunded` (the payment is voided), `duplicate` and `already_applied` (nothing changes), `unknown_intent`, `provider_mismatch`, `ignored`, and `review` or `amount_mismatch` (the money arrived but does not fit: the fee was cancelled, was paid by cash meanwhile, or the amount differs). Nothing is guessed in those cases; the attempt waits at Academy > Fees > Online payments and the fee staff are told.
+- Only a practice gateway (`sandbox`) is built. It moves no real money. Its payments still go in the real ledger, noted as test payments; staff can void them. A real gateway (JazzCash, Easypaisa, a card processor) needs a merchant account of the academy's own and that gateway's official documentation; its provider name is added to the `academy_gateways.provider` check when its adapter ships.
+- Check it ran (one row, expect `3 | 8 | 1`):
+```sql
+select
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('academy_gateways', 'payment_intents', 'payment_events')) as m46_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('get_gateway', 'save_gateway', 'online_payment_status', 'start_online_payment', 'mark_intent_redirected', 'apply_gateway_event', 'list_payment_intents', 'resolve_payment_review')) as m46_functions,
+  (select count(*) from pg_constraint where conname = 'fee_payments_source_check' and pg_get_constraintdef(oid) like '%gateway%') as m46_source;
+-- 3 | 8 | 1
+```
+- Needs on the server for the app side (see PROJECT_ARCHITECTURE.md, Online payments): `SUPABASE_SECRET_KEY` (the webhook and the practice checkout read the signing secret with it) and, for the practice gateway on a deployed site, `PAYMENTS_SANDBOX=1`.
+
+### Migration 47: payment attempt clean-up
+`20261122000047_payment_housekeeping.sql` (needs migration 46) adds one function, `tidy_payment_attempts()`, that only the server key can run. The daily job calls it (`GET /api/jobs/notifications?prune=1`, see PROJECT_ARCHITECTURE.md). It changes no table and no policy, and it is safe to run twice.
+- Attempts still `created` or `redirected` after 3 days become `expired` (a late gateway message is still accepted for them, so a student who paid late keeps their receipt).
+- `failed` or `expired` attempts that never produced a payment are deleted at 90 days. Logged gateway messages are deleted at 180 days, unless their attempt is still in `review`.
+- Never touched: attempts that are `paid`, `review`, `resolved` or `refunded`, and any attempt linked to a payment.
+- Check it ran (one row, expect `1 | 1`; the second number is 1 only if the service role may run it and no browser role may):
+```sql
+select
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'tidy_payment_attempts') as m47_function,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'tidy_payment_attempts'
+      and has_function_privilege('service_role', p.oid, 'execute')
+      and not has_function_privilege('authenticated', p.oid, 'execute')
+      and not has_function_privilege('anon', p.oid, 'execute')) as m47_locked_down;
+-- 1 | 1
+```
+
+## Phase 5: books and notes kept on another site (after migration 47)
+
+### Migration 48: external links
+`supabase/migrations/20261201000048_external_links.sql`, also as `supabase/combined-migrations-48.sql` (one file to paste in the SQL editor). Lets the platform admin keep a book's main file on Google Drive (or Docs, Dropbox, OneDrive, the Internet Archive, any direct PDF or audio link) instead of uploading it, and lets an academy add a link to its class library. Nothing is removed or rewritten; uploads work exactly as before.
+- **Platform library.** `resources.has_external_file` (public flag, default false) says "the file is a link". The address itself is in a separate table, `resource_links`, readable only by a platform administrator, because `resources` rows of published books are readable by everyone. The flag cannot be set or cleared directly: a guard trigger refuses it unless the write comes from the functions below. A check constraint stops a resource holding both an upload and a link.
+- **Functions.** `set_resource_link` (platform admin only; returns the path of an uploaded file it replaced so the app can delete it), `clear_resource_link` (platform admin only; unpublishes a published book left with no file, or swaps the link for a new upload in one step), `resource_link_for(resource, purpose)` (returns the address only when `can_access_resource` says yes, so a premium or academy book shows its address only to people allowed to read it), `is_external_link` (the address rules: https only, no sign-in details, port or spaces, a real host with a dot, at most 2000 characters). Every change is written to `audit_logs` with the host only.
+- **Class library.** `academy_files` gains `external_url`; `file_path`, `mime_type` and `size_bytes` may now be empty for a link row, and a check requires either the stored-file trio or the address, never both. New `add_academy_link` (same staff scope, rights confirmation, 2000-item limit and "plan has a class library" rule as an upload; uses none of the storage allowance). `academy_library`, `my_library` and `academy_storage` are replaced to return the address (`external_url`, last column) and `can_link`.
+- **Before the migration is run** the site carries on as it does today: the app asks the database once whether the flag exists and, if not, never asks for it, shows no link forms and treats nothing as a link.
+- **Honest limit.** A link is only an address. A Drive file shared with "Anyone with the link" can be opened by anyone who has it, and no rule here can expire or revoke that. Premium and academy gating only decides who is shown the address.
+- Check it ran (one row, expect `1 | 1 | 1 | 5 | t`):
+```sql
+select
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'resources' and column_name = 'has_external_file') as m48_flag,
+  (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'resource_links') as m48_links_table,
+  (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'academy_files' and column_name = 'external_url') as m48_academy_url,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+    and p.proname in ('is_external_link', 'set_resource_link', 'clear_resource_link', 'resource_link_for', 'add_academy_link')) as m48_functions,
+  not has_table_privilege('anon', 'public.resource_links', 'select') as m48_anon_cannot_read;
+-- 1 | 1 | 1 | 5 | t
+```
+
+### Migration 55: confirmation email to the person who sent a request
+
+- **What it adds.** One trigger on `public.enquiries` (`enquiries_confirmation`, function `queue_enquiry_confirmation`). When a free-trial, enrollment or contact-form request is saved with an email address, one row is queued in `email_outbox` (kind `enquiry_received`, no user, `expires_at` two days ahead) saying the request arrived. Staff are not emailed: they keep the in-app notice.
+- **What it never copies.** Only the course, time zone, days and times lines, cleaned of links and address characters and cut to 100 characters each, plus a greeting that uses the name only when it looks like a plain name. The free-text note, the contact-form question, the phone number and the learner details are never put in the email, so the form cannot be used to send someone else's text from the academy's address.
+- **Safe to fail.** The insert sits in its own exception block: if queueing the email ever fails, the request itself is still saved.
+- **Sends only when email is set up.** Nothing leaves until `RESEND_API_KEY`, `EMAIL_FROM` and `SUPABASE_SECRET_KEY` are Worker secrets. A row older than two days is marked failed ("Too old to send") instead of sent, so switching email on later does not mail old requests.
+- Paste file: `supabase/combined-migrations-55.sql`. Safe to run twice.
+
+### Migration 56: send one request's confirmation straight away
+
+- **What it adds.** One function, `public.claim_enquiry_confirmation(p_enquiry uuid)`. It claims only the `enquiry_received` row of that one request (still queued, due now), marks it `sending` and returns it in the same shape as `claim_emails`, so the existing sender and `finish_email` handle the rest (retry delays, "Too old to send", four tries).
+- **Why.** The hourly job takes the oldest queued rows first, so a visitor's confirmation could wait behind older mail, and the first live one arrived 17 minutes late. The request now sends its own confirmation in the same moment (`sendEnquiryConfirmation` in `src/modules/notifications/mailer.ts`, called from `trial-actions.ts` after the staff alert). If that send does not deliver, the row stays queued and the ordinary queue run and the hourly job pick it up.
+- **Who may run it.** Server only: execute is revoked from public, anon and authenticated and granted to `service_role`, because the function hands back an email address.
+- **If it is not run yet.** The site works as before: the app treats the missing function as "nothing claimed" and the confirmation goes out with the next queue run.
+- Paste file: `supabase/combined-migrations-56.sql`. Safe to run twice.
+
+### Migration 57: Payoneer as a way to pay a fee
+
+- **What it adds.** `payoneer` in the list of allowed payment methods: the table check `fee_payments_method_check` and the two functions that record a payment (`record_fee_payment`, for the academy) and submit one (`submit_fee_payment`, for a student). The functions are copied from migration 51 with that one word added; nothing else in them changes.
+- **Why.** Most families paying a Pakistani academy from abroad pay by Payoneer or by international bank transfer, and the public FAQ now says so. Without this a family that paid by Payoneer had to choose "Other".
+- **Who may run it.** The owner, in the Supabase SQL editor. No row is changed or deleted, and the functions keep the permissions they already have.
+- **If it is not run yet.** The database refuses a payment marked `payoneer` ("Choose how you paid"). So run it BEFORE the website version that offers Payoneer goes live; until then the older site simply keeps offering "Other".
+- Paste file: `supabase/combined-migrations-57.sql`. Safe to run twice.
+
+## Seed: Tanzeem-ul-Madaris board (data, not a migration)
+`supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
+- The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.
+- **No subjects are added.** The board publishes its own syllabus, separate from Kanz-ul-Madaris, so each year shows "Syllabus coming soon" until subjects are linked to it in Admin > Boards. The home page, library and header menu pick the years up automatically.
+- It also fills the Urdu and Arabic name of Kanz-ul-Madaris **only where they are empty**, so the board switcher does not mix Latin and Urdu script in the Urdu view. An existing name is never replaced.
+- Until it is run the site works as before: with one board the section shows no switcher.
+- Check that it ran:
+```sql
+select b.slug, b.status, count(l.id) as years
+from public.boards b left join public.levels l on l.board_id = b.id
+where b.slug in ('kanz-ul-madaris', 'tanzeem-ul-madaris') group by b.slug, b.status order by b.slug;
+-- tanzeem-ul-madaris | published | 8
+```
 
 ## Safety checklist before applying (I will run through this with you)
 1. Confirm the project URL host starts with the ref in `EXPECTED_SUPABASE_PROJECT_REF` and is the new `education-platform` project.

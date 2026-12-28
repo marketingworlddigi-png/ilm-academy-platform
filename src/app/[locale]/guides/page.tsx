@@ -10,8 +10,12 @@ import { PageHero } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { webPageLd } from "@/lib/schema";
+import { isAcademyMode } from "@/lib/site-mode";
+import { academyMeta } from "@/components/academy-site/meta";
+import { GUIDES_META, GuidesHub } from "@/components/academy-site/pages/guides";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/guides">): Promise<Metadata> {
+  if (isAcademyMode()) return academyMeta({ path: "/guides", title: GUIDES_META.title, description: GUIDES_META.description });
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getT(locale);
@@ -23,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/guides">
 }
 
 export default async function GuidesPage({ params }: PageProps<"/[locale]/guides">) {
+  if (isAcademyMode()) return <GuidesHub />;
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);

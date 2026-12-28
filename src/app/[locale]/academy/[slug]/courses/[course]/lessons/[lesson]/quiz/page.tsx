@@ -1,3 +1,4 @@
+import { ConfirmSubmit } from "@/components/dash/confirm-submit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,7 +47,7 @@ export default async function LessonQuizEditor({ params, searchParams }: PagePro
           <div><label className="label" htmlFor="qp">Pass mark (%)</label><input className="field" id="qp" name="pass_percent" type="number" min={1} max={100} required defaultValue={quiz?.pass_percent ?? 70} /></div>
           <button className="btn btn-primary" type="submit">{quiz ? "Save" : "Create quiz"}</button>
         </form>
-        {quiz && <form action={deleteQuiz} className="mt-3">{hidden}<button className="btn btn-ghost text-sm" type="submit">Delete quiz and all its questions</button></form>}
+        {quiz && <form action={deleteQuiz} className="mt-3">{hidden}<ConfirmSubmit className="btn btn-ghost text-sm" message="Delete this quiz and all its questions? This cannot be undone.">Delete quiz and all its questions</ConfirmSubmit></form>}
       </Card>
 
       {quiz && (
@@ -63,7 +64,7 @@ export default async function LessonQuizEditor({ params, searchParams }: PagePro
                   ))}
                 </ul>
                 {q.explanation && <p className="mt-2 text-sm text-ink-soft">Explanation: {q.explanation}</p>}
-                <form action={deleteQuestion} className="mt-2">{hidden}<input type="hidden" name="question_id" value={q.id} /><button className="btn btn-ghost text-sm" type="submit">Remove question</button></form>
+                <form action={deleteQuestion} className="mt-2">{hidden}<input type="hidden" name="question_id" value={q.id} /><ConfirmSubmit className="btn btn-ghost text-sm" message="Remove this question from the quiz? This cannot be undone.">Remove question</ConfirmSubmit></form>
               </li>
             ))}
           </ol>

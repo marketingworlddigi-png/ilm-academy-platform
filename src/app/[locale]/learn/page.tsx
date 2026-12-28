@@ -6,6 +6,12 @@ import { getT } from "@/lib/i18n/t";
 import { requireUser } from "@/lib/auth/session";
 import { Arrow } from "@/lib/i18n/rich";
 import { Button, Card, EmptyState, ProgressBar } from "@/components/ui";
+import { getMyAcademies } from "@/modules/academy-platform/student";
+import { getMyHifz } from "@/modules/academy-platform/hifz";
+import { getMyRecitations } from "@/modules/academy-platform/recitation";
+import { getMyLibrary } from "@/modules/academy-platform/library";
+import { getMyReviewState } from "@/modules/academy-platform/engagement";
+import { getUnreadCount } from "@/modules/notifications/data";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
@@ -36,6 +42,15 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
     return { ...c, percent: r?.percent ?? 0, done: r?.completed_lessons ?? 0, total: r?.total_lessons ?? 0 };
   }));
 
+  const [academies, unread] = await Promise.all([getMyAcademies(user.id), getUnreadCount()]);
+  // The Hifz diary link only appears for a student whose teacher has written in it, so other students are not shown an empty page.
+  const hasHifz = (await Promise.all(academies.map((a) => getMyHifz(a.id)))).some((rows) => rows.length > 0);
+  // Recitation shows once the database has it (even with no recordings yet), so a student can send the first one.
+  const hasRecitation = (await Promise.all(academies.map((a) => getMyRecitations(a.id)))).some((rows) => rows !== null);
+  // The library link only appears once a teacher has shared something, so other students are not shown an empty page.
+  const hasLibrary = (await Promise.all(academies.map((a) => getMyLibrary(a.id)))).some((rows) => !!rows && rows.length > 0);
+  // The review link shows once the database has reviews and the student belongs to an academy; the page itself explains when they may write.
+  const hasReview = (await Promise.all(academies.map((a) => getMyReviewState(a.id)))).some((r) => r?.state);
   const lastRow = last?.[0];
   const resume = lastRow ? mine.find((c) => c.id === lastRow.course_id) : undefined;
   const { data: lessonRow } = resume && lastRow ? await supabase.from("lessons").select("title").eq("id", lastRow.lesson_id).maybeSingle() : { data: null };
@@ -50,6 +65,12 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
         </div>
       </section>
       <div className="mx-auto max-w-6xl space-y-10 px-5 py-10">
+        {unread > 0 && (
+          <Card as="section" className="flex flex-wrap items-center justify-between gap-4 border-gold p-5">
+            <p role="status" className="font-bold">{t.n(unread, "{n} new notification", "{n} new notifications")}</p>
+            <Button href={href(locale, "/learn/notifications")} variant="outline">{t("Open notifications")}</Button>
+          </Card>
+        )}
         {resume && lastRow && (
           <Card className="flex flex-wrap items-center justify-between gap-4 border-primary p-5">
             <div className="min-w-0">
@@ -61,13 +82,33 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
             <Button href={href(locale, `${resume.base}/lessons/${lastRow.lesson_id}`)}>{t("Resume lesson")}</Button>
           </Card>
         )}
+        {academies.length > 0 && (
+          <Card as="section" className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="min-w-0">
+              <h2 className="font-bold">{t("Classes and fees")}</h2>
+              <p className="text-sm text-muted">{t("Your timetable, attendance, fees, receipts and report cards.")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button href={href(locale, "/learn/classes")} variant="outline">{t("My classes")}</Button>
+              <Button href={href(locale, "/learn/fees")} variant="outline">{t("My fees")}</Button>
+              <Button href={href(locale, "/learn/report-cards")} variant="outline">{t("My report cards")}</Button>
+              {hasHifz && <Button href={href(locale, "/learn/hifz")} variant="outline">{t("My Hifz diary")}</Button>}
+              {hasRecitation && <Button href={href(locale, "/learn/recitations")} variant="outline">{t("My recitations")}</Button>}
+              {hasLibrary && <Button href={href(locale, "/learn/library")} variant="outline">{t("My library")}</Button>}
+              {hasReview && <Button href={href(locale, "/learn/review")} variant="outline">{t("Review my academy")}</Button>}
+            </div>
+          </Card>
+        )}
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-2xl font-bold">{t("My courses")}</h2>
-            <Link href={href(locale, "/account")} className="text-sm font-semibold text-primary hover:underline">{t("Account")} <Arrow /></Link>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Link href={href(locale, "/learn/notifications")} className="text-sm font-semibold text-primary hover:underline">{t("Notifications")}</Link>
+              <Link href={href(locale, "/account")} className="text-sm font-semibold text-primary hover:underline">{t("Account")} <Arrow /></Link>
+            </div>
           </div>
           {mine.length === 0 ? (
-            <div className="mt-4"><EmptyState title={t("You are not enrolled in any course yet.")} action={<Button href={href(locale, "/courses")}>{t("Browse courses")}</Button>}>{t("Enroll for free and your lessons show up here.")}</EmptyState></div>
+            <div className="mt-4"><EmptyState title={t("You are not enrolled in any course yet.")} action={<Button href={href(locale, "/courses")}>{t("Browse courses")}</Button>}>{t("Join a course and your lessons show up here.")}</EmptyState></div>
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {mine.map((c) => (

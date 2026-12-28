@@ -5,10 +5,10 @@ import { getT, msg } from "@/lib/i18n/t";
 import { SUBJECTS, subjectName } from "@/content/subjects";
 
 const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
-  { title: msg("Learn"), links: [["/library", msg("Library")], ["/courses", msg("Courses")], ["/subjects", msg("The ten subjects")], ["/guides", msg("Study guides")], ["/glossary", msg("Glossary")], ["/darse-nizami", msg("The Darse Nizami")], ["/pricing", msg("Pricing")]] },
-  { title: msg("Teach"), links: [["/for-academies", msg("For academies")], ["/academy/register", msg("Register your academy")]] },
-  { title: msg("About"), links: [["/about", msg("About Ilm Academy")], ["/how-it-works", msg("How it works")], ["/copyright", msg("Copyright and permissions")], ["/faq", msg("FAQ")]] },
-  { title: msg("Account"), links: [["/login", msg("Sign in")], ["/signup", msg("Create account")]] },
+  { title: msg("Learn"), links: [["/library", msg("Library")], ["/courses", msg("Courses")], ["/programs", msg("Course topics")], ["/subjects", msg("The ten subjects")], ["/guides", msg("Study guides")], ["/glossary", msg("Glossary")], ["/darse-nizami", msg("The Darse Nizami")], ["/pricing", msg("Pricing")]] },
+  { title: msg("Teach"), links: [["/for-academies", msg("For academies")], ["/academy/register", msg("Register your academy")], ["/login?as=academy", msg("Academy login")]] },
+  { title: msg("About"), links: [["/about", msg("About Ilm Academy")], ["/how-it-works", msg("How it works")], ["/copyright", msg("Copyright")], ["/photo-credits", msg("Photo credits")], ["/faq", msg("FAQ")]] },
+  { title: msg("Account"), links: [["/login", msg("Sign in")], ["/signup", msg("Create account")], ["/quick-admission", msg("Quick admission")]] },
 ];
 
 export function SiteFooter({ locale }: { locale: Locale }) {
@@ -20,7 +20,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo tone="light" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t("The Darse Nizami syllabus, taught year by year. Books are listed only where distribution permission is recorded.")}</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t("Islamic courses online: Qur'an, Arabic, hadith, fiqh and the Darse Nizami, with a library of books and notes.")}</p>
         </div>
         <nav aria-label={t("Subjects")}>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">{t("Subjects")}</p>

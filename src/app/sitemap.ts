@@ -1,12 +1,18 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
-import { buildSitemapPaths } from "@/lib/seo";
+import { buildAcademySitemap, buildSitemapPaths, sitemapMode } from "@/lib/seo";
 import { createPublicClient } from "@/lib/supabase/public";
+import { siteCoursesForRoute } from "@/lib/site-courses-live";
 
 export const revalidate = 3600;
 
-// Anonymous client: row-level security returns only published boards/subjects and books with a valid permission.
+// Anonymous client: row-level security returns only published boards, subjects and books.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // The academy site lists its own pages and asks the database for nothing, but only after the owner has launched (ALLOW_INDEXING=1 with a
+  // real site address, see site-mode.ts). The platform sections are listed only if the owner has switched on platform indexing; until then empty.
+  const mode = sitemapMode();
+  if (mode === "academy") return buildAcademySitemap(await siteCoursesForRoute()).map((e) => ({ url: absoluteUrl(e.path), lastModified: e.lastModified }));
+  if (mode === "none") return [];
   const db = createPublicClient();
   const [boards, levels, links, books, courses] = await Promise.all([
     db.from("boards").select("id, slug, updated_at").eq("status", "published"),

@@ -1,5 +1,6 @@
 "use client";
 
-export function PrintButton({ label = "Print or save as PDF" }: { label?: string }) {
-  return <button type="button" className="btn btn-primary" onClick={() => window.print()}>{label}</button>;
+/** Opens the browser's print dialog, where the visitor can print or choose "Save as PDF". Hidden when printing. */
+export function PrintButton({ label, className = "btn btn-primary" }: { label: string; className?: string }) {
+  return <button type="button" className={`${className} print:hidden`} onClick={() => window.print()}>{label}</button>;
 }

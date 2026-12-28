@@ -7,9 +7,12 @@ import { requireUser } from "@/lib/auth/session";
 import { Arrow } from "@/lib/i18n/rich";
 import { fmtDate, msg } from "@/lib/i18n/format";
 import { Badge, Button, Card, EmptyState, ProgressBar, StatCard } from "@/components/ui";
-import { signOut, updateName } from "../actions";
-import { COUNTRIES, NEW_LEVEL_LABEL, UNSURE_LEVEL_LABEL } from "@/lib/auth/registration";
+import { signOut, updateBackground, updateName } from "../actions";
+import { StudentBackgroundFields } from "@/components/auth/student-background";
+import { STUDENT_COLUMNS, cleanStudentProfile } from "@/lib/auth/student-profile";
+import { COUNTRIES, GENDERS, NEW_LEVEL_LABEL, UNSURE_LEVEL_LABEL } from "@/lib/auth/registration";
 import { STAGES } from "@/content/site-pages";
+import { isAcademyMode } from "@/lib/site-mode";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
@@ -34,9 +37,14 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const t = getT(locale);
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : null;
+  const notice = typeof sp.notice === "string" ? sp.notice : null;
   const { supabase, user } = await requireUser(locale);
-  const [{ data: profile }, { data: isAdmin }, { data: memberships }, { data: premium }, { data: enrolls }, { count: doneCount }] = await Promise.all([
+  const [{ data: profile }, { data: genderRow }, { data: backgroundRow, error: backgroundError }, { data: isAdmin }, { data: memberships }, { data: premium }, { data: enrolls }, { count: doneCount }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    // A query of its own, so the page (and the name above) still loads before migration 24 has added the column.
+    supabase.from("profiles").select("gender").eq("id", user.id).maybeSingle(),
+    // The same for the background answers (migration 29): if the columns are missing the card is simply not shown.
+    supabase.from("profiles").select(STUDENT_COLUMNS).eq("id", user.id).maybeSingle(),
     supabase.rpc("is_super_admin"),
     supabase.from("memberships").select("role, status, academies(name)").eq("user_id", user.id),
     supabase.from("entitlements").select("expires_at").eq("user_id", user.id).eq("scope", "platform").is("revoked_at", null)
@@ -61,10 +69,15 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const countryName = COUNTRIES.find((c) => c[0] === meta.country)?.[1];
   const stage = STAGES.find((st) => st.n === meta.study_level);
   const levelText = meta.study_level === "new" ? t(NEW_LEVEL_LABEL) : meta.study_level === "unsure" ? t(UNSURE_LEVEL_LABEL) : stage ? `${t(stage.years)}: ${t(stage.title)}` : null;
+  const gender = genderRow?.gender ?? "";
+  const genderName = GENDERS.find((g) => g[0] === gender)?.[1];
+  const background = backgroundError ? null : cleanStudentProfile(backgroundRow);
   const registered: Array<[string, string]> = [];
+  if (genderName) registered.push([msg("Gender"), t(genderName)]);
   if (typeof meta.phone === "string" && meta.phone) registered.push([msg("WhatsApp number"), meta.phone]);
   if (countryName) registered.push([msg("Country"), t(countryName)]);
-  if (levelText) registered.push([msg("Study stage"), levelText]);
+  // The academy's own site never asks for a Darse Nizami stage (the form stores "not sure yet"), so the row would only say that.
+  if (levelText && !isAcademyMode()) registered.push([msg("Study stage"), levelText]);
 
   return (
     <main>
@@ -77,6 +90,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
       </section>
       <div className="mx-auto max-w-6xl space-y-10 px-5 py-10">
         {error && <p role="alert" className="rounded-[10px] border border-danger/40 bg-sheet p-3 text-sm text-danger">{t(error)}</p>}
+        {notice && <p role="status" className="rounded-[10px] border border-primary/40 bg-sheet p-3 text-sm text-primary-dark">{t(notice)}</p>}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard label={t("Plan")} value={active ? t("Premium") : t("Free")} hint={active ? (active.expires_at ? t("Active until {date}", { date: fmt(active.expires_at) }) : t("Active with no end date")) : t("Upgrade any time from Pricing")} />
@@ -90,7 +104,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
             <Link href={href(locale, "/courses")} className="text-sm font-semibold text-primary hover:underline">{t("Find a course")} <Arrow /></Link>
           </div>
           {myCourses.length === 0 ? (
-            <div className="mt-4"><EmptyState title={t("You are not enrolled in any course yet.")} action={<Button href={href(locale, "/courses")}>{t("Browse courses")}</Button>}>{t("Enroll for free and your progress shows up here.")}</EmptyState></div>
+            <div className="mt-4"><EmptyState title={t("You are not enrolled in any course yet.")} action={<Button href={href(locale, "/courses")}>{t("Browse courses")}</Button>}>{t("Join a course and your progress shows up here.")}</EmptyState></div>
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {myCourses.map((c) => (
@@ -127,9 +141,26 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
               <input type="hidden" name="locale" value={locale} />
               <div className="min-w-48 flex-1"><label className="label" htmlFor="fullName">{t("Your name")}</label>
                 <input className="field" id="fullName" name="fullName" defaultValue={profile?.full_name ?? ""} autoComplete="name" required minLength={2} maxLength={120} /></div>
+              {/* Older accounts were made before gender was asked, so they can add it here. */}
+              <div className="w-full sm:w-40"><label className="label" htmlFor="gender">{t("Gender")}</label>
+                <select className="field" id="gender" name="gender" defaultValue={gender}>
+                  <option value="">{t("Not given")}</option>
+                  {GENDERS.map(([value, name]) => <option key={value} value={value}>{t(name)}</option>)}
+                </select></div>
               <Button type="submit" variant="outline">{t("Save")}</Button>
             </form>
           </Card>
+          {background && (
+            <Card className="p-5 sm:p-6 lg:col-span-2">
+              <h2 className="font-semibold">{t("Your background")}</h2>
+              <p className="mt-1 text-sm text-ink-soft">{t("Questions marked optional can be skipped. You can change your answers at any time.")}</p>
+              <form action={updateBackground} className="mt-5 max-w-3xl">
+                <input type="hidden" name="locale" value={locale} />
+                <StudentBackgroundFields t={t} defaults={background} />
+                <div className="mt-6"><Button type="submit">{t("Save")}</Button></div>
+              </form>
+            </Card>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3">

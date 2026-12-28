@@ -153,7 +153,7 @@ export default async function SubjectGuidePage({ params }: PageProps<"/[locale]/
         "@context": "https://schema.org", "@type": "FAQPage", inLanguage: htmlLangOf(locale),
         mainEntity: s.faq.map((f) => ({ "@type": "Question", name: t(f.q), acceptedAnswer: { "@type": "Answer", text: t(f.a) } })),
       }} />
-      <JsonLd data={articleLd({ locale, path: `/subjects/${s.slug}`, headline: t("{name}: what it covers and how to study it", { name }), about: s.en, keywords: [s.en, "Darse Nizami", "madrasa"] })} />
+      <JsonLd data={articleLd({ locale, path: `/subjects/${s.slug}`, headline: t("{name}: what it covers and how to study it", { name }), about: s.en, keywords: [s.en, "Darse Nizami", "Islamic studies", "madrasa"] })} />
     </main>
   );
 }

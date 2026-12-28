@@ -43,7 +43,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
           <div><Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Pricing"), path: href(locale, "/pricing") }]} /></div>
           <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">{t("Premium access")}</h1>
-          <p className="mt-2 max-w-2xl text-white/80">{t("Books and notes marked Free stay free with an account. Premium unlocks the ones marked Premium for as long as your plan lasts.")}</p>
+          <p className="mt-2 max-w-2xl text-white/80">{t("Books and notes marked Free stay free, and you can read them without an account. Premium unlocks the ones marked Premium for as long as your plan lasts.")}</p>
         </div>
       </section>
 

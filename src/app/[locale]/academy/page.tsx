@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
-import { requireUser } from "@/lib/auth/session";
+import { requireStaffUser } from "@/lib/auth/session";
 import { ACADEMY_STATUS_LABEL } from "@/modules/academies/schemas";
 import { Flash, flashFrom } from "@/components/admin/ui";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "My academies", robots: { index: fals
 export default async function MyAcademiesPage({ params, searchParams }: PageProps<"/[locale]/academy">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { supabase, user } = await requireUser(locale);
+  const { supabase, user } = await requireStaffUser(locale);
   const { error, notice } = flashFrom(await searchParams);
   // Only the academies this person runs; being a student somewhere does not give a management page.
   const { data: staff } = await supabase.from("memberships").select("academy_id, role")

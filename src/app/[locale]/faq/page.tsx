@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
@@ -9,19 +8,24 @@ import { FAQ_GROUPS } from "@/content/site-pages";
 import { PageHero } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
+import { isAcademyMode } from "@/lib/site-mode";
+import { academyMeta } from "@/components/academy-site/meta";
+import { FAQ_META, FaqPage as AcademyFaq } from "@/components/academy-site/pages/info";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/faq">): Promise<Metadata> {
+  if (isAcademyMode()) return academyMeta({ path: "/faq", title: FAQ_META.title, description: FAQ_META.description });
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getT(locale);
   return {
     title: t("Frequently asked questions"),
-    description: t("Answers about the Darse Nizami syllabus, books and permissions, courses, plans and payments, and teaching on Ilm Academy."),
+    description: t("Answers about Islamic courses on Ilm Academy, the Darse Nizami, the library, certificates, plans and payments, and teaching."),
     alternates: alternatesFor(locale, "/faq"),
   };
 }
 
 export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
+  if (isAcademyMode()) return <AcademyFaq />;
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
@@ -31,7 +35,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("FAQ"), path: href(locale, "/faq") }]}
         eyebrow={t("Help")} native="سوالات"
         title={rich(t("Questions, *answered.*"), "gold-shimmer pe-2")}
-        blurb={t("Plain answers about the syllabus, the books, the courses, plans and payments, and teaching here.")}
+        blurb={t("Plain answers about the courses, the Darse Nizami, the library, plans and payments, and teaching here.")}
       />
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[14rem_1fr]">
         <nav aria-label={t("Topics")} className="lg:sticky lg:top-28 lg:self-start">
@@ -59,7 +63,6 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
               </div>
             </section>
           ))}
-          <p className="text-muted">{t("Looking for how a permission is checked? Read the *copyright and permissions* page.").split("*").map((part, i) => (i % 2 ? <Link key={i} className="font-semibold text-primary underline" href={href(locale, "/copyright")}>{part}</Link> : part))}</p>
         </div>
       </div>
       <CtaBand eyebrow={t("Still unsure")} title={rich(t("See it *for yourself.*"), "gold-shimmer")} text={t("The library and course pages can be browsed without an account.")}

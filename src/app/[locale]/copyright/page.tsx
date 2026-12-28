@@ -17,31 +17,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/copyrigh
   if (!isLocale(locale)) return {};
   const t = getT(locale);
   return {
-    title: t("Copyright and permissions: how books reach the library"),
-    description: t("Every book in the Ilm Academy library is listed only after its licence or publisher permission is recorded. How we check, what the access levels mean and how to raise a concern."),
+    title: t("Copyright and reader terms"),
+    description: t("What the access levels in the Ilm Academy library mean, how books are read online, and how a rights holder can contact us."),
     alternates: alternatesFor(locale, "/copyright"),
   };
 }
 
 const SECTIONS: GuideSection[] = [
-  {
-    id: "rule", h: msg("The rule we work by"),
-    p: [
-      msg("A book is listed in the library only when a licence or publisher permission for it is recorded. If the permission is missing, the book stays out of public view, however useful it might be."),
-      msg("This is enforced in the database, not just in editorial practice: the library queries return only those titles that carry a valid permission record."),
-    ],
-    callout: { title: msg("In one line"), text: msg("If we cannot show the permission, we do not list the book.") },
-  },
-  {
-    id: "types", h: msg("Kinds of permission"),
-    p: [msg("Classical texts and modern books stand on different footing, and the record reflects that.")],
-    list: [
-      msg("Public domain works, such as classical texts whose authors died long ago and whose edition is itself free to share."),
-      msg("Works released under an open licence by their author or publisher."),
-      msg("Works shared with the written permission of the rights holder."),
-      msg("Works uploaded by an academy that confirms it holds the right to share them."),
-    ],
-  },
   {
     id: "levels", h: msg("What the access levels mean"),
     list: [
@@ -54,7 +36,7 @@ const SECTIONS: GuideSection[] = [
     id: "reading", h: msg("How books are served"),
     p: [
       msg("Books are read in the browser reader rather than offered as open file links. The reader receives a short-lived link to the file that expires, so a copied address stops working."),
-      msg("This protects the rights of authors and publishers, and it lets us honour the terms of each permission."),
+      msg("This protects the rights of authors and publishers."),
     ],
   },
   {
@@ -80,14 +62,14 @@ export default async function CopyrightPage({ params }: PageProps<"/[locale]/cop
   const t = getT(locale);
   return (
     <main>
-      <JsonLd data={webPageLd({ locale, path: "/copyright", type: "WebPage", name: t("Copyright and permissions: how books reach the library"), description: t("Every book in the Ilm Academy library is listed only after its licence or publisher permission is recorded. How we check, what the access levels mean and how to raise a concern.") })} />
+      <JsonLd data={webPageLd({ locale, path: "/copyright", type: "WebPage", name: t("Copyright and reader terms"), description: t("What the access levels in the Ilm Academy library mean, how books are read online, and how a rights holder can contact us.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Copyright"), path: href(locale, "/copyright") }]}
-        eyebrow={t("Trust")} title={rich(t("Copyright and *permissions.*"), "gold-shimmer pe-2")}
-        blurb={t("How a book reaches the library, what the access levels mean, and what to do if you have a concern.")}
+        eyebrow={t("Trust")} title={rich(t("Copyright and *reader terms.*"), "gold-shimmer pe-2")}
+        blurb={t("What the access levels mean, how books are read here, and what to do if you have a concern.")}
       />
-      <Article locale={locale} intro={t("Scholarly work depends on the people who write, edit and publish books. A library that ignores their rights does not serve students for long. This page explains the standard we hold the library to.")} sections={SECTIONS} />
-      <CtaBand eyebrow={t("Browse with confidence")} title={rich(t("Every title *carries its permission.*"), "gold-shimmer")} text={t("Open the library and see the access level on each book.")}
+      <Article locale={locale} intro={t("Scholarly work depends on the people who write, edit and publish books. This page explains how books are read on Ilm Academy and what we ask of readers.")} sections={SECTIONS} />
+      <CtaBand eyebrow={t("Browse with confidence")} title={rich(t("Every title *shows its access level.*"), "gold-shimmer")} text={t("Open the library and see the access level on each book.")}
         primary={{ label: t("Open the library"), href: href(locale, "/library") }} secondary={{ label: t("Read the FAQ"), href: href(locale, "/faq") }} />
     </main>
   );

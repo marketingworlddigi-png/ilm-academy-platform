@@ -12,10 +12,18 @@ import { Article } from "@/components/article";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { articleLd } from "@/lib/schema";
+import { isAcademyMode } from "@/lib/site-mode";
+import { academyMeta } from "@/components/academy-site/meta";
+import { GuidePage as AcademyGuidePage } from "@/components/academy-site/pages/guides";
+import { GUIDES as ACADEMY_GUIDES, guideBySlug as academyGuide } from "@/content/academy/guides";
 
-export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
+export const generateStaticParams = () => (isAcademyMode() ? ACADEMY_GUIDES.map((g) => ({ slug: g.slug })) : GUIDES.map((g) => ({ slug: g.slug })));
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/guides/[slug]">): Promise<Metadata> {
+  if (isAcademyMode()) {
+    const g = academyGuide((await params).slug);
+    return g ? academyMeta({ path: `/guides/${g.slug}`, title: g.seoTitle, description: g.description }) : {};
+  }
   const { locale, slug } = await params;
   const g = guideBySlug(slug);
   if (!isLocale(locale) || !g) return { title: "Not found", robots: { index: false } };
@@ -24,6 +32,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/guides/[
 }
 
 export default async function GuidePage({ params }: PageProps<"/[locale]/guides/[slug]">) {
+  if (isAcademyMode()) {
+    const g = academyGuide((await params).slug);
+    if (!g) notFound();
+    return <AcademyGuidePage guide={g} />;
+  }
   const { locale, slug } = await params;
   const g = guideBySlug(slug);
   if (!isLocale(locale) || !g) notFound();
@@ -65,7 +78,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/guides/
       </section>
 
       <CtaBand eyebrow={t("Keep going")} title={rich(t("Study with *the books in hand.*"), "gold-shimmer")}
-        text={t("The library arranges books by board, darja and subject, each with its permission verified.")}
+        text={t("The library arranges books by board, darja and subject, so the text a guide describes is easy to find.")}
         primary={{ label: t("Open the library"), href: href(locale, "/library") }} secondary={{ label: t("All guides"), href: href(locale, "/guides") }} />
 
       <JsonLd data={articleLd({ locale, path: `/guides/${g.slug}`, headline: t(g.title), description: t(g.dek), section: t("Study guides") })} />

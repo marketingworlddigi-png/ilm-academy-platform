@@ -3,7 +3,7 @@ import type { Entry } from ".";
 /** Header, footer, menus, breadcrumbs and words shared by every page. */
 export const CHROME: readonly Entry[] = [
   // top bar and primary nav
-  ["Kanz-ul-Madaris and Tanzeem-ul-Madaris syllabus, organised year by year", "کنز المدارس اور تنظیم المدارس کا نصاب، سال بہ سال ترتیب کے ساتھ", "منهج كنز المدارس وتنظيم المدارس، مرتّبًا سنةً بعد سنة"],
+  ["Islamic courses and a library of books, in English, Urdu and Arabic", "اسلامی کورسز اور کتابوں کا کتب خانہ، انگریزی، اردو اور عربی میں", "دورات إسلامية ومكتبة كتب، بالإنجليزية والأردية والعربية"],
   ["Ilm Academy home", "علم اکیڈمی، صفحۂ اول", "أكاديمية علم، الصفحة الرئيسية"],
   ["Library", "کتب خانہ", "المكتبة"],
   ["Courses", "کورسز", "الدورات"],
@@ -29,23 +29,27 @@ export const CHROME: readonly Entry[] = [
   ["About", "تعارف", "من نحن"],
   ["Why Ilm Academy exists", "علم اکیڈمی کا مقصد", "لماذا وُجدت أكاديمية علم"],
   ["FAQ", "عمومی سوالات", "الأسئلة الشائعة"],
-  ["Syllabus, books, plans", "نصاب، کتب اور رکنیت", "المنهج والكتب والاشتراكات"],
+  ["Courses, books, plans", "کورسز، کتب اور رکنیت", "الدورات والكتب والاشتراكات"],
+
+  // Library dropdown
+  ["All books and notes", "تمام کتابیں اور نوٹس", "جميع الكتب والملاحظات"],
+  ["Every board, darja and subject", "ہر بورڈ، درجہ اور مضمون", "كل هيئة تعليمية ودرجة ومادة"],
+  ["Library menu", "کتب خانہ کی فہرست", "قائمة المكتبة"],
 
   // auth buttons
   ["Sign in", "لاگ اِن", "تسجيل الدخول"],
+  ["Student Login", "طالب علم لاگ اِن", "دخول الطالب"],
   ["Sign out", "لاگ آؤٹ", "تسجيل الخروج"],
   ["My learning", "میری تعلیم", "تعلّمي"],
-  ["Start learning free", "مفت پڑھائی شروع کریں", "ابدأ التعلّم مجانًا"],
   ["Create account", "اکاؤنٹ بنائیں", "إنشاء حساب"],
 
   // footer
-  ["The Darse Nizami syllabus, taught year by year. Books are listed only where distribution permission is recorded.", "درسِ نظامی کا نصاب، سال بہ سال۔ کتابیں صرف اسی صورت درج کی جاتی ہیں جب تقسیم کی اجازت درج ہو۔", "منهج الدرس النظامي، يُدرَّس سنةً بعد سنة. لا تُدرَج الكتب إلا حيث يكون إذن التوزيع موثَّقًا."],
+  ["Islamic courses online: Qur'an, Arabic, hadith, fiqh and the Darse Nizami, with a library of books and notes.", "آن لائن اسلامی کورسز: قرآن، عربی، حدیث، فقہ اور درسِ نظامی، کتابوں اور نوٹس کے کتب خانے کے ساتھ۔", "دورات إسلامية عبر الإنترنت: القرآن والعربية والحديث والفقه والدرس النظامي، مع مكتبة للكتب والمذكرات."],
   ["Learn", "سیکھیں", "تعلّم"],
   ["Teach", "پڑھائیں", "درِّس"],
   ["Account", "اکاؤنٹ", "الحساب"],
   ["Register your academy", "اپنا ادارہ رجسٹر کریں", "سجّل أكاديميتك"],
   ["About Ilm Academy", "علم اکیڈمی کا تعارف", "عن أكاديمية علم"],
-  ["Copyright and permissions", "کاپی رائٹ اور اجازتیں", "حقوق النشر والتصاريح"],
 
   // words used across pages
   ["Free", "مفت", "مجاني"],

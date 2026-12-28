@@ -1,31 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { copyrightSchema, expiryToTimestamp, resourceSchema } from "@/modules/library/schemas";
+import { copyrightSchema, resourceSchema } from "@/modules/library/schemas";
 import { isExpectedObjectName, objectNameFor } from "@/modules/library/uploads";
 
-const base = { permission_status: "not_reviewed", license_type: "unknown" };
+const base = { license_type: "unknown" };
 const id = "3f1c2a5e-8b1d-4c7a-9d0e-1a2b3c4d5e6f";
 const other = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 
+// The source record is optional notes only (migration 30). It never carries an approval status, grants or an expiry.
 describe("copyrightSchema", () => {
-  it("accepts a plain not-reviewed record", () => {
+  it("accepts a record with nothing filled in", () => {
     expect(copyrightSchema.safeParse(base).success).toBe(true);
   });
-  it("rejects grants unless approved", () => {
-    expect(copyrightSchema.safeParse({ ...base, allow_online_view: "on" }).success).toBe(false);
+  it("needs only a valid licence type", () => {
+    expect(copyrightSchema.safeParse({}).success).toBe(false);
+    expect(copyrightSchema.safeParse({ license_type: "made_up" }).success).toBe(false);
+    expect(copyrightSchema.safeParse({ license_type: "public_domain" }).success).toBe(true);
   });
-  it("approved needs a known license and a grant", () => {
-    expect(copyrightSchema.safeParse({ permission_status: "approved", license_type: "unknown", allow_online_view: "on" }).success).toBe(false);
-    expect(copyrightSchema.safeParse({ permission_status: "approved", license_type: "public_domain" }).success).toBe(false);
-    expect(copyrightSchema.safeParse({ permission_status: "approved", license_type: "public_domain", allow_online_view: "on" }).success).toBe(true);
-  });
-  it("download needs online view", () => {
-    expect(copyrightSchema.safeParse({ permission_status: "approved", license_type: "public_domain", allow_download: "on" }).success).toBe(false);
-  });
-  it("turns empty strings into null and validates the expiry date", () => {
-    const ok = copyrightSchema.parse({ ...base, copyright_owner: "", expires_on: "" });
+  it("turns empty strings into null", () => {
+    const ok = copyrightSchema.parse({ ...base, copyright_owner: "", attribution_text: "", publication_year: "" });
     expect(ok.copyright_owner).toBeNull();
-    expect(ok.expires_on).toBeNull();
-    expect(copyrightSchema.safeParse({ ...base, expires_on: "31/01/2027" }).success).toBe(false);
+    expect(ok.attribution_text).toBeNull();
+    expect(ok.publication_year).toBeNull();
+  });
+  it("drops approval, grant and expiry fields so they can never be written from this form", () => {
+    const out = copyrightSchema.parse({ ...base, permission_status: "approved", allow_online_view: "on", allow_download: "on", expires_on: "2027-01-31" });
+    expect(out).not.toHaveProperty("permission_status");
+    expect(out).not.toHaveProperty("allow_online_view");
+    expect(out).not.toHaveProperty("allow_download");
+    expect(out).not.toHaveProperty("expires_on");
   });
 });
 
@@ -39,13 +41,6 @@ describe("resourceSchema", () => {
   it("rejects an unknown tier or non-uuid placement", () => {
     expect(resourceSchema.safeParse({ title: "Book", kind: "book", access_tier: "gold" }).success).toBe(false);
     expect(resourceSchema.safeParse({ title: "Book", kind: "book", access_tier: "free", level_id: "nope" }).success).toBe(false);
-  });
-});
-
-describe("expiryToTimestamp", () => {
-  it("keeps the whole chosen day valid", () => {
-    expect(expiryToTimestamp("2027-01-31")).toBe("2027-01-31T23:59:59.999Z");
-    expect(expiryToTimestamp(null)).toBeNull();
   });
 });
 

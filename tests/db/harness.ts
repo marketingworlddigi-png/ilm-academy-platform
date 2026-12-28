@@ -10,7 +10,7 @@ const SUPABASE_SHIM = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema storage;
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
-create table auth.users (id uuid primary key default gen_random_uuid(), raw_user_meta_data jsonb default '{}');
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -56,8 +56,8 @@ export async function denied(db: Db, userId: string | null, sql: string): Promis
 
 export async function newUser(db: Db, name: string): Promise<string> {
   const r = await db.query<{ id: string }>(
-    `insert into auth.users (raw_user_meta_data) values ($1::jsonb) returning id`,
-    [JSON.stringify({ full_name: name })],
+    `insert into auth.users (email, raw_user_meta_data) values ($2, $1::jsonb) returning id`,
+    [JSON.stringify({ full_name: name }), `${name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}.${Math.random().toString(36).slice(2, 8)}@example.test`],
   );
   return r.rows[0].id;
 }

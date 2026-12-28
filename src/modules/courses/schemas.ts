@@ -49,7 +49,7 @@ export function courseErrorMessage(error: { code?: string; message?: string } | 
   switch (error?.code) {
     case "23505": return "That web address is already used by another course in this academy.";
     case "23503": return "Remove what is inside it first.";
-    case "22023": case "55000": return error.message ?? "Check the form and try again.";
+    case "22023": case "55000": case "53400": return error.message ?? "Check the form and try again."; // 53400: the plan's course limit
     case "28000": return msg("Sign in to continue.");
     case "P0002": return msg("That course is not available.");
     case "42501": return error.message?.startsWith("You cannot enroll") ? error.message : "You are not allowed to do that.";

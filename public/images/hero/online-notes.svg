@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200" role="img" aria-label="Drawing of a lesson note on a tablet">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8344c"/><stop offset="1" stop-color="#3a0d19"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="52%"><stop offset="0" stop-color="#f5a623" stop-opacity=".30"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <rect width="1200" height="1200" fill="url(#glow)"/>
+  <g fill="none" stroke="#fffdf8" stroke-opacity=".10" stroke-width="3">
+    <circle cx="1090" cy="1040" r="260"/><circle cx="1090" cy="1040" r="190"/><circle cx="1090" cy="1040" r="120"/>
+    <circle cx="90" cy="420" r="200"/><circle cx="90" cy="420" r="130"/>
+  </g>
+  <g fill="#f5a623" fill-opacity=".55">
+    <circle cx="180" cy="900" r="9"/><circle cx="1030" cy="310" r="7"/><circle cx="140" cy="250" r="6"/><circle cx="1070" cy="720" r="8"/>
+  </g>
+
+  <ellipse cx="600" cy="988" rx="330" ry="22" fill="#000" fill-opacity=".28"/>
+  <rect x="330" y="260" width="540" height="716" rx="46" fill="#0b1d26"/>
+  <rect x="352" y="282" width="496" height="672" rx="28" fill="#fffdf8"/>
+
+  <text x="392" y="362" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" fill="#14192b">Lesson note</text>
+  <circle cx="780" cy="346" r="34" fill="none" stroke="#eadccb" stroke-width="12"/>
+  <circle cx="780" cy="346" r="34" fill="none" stroke="#0c6a7a" stroke-width="12" stroke-linecap="round" stroke-dasharray="150 64" transform="rotate(-90 780 346)"/>
+  <rect x="392" y="398" width="416" height="3" rx="2" fill="#eadccb"/>
+
+  <g>
+    <circle cx="418" cy="462" r="24" fill="#0c6a7a"/><path d="M406 463 L414 471 L431 453" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="466" y="446" width="300" height="16" rx="8" fill="#14192b" fill-opacity=".82"/>
+    <rect x="466" y="472" width="214" height="12" rx="6" fill="#585a68" fill-opacity=".38"/>
+  </g>
+  <g>
+    <circle cx="418" cy="560" r="24" fill="#0c6a7a"/><path d="M406 561 L414 569 L431 551" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="466" y="544" width="260" height="16" rx="8" fill="#14192b" fill-opacity=".82"/>
+    <rect x="466" y="570" width="236" height="12" rx="6" fill="#585a68" fill-opacity=".38"/>
+  </g>
+  <g>
+    <circle cx="418" cy="658" r="24" fill="#0c6a7a"/><path d="M406 659 L414 667 L431 649" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="466" y="642" width="288" height="16" rx="8" fill="#14192b" fill-opacity=".82"/>
+    <rect x="466" y="668" width="188" height="12" rx="6" fill="#585a68" fill-opacity=".38"/>
+  </g>
+  <g>
+    <circle cx="418" cy="756" r="24" fill="none" stroke="#c9b9a3" stroke-width="4"/>
+    <rect x="466" y="740" width="240" height="16" rx="8" fill="#14192b" fill-opacity=".30"/>
+    <rect x="466" y="766" width="170" height="12" rx="6" fill="#585a68" fill-opacity=".20"/>
+  </g>
+
+  <rect x="392" y="822" width="416" height="100" rx="20" fill="#0c6a7a"/>
+  <text x="422" y="862" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#fffdf8" fill-opacity=".82">Next lesson</text>
+  <text x="422" y="902" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#f5a623">Thu 4:00 pm</text>
+
+  <rect x="150" y="640" width="312" height="68" rx="34" fill="#f5a623" transform="rotate(-6 306 674)"/>
+  <text x="306" y="686" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#14192b" transform="rotate(-6 306 674)">Sent after class</text>
+</svg>

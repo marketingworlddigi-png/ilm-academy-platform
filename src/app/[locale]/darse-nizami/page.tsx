@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
-import { rich } from "@/lib/i18n/rich";
+import { Arrow, rich } from "@/lib/i18n/rich";
 import { msg } from "@/lib/i18n/format";
 import { alternatesFor } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
@@ -11,8 +11,14 @@ import { STAGES, FAQ_GROUPS } from "@/content/site-pages";
 import { subjectBySlug } from "@/content/subjects";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
+import { SubjectMosaic } from "@/components/subject-mosaic";
+import { PathBand } from "@/components/path-band";
+import { createPublicClient } from "@/lib/supabase/public";
+import { listBoards, listLevels } from "@/modules/library/queries";
 import { JsonLd } from "@/components/json-ld";
 import { QuickAnswer } from "@/components/quick-answer";
+import { ProgramCard } from "@/components/program-card";
+import { programBySlug } from "@/content/programs";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/darse-nizami">): Promise<Metadata> {
   const { locale } = await params;
@@ -36,6 +42,11 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
   const faq = FAQ_GROUPS.find((g) => g.id === "syllabus")!.items;
+  // The number of darajat comes from the library itself (the first published board), so the figure in "The path" band is never made up.
+  // If the library has no board yet, or only one year, the band is left out.
+  const db = createPublicClient();
+  const board = (await listBoards(db))[0] ?? null;
+  const darajat = board ? (await listLevels(db, board.id)).length : 0;
   return (
     <main>
       <PageHero
@@ -95,6 +106,9 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
         </div>
       </section>
 
+      {/* The same ten-subject mosaic as the home page, right after the roadmap that names them stage by stage. */}
+      <SubjectMosaic locale={locale} />
+
       <div className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div>
@@ -123,6 +137,22 @@ export default async function DarseNizamiPage({ params }: PageProps<"/[locale]/d
           </div>
         </div>
       </div>
+
+      {/* The path: how many years the library lays the course out in, beside rotating photographs of madrasas and manuscripts. */}
+      {darajat > 1 && <PathBand locale={locale} darajat={darajat} />}
+
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <SectionHead eyebrow={t("Course topics")} title={rich(t("Study the Darse Nizami *with a teacher.*"), "text-primary")}
+              lead={t("Academies teach it as a classroom programme, with a shorter bridge course for students who are just starting.")} />
+            <Link href={href(locale, "/programs")} className="text-sm font-semibold text-primary hover:underline">{t("See all course topics")} <Arrow /></Link>
+          </div>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {(["aalim", "pre-aalim", "arabic-for-the-quran"] as const).flatMap((s) => { const p = programBySlug(s); return p ? [<li key={s}><ProgramCard p={p} locale={locale} /></li>] : []; })}
+          </ul>
+        </div>
+      </section>
 
       <CtaBand eyebrow={t("Begin")} title={rich(t("Know where you are *in the course.*"), "gold-shimmer")}
         text={t("Find your darja, see its subjects and open the books filed under each.")}

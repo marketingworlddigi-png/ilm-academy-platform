@@ -7,7 +7,10 @@ import { absoluteUrl } from "@/lib/site";
 import { idSchema } from "@/modules/catalog/schemas";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getBook, nameFor } from "@/modules/library/queries";
+import { altTitle, titleOf } from "@/modules/library/titles";
 import { coverPublicUrl } from "@/modules/library/urls";
+import { AltTitleText } from "@/components/alt-title";
+import { BookCover } from "@/components/book-cover";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 import { ReadAction } from "@/components/read-action";
 import { JsonLd } from "@/components/json-ld";
@@ -20,8 +23,6 @@ const LICENSE_LABEL: Record<string, string> = {
 };
 
 const load = (id: string) => (idSchema.safeParse(id).success ? getBook(createPublicClient(), id) : Promise.resolve(null));
-const titleOf = (b: { title: string; title_ur: string | null; title_ar: string | null }, locale: string) =>
-  (locale === "ur-pk" ? b.title_ur : locale === "ar" ? b.title_ar : null) || b.title;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/books/[id]">): Promise<Metadata> {
   const { locale, id } = await params;
@@ -75,10 +76,11 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
           {cover
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={cover} alt={t("Cover of {title}", { title })} width={220} height={300} className="w-full max-w-[220px] rounded-[14px] border border-line object-cover shadow-sm" />
-            : <div aria-hidden="true" className="flex aspect-[3/4] w-full max-w-[220px] items-center justify-center rounded-[14px] border border-line bg-surface text-5xl font-bold text-primary">{title.slice(0, 1)}</div>}
+            : <div className="w-full max-w-[220px] shadow-sm"><BookCover book={book} id={book.id} author={book.author} locale={locale} className="!rounded-[14px]" /></div>}
         </div>
         <div>
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <AltTitleText alt={altTitle(book, locale)} className="mt-2 text-2xl font-bold leading-snug text-primary sm:text-3xl" />
           {book.author && <p className="mt-2 text-lg text-muted">{book.author}</p>}
           {book.description && <p className="mt-6 whitespace-pre-line">{book.description}</p>}
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
@@ -86,8 +88,9 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
             <dt className="text-muted">{t("Access")}</dt><dd>{book.access_tier === "free" ? t("Free") : book.access_tier === "premium" ? t("Premium") : book.access_tier === "academy" ? t("Academy members") : book.access_tier}</dd>
           </dl>
           {book.info && (
-            <ReadAction resourceId={book.id} accessTier={book.access_tier} allowOnlineView={book.info.allow_online_view} readHref={href(locale, `/books/${book.id}/read`)} pricingHref={href(locale, "/pricing")}
-              labels={{ read: t("Read online"), academy: t("Academy members"), premium: t("Premium"), plans: t("See plans") }} />
+            <ReadAction resourceId={book.id} accessTier={book.access_tier} allowOnlineView={book.info.allow_online_view} allowDownload={book.info.allow_download} hasFile={book.has_file}
+              readHref={href(locale, `/books/${book.id}/read`)} downloadHref={href(locale, `/books/${book.id}/download`)} pricingHref={href(locale, "/pricing")}
+              labels={{ read: t("Read online"), download: t("Download"), academy: t("Academy members"), premium: t("Premium"), plans: t("See plans") }} />
           )}
           {book.official_source_url && !(book.has_file && book.info?.allow_online_view) && (
             <p className="mt-6">
@@ -95,14 +98,11 @@ export default async function BookPage({ params }: PageProps<"/[locale]/books/[i
               <span className="mt-2 block text-xs text-muted">{t("Opens the publisher's own site in a new tab.")}</span>
             </p>
           )}
-          {book.info && (
+          {/* Only when the admin filled in a licence or an attribution line. A book with no source notes shows no box at all. */}
+          {book.info && (book.info.license_type !== "unknown" || book.info.attribution_text) && (
             <section className="mt-8 rounded-[14px] border border-line bg-surface p-4 text-sm">
               <h2 className="font-semibold">{t("Licence")}</h2>
               <p className="mt-1 text-muted">{t(LICENSE_LABEL[book.info.license_type] ?? "Licence on file")}{stop}{book.info.attribution_text ? ` ${book.info.attribution_text}` : ""}</p>
-              <p className="mt-1 text-muted">
-                {book.info.allow_online_view ? t("Online reading is permitted.") : t("Online reading is not permitted.")}{" "}
-                {book.info.allow_download ? t("Downloading is permitted.") : t("Downloading is not permitted.")}
-              </p>
             </section>
           )}
         </div>

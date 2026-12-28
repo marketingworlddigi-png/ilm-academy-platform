@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/config";
+import { linksReady } from "./external";
 
 // Read-only queries for the public library. They run with the anonymous client, so row-level security
-// decides what exists: unpublished boards and subjects, and resources without a valid permission, simply come back empty.
+// decides what exists: unpublished boards, subjects and resources simply come back empty.
 
 type Named = { name_en: string; name_ur: string | null; name_ar: string | null };
 
@@ -24,6 +25,22 @@ export const BOOK_COLUMNS =
 export async function listBoards(db: SupabaseClient) {
   const { data } = await db.from("boards").select("id, slug, name_en, name_ur, name_ar, description").eq("status", "published").order("sort_order").order("name_en");
   return data ?? [];
+}
+
+type MenuRow = { slug: string; name_en: string; name_ur: string | null; name_ar: string | null; levels: Array<{ slug: string; name_en: string; name_ur: string | null; name_ar: string | null }> | null };
+export type MenuBoard = { slug: string; name: string; levels: Array<{ slug: string; name: string }> };
+
+/** Published boards with their darajat, in one request, for the header's Library menu. */
+export async function listLibraryMenu(db: SupabaseClient): Promise<MenuRow[]> {
+  const { data } = await db.from("boards").select("slug, name_en, name_ur, name_ar, levels(slug, name_en, name_ur, name_ar)")
+    .eq("status", "published").order("sort_order").order("name_en").order("sort_order", { referencedTable: "levels" })
+    .abortSignal(AbortSignal.timeout(2500)); // runs in the layout on every page, so a slow database must never hold the whole site up
+  return (data as MenuRow[] | null) ?? [];
+}
+
+/** Menu rows with names resolved for the visitor's language (darja names without the parenthetical or school-system equivalent). */
+export function toMenuBoards(rows: MenuRow[], locale: Locale): MenuBoard[] {
+  return rows.map((b) => ({ slug: b.slug, name: nameFor(b, locale), levels: (b.levels ?? []).map((l) => ({ slug: l.slug, name: plainName(l, locale) })) }));
 }
 
 export async function getBoard(db: SupabaseClient, slug: string) {
@@ -59,16 +76,20 @@ export async function listBooks(db: SupabaseClient, filter: { levelId: string; s
 }
 
 export async function getBook(db: SupabaseClient, id: string) {
+  // Migration 48 adds the flag that says the file is a web link. Before it is run the column does not exist and must not be asked for.
+  const withLinks = await linksReady(db);
   const { data: row } = await db.from("resources").select(`${BOOK_COLUMNS}, official_source_url, storage_path`).eq("id", id).eq("status", "published").maybeSingle();
   if (!row) return null;
   const { storage_path, ...data } = row; // the storage path is never sent to the page, only whether a file exists
-  const [{ data: info }, board, level, subject] = await Promise.all([
+  const [{ data: info }, board, level, subject, flag] = await Promise.all([
     db.rpc("public_resource_info", { p_resource: id }),
     data.board_id ? db.from("boards").select("slug, name_en, name_ur, name_ar").eq("id", data.board_id).maybeSingle() : null,
     data.level_id ? db.from("levels").select("slug, name_en, name_ur, name_ar").eq("id", data.level_id).maybeSingle() : null,
     data.subject_id ? db.from("subjects").select("slug, name_en, name_ur, name_ar").eq("id", data.subject_id).maybeSingle() : null,
+    // Only a book with no upload can be a web link, so the flag is asked for only then (and only once migration 48 is in).
+    withLinks && !storage_path ? db.from("resources").select("has_external_file").eq("id", id).maybeSingle() : null,
   ]);
-  return { ...data, has_file: !!storage_path, info: (info as { attribution_text: string | null; license_type: string; allow_online_view: boolean; allow_download: boolean }[] | null)?.[0] ?? null,
+  return { ...data, has_file: !!storage_path || flag?.data?.has_external_file === true, info: (info as { attribution_text: string | null; license_type: string; allow_online_view: boolean; allow_download: boolean }[] | null)?.[0] ?? null,
     board: board?.data ?? null, level: level?.data ?? null, subject: subject?.data ?? null };
 }
 

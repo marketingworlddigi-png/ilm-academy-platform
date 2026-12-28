@@ -140,7 +140,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "choosing-an-online-madrasa-course",
-    title: msg("How to choose an online madrasa course"),
+    title: msg("How to choose an online Islamic course"),
     dek: msg("A checklist for judging a course before you pay: teacher, syllabus, method, books and what the certificate really means."),
     category: msg("Choosing a course"), minutes: 8,
     intro: msg("Online study has opened the classical sciences to students who cannot move to a city or leave work. It has also produced courses of very different quality. Before you enrol, ask the questions below. A good course will answer all of them plainly."),
@@ -170,13 +170,6 @@ export const GUIDES: Guide[] = [
           msg("Is there feedback on written work?"),
           msg("Can you replay lessons and download the notes?"),
         ],
-      },
-      {
-        id: "books", h: msg("Where do the books come from?"),
-        p: [
-          msg("Many classical and modern books are under copyright. A responsible provider uses books it has permission to share, and says so. Be cautious of a course that distributes scanned copies of in-copyright books without any statement of permission."),
-        ],
-        callout: { title: msg("A quick test"), text: msg("Ask: where can I see the permission for the books you give me? A good provider can answer at once.") },
       },
       {
         id: "certificate", h: msg("What does the certificate mean?"),

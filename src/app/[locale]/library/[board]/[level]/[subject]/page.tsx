@@ -59,7 +59,7 @@ export default async function SubjectPage({ params }: PageProps<"/[locale]/libra
       />
       <div className="mx-auto max-w-6xl px-5 py-16">
         {books.length === 0 ? (
-          <EmptyState title={t("No books are listed here yet.")}>{t("Books appear here once their distribution permissions are verified.")}</EmptyState>
+          <EmptyState title={t("No books are listed here yet.")}>{t("Books will appear here soon.")}</EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{books.map((bk) => <BookCard key={bk.id} book={bk} locale={locale} />)}</ul>
         )}

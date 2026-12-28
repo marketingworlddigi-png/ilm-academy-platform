@@ -13,7 +13,7 @@ export type ContinueLabels = {
 };
 
 // progressLine is a template with {done}, {total} and {percent}.
-export function ContinueCard({ locale, signupHref, libraryHref, labels }: { locale: string; signupHref: string; libraryHref: string; labels: ContinueLabels }) {
+export function ContinueCard({ locale, signupHref, libraryHref, labels, layout = "card" }: { locale: string; signupHref: string; libraryHref: string; labels: ContinueLabels; layout?: "card" | "bar" }) {
   const [state, setState] = useState<"loading" | "guest" | "empty" | Resume>("loading");
 
   useEffect(() => {
@@ -37,29 +37,42 @@ export function ContinueCard({ locale, signupHref, libraryHref, labels }: { loca
     return () => { alive = false; };
   }, [locale]);
 
-  const shell = "rounded-[14px] bg-sheet p-5 text-ink shadow-sm";
-  if (state === "loading") return <div aria-hidden="true" className={`${shell} h-44`} />;
+  // "card" is a compact panel for a column; "bar" is one wide row (label, detail, button) for the foot of the home hero.
+  const bar = layout === "bar";
+  const shell = bar
+    ? "rounded-[14px] border border-gold/50 bg-sheet px-5 py-4 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)] md:flex md:items-center md:gap-x-8 md:px-7"
+    : "rounded-[14px] bg-sheet p-5 text-ink shadow-sm";
+  const label = "text-xs font-bold uppercase tracking-widest text-primary";
+  if (state === "loading") return <div aria-hidden="true" className={bar ? "min-h-[10.5rem] rounded-[14px] border border-white/10 bg-white/5 md:min-h-[5.25rem]" : `${shell} h-44`} />;
   if (state === "guest" || state === "empty") {
+    const perks = labels.perks.map((p) => (bar
+      ? <li key={p} className="flex items-center gap-2"><span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />{p}</li>
+      : <li key={p}>{p}</li>));
     return (
       <div className={shell}>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">{state === "guest" ? labels.freeWithAccount : labels.startFirst}</p>
-        <ul className="mt-3 space-y-1.5 text-sm text-muted">
-          {labels.perks.map((p) => <li key={p}>{p}</li>)}
-        </ul>
-        <Link href={state === "guest" ? signupHref : libraryHref} className="btn btn-primary mt-4 w-full">{state === "guest" ? labels.createFree : labels.browse}</Link>
+        <p className={`${label} ${bar ? "md:w-40 md:shrink-0" : ""}`}>{state === "guest" ? labels.freeWithAccount : labels.startFirst}</p>
+        <ul className={bar ? "mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted md:mt-0 md:flex-1" : "mt-3 space-y-1.5 text-sm text-muted"}>{perks}</ul>
+        <Link href={state === "guest" ? signupHref : libraryHref} className={`btn btn-primary mt-4 w-full ${bar ? "md:mt-0 md:w-auto md:shrink-0" : ""}`}>{state === "guest" ? labels.createFree : labels.browse}</Link>
       </div>
     );
   }
-  return (
-    <div className={shell}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">{labels.continueLearning}</p>
-      <p className="mt-2 font-semibold leading-snug">{state.title}</p>
-      <p className="text-sm text-muted">{state.academy}</p>
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent} aria-label={labels.courseProgress} className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+  const progress = (
+    <>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent} aria-label={labels.courseProgress} className={`${bar ? "" : "mt-4 "}h-2 overflow-hidden rounded-full bg-line`}>
         <div className="h-full rounded-full bg-primary" style={{ width: `${state.percent}%` }} />
       </div>
       <p className="mt-1 text-xs text-muted">{labels.progressLine.replace("{done}", String(state.done)).replace("{total}", String(state.total)).replace("{percent}", String(state.percent))}</p>
-      <Link href={state.href} className="btn btn-primary mt-4 w-full">{labels.resume}</Link>
+    </>
+  );
+  return (
+    <div className={shell}>
+      <div className={bar ? "md:w-72 md:shrink-0" : ""}>
+        <p className={label}>{labels.continueLearning}</p>
+        <p className={`${bar ? "mt-1" : "mt-2"} font-semibold leading-snug`}>{state.title}</p>
+        <p className="text-sm text-muted">{state.academy}</p>
+      </div>
+      {bar ? <div className="mt-3 md:mt-0 md:flex-1">{progress}</div> : progress}
+      <Link href={state.href} className={`btn btn-primary mt-4 w-full ${bar ? "md:mt-0 md:w-auto md:shrink-0" : ""}`}>{labels.resume}</Link>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loginUrl, postLoginPath, signupUrl } from "@/lib/auth/return-path";
-import { readAction } from "@/modules/library/read-action";
+import { downloadAction, readAction } from "@/modules/library/read-action";
 
 describe("loginUrl", () => {
   it("encodes the return path", () => {
@@ -38,5 +38,21 @@ describe("readAction", () => {
   it("shows nothing when the rights holder does not permit online reading", () => {
     expect(readAction({ accessTier: "free", allowOnlineView: false, canView: true })).toBe("none");
     expect(readAction({ accessTier: "premium", allowOnlineView: false, canView: true })).toBe("none");
+  });
+});
+
+describe("downloadAction", () => {
+  it("free books with a file show Download to everyone when downloading is permitted", () => {
+    expect(downloadAction({ accessTier: "free", hasFile: true, allowDownload: true, canDownload: null })).toBe("download");
+  });
+  it("premium and academy titles show Download only when the database says the user may download", () => {
+    expect(downloadAction({ accessTier: "premium", hasFile: true, allowDownload: true, canDownload: true })).toBe("download");
+    expect(downloadAction({ accessTier: "premium", hasFile: true, allowDownload: true, canDownload: false })).toBe("premium");
+    expect(downloadAction({ accessTier: "academy", hasFile: true, allowDownload: true, canDownload: null })).toBe("premium");
+  });
+  it("shows nothing without a stored file or without a download grant", () => {
+    expect(downloadAction({ accessTier: "free", hasFile: false, allowDownload: true, canDownload: true })).toBe("none");
+    expect(downloadAction({ accessTier: "free", hasFile: true, allowDownload: false, canDownload: true })).toBe("none");
+    expect(downloadAction({ accessTier: "premium", hasFile: true, allowDownload: false, canDownload: true })).toBe("none");
   });
 });

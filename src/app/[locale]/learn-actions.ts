@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { href } from "@/lib/i18n/config";
+import { href, routePath } from "@/lib/i18n/config";
 import { requireUser } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
 import { msg } from "@/lib/i18n/format";
@@ -20,7 +20,7 @@ export async function completeLesson(fd: FormData) {
   const a = c && [c.academies].flat()[0];
   if (!c || !a) return redirect(href(l, "/learn"));
   const base = `/courses/${a.slug}/${c.slug}`;
-  revalidatePath(href(l, "/learn"));
+  revalidatePath(routePath(l, "/learn"));
   if (error) {
     const text = error.code === "22023" ? error.message : msg("You need to enroll in this course to save progress.");
     return redirect(`${href(l, `${base}/lessons/${id.data}`)}?error=${encodeURIComponent(text)}`);

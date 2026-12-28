@@ -63,6 +63,9 @@ html[lang^="ar"] body { font-family: var(--font-naskh), var(--font-amiri), var(-
 html[lang^="ur"] :is(input, textarea, select, button), html[lang^="ar"] :is(input, textarea, select, button) { font-family: inherit; }
 /* Arabic-script text must never be letter-spaced or upper-cased: tracking breaks the joined letters. */
 html[lang^="ur"] *, html[lang^="ar"] * { letter-spacing: 0 !important; text-transform: none !important; }
+/* Arabic script has no italic. Browsers fake one by skewing the glyphs (default <em>, <i>, <cite>), which breaks the joined letters,
+   so it is cancelled for both locales and for any lang="ar"/"ur" run embedded in an English page. */
+:lang(ur), :lang(ar), :lang(ur) *, :lang(ar) * { font-style: normal; }
 /* The native-script line above a page title repeats the title once the whole page is in that script. */
 html[lang^="ur"] .hero-native, html[lang^="ar"] .hero-native { display: none; }
 /* Nastaliq is drawn small for its font-size; keep the smallest text legible. */
@@ -76,12 +79,41 @@ html[lang^="ar"] :is(h1, h2, .font-display) { font-family: var(--font-amiri), se
 /* Clipped-to-text gold cuts off the long swashes of Nastaliq and Amiri unless the box has room on both sides. */
 html[lang^="ur"] .gold-shimmer, html[lang^="ar"] .gold-shimmer { padding-inline: 0.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Nastaliq and Amiri are drawn larger than the Latin serif at the same size, so display headings are set smaller. */
-html[lang^="ur"] h1 { font-size: clamp(2.2rem, 5.2vw, 4.2rem); line-height: 1.5; }
+html[lang^="ur"] h1 { font-size: clamp(1.85rem, 3.4vw, 2.9rem); line-height: 1.55; }
+html[lang^="ur"] .hero-h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.5; }
 html[lang^="ar"] h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: 1.5; }
 html[lang^="ur"] .page-hero h1 { padding-bottom: 0.1em; }
 html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .urdu { font-family: var(--font-urdu), sans-serif; line-height: 1.7; }
 .arabic-title { font-family: var(--font-amiri), serif; line-height: 1.7; }
+/* Urdu type scale. The sizes picked for the Latin serif read about 40% too large in Noto Sans Arabic, which is drawn big for its
+   em. Urdu portals set headlines near 28 to 38px and body near 17px, so each Tailwind size is stepped down for Urdu and given
+   Urdu line spacing. The sm: block comes second at equal specificity so it still takes over from 640px up. */
+html[lang^="ur"] .text-lg { font-size: 1.05rem; line-height: 1.9; }
+html[lang^="ur"] .text-xl { font-size: 1.15rem; line-height: 1.8; }
+html[lang^="ur"] .text-2xl { font-size: 1.3rem; line-height: 1.7; }
+html[lang^="ur"] .text-3xl { font-size: 1.5rem; line-height: 1.65; }
+html[lang^="ur"] .text-4xl { font-size: 1.75rem; line-height: 1.6; }
+html[lang^="ur"] .text-5xl { font-size: 2rem; line-height: 1.55; }
+html[lang^="ur"] .text-6xl { font-size: 2.25rem; line-height: 1.5; }
+html[lang^="ur"] .text-7xl { font-size: 2.75rem; line-height: 1.45; }
+html[lang^="ur"] .text-8xl { font-size: 3.25rem; line-height: 1.4; }
+@media (min-width: 40rem) {
+  html[lang^="ur"] .sm\:text-2xl { font-size: 1.3rem; line-height: 1.7; }
+  html[lang^="ur"] .sm\:text-3xl { font-size: 1.5rem; line-height: 1.65; }
+  html[lang^="ur"] .sm\:text-4xl { font-size: 1.75rem; line-height: 1.6; }
+  html[lang^="ur"] .sm\:text-5xl { font-size: 2rem; line-height: 1.55; }
+  html[lang^="ur"] .sm\:text-6xl { font-size: 2.25rem; line-height: 1.5; }
+  html[lang^="ur"] .sm\:text-8xl { font-size: 3.25rem; line-height: 1.4; }
+}
+/* Decorative oversized Arabic-script words (footer watermark, guide-card numeral) are brought down with the rest of the scale. */
+html[lang^="ur"] .urdu.select-none { font-size: clamp(5rem, 11vw, 8rem); }
+html[lang^="ur"] .hadith-hero { font-size: clamp(2rem, 5vw, 4rem); }
+/* Clamped descriptions: Nastaliq-style Urdu needs more leading than Latin, or the two lines touch and the clamp box crops tails */
+html[lang^="ur"] :is(.line-clamp-2, .line-clamp-3) { font-size: 0.875rem; line-height: 1.7; }
+/* Balanced line breaks keep a lone word (e.g. "سے۔") from being orphaned on its own heading line */
+html[lang^="ur"] :is(h1, h2) { text-wrap: balance; }
+html[lang^="ur"] .arabic-title.text-\[8rem\] { font-size: 4.5rem; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 ::selection { background: var(--gold); color: var(--ink); }
 
@@ -119,7 +151,7 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .float-y-b { animation: float-y 9s ease-in-out -3s infinite; }
 .drift { animation: drift 16s ease-in-out infinite; }
 .marquee-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 .grow-x { transform-origin: left; animation: grow-x 1.4s cubic-bezier(.2,.7,.2,1) .5s both; }
 
 /* Gold button sheen: a light sweep on hover. */
@@ -139,7 +171,7 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 }
 
 /* Dotted leader between a contents entry and its page, like the fihrist of a printed kitab. */
-.leader { flex: 1; min-width: 1.5rem; align-self: end; margin-bottom: .45em; border-bottom: 2px dotted color-mix(in srgb, var(--gold-deep) 55%, transparent); }
+.leader { flex: 1; min-width: 0; align-self: end; margin-bottom: .45em; border-bottom: 2px dotted color-mix(in srgb, var(--gold-deep) 55%, transparent); }
 
 /* Rule with a diamond in the middle, used between ornamental blocks. */
 .ornament { display: flex; align-items: center; gap: .75rem; color: var(--gold-deep); }
@@ -152,19 +184,139 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .btn-ghost { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-ghost:hover { border-color: var(--muted); }
+/* Header buttons. The student login is a deep pill with a gold mortarboard that tips on hover; the sign-up beside it is a gold pill. */
+.btn-pill { border-radius: 999px; white-space: nowrap; }
+.btn-login { background: var(--primary-dark); color: #fff; padding-inline: 1.15rem; box-shadow: inset 0 0 0 1px rgba(245,166,35,.3), 0 8px 18px -10px rgba(8,50,63,.8); transition: background .2s, box-shadow .2s, transform .2s; }
+.btn-login svg { color: var(--gold); transition: transform .35s cubic-bezier(.3,.7,.3,1); }
+.btn-login:hover { background: #0b4556; box-shadow: inset 0 0 0 1px rgba(245,166,35,.75), 0 12px 22px -10px rgba(8,50,63,.85); transform: translateY(-1px); }
+.btn-login:hover svg { transform: translateY(-1px) rotate(-9deg) scale(1.1); }
+.btn-signup { background: var(--gold); color: var(--ink); padding-inline: 1.2rem; box-shadow: 0 8px 18px -10px rgba(154,90,0,.8); transition: background .2s, box-shadow .2s, transform .2s; }
+.btn-signup:hover { background: #ffb73d; box-shadow: 0 12px 22px -10px rgba(154,90,0,.9); transform: translateY(-1px); }
+.btn-login:focus-visible, .btn-signup:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn-login:hover, .btn-signup:hover { transform: none; } .btn-login:hover svg { transform: none; } }
+/* The same buttons on the compact bar (the dark strip that stays once the main header has scrolled away): smaller, and made for a dark
+   ground. Unlayered like .btn above, and written after it, so these sizes win over the Tailwind utilities and the rules above. */
+.btn-bar { padding: .3rem .95rem; font-size: .8125rem; line-height: 1.25rem; gap: .4rem; }
+.btn-bar svg { width: 1rem; height: 1rem; }
+.btn-bar:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.btn-login-bar { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(245,166,35,.6); transition: background .2s, box-shadow .2s; }
+.btn-login-bar svg { color: var(--gold); transition: transform .35s cubic-bezier(.3,.7,.3,1); }
+.btn-login-bar:hover { background: rgba(245,166,35,.16); box-shadow: inset 0 0 0 1px var(--gold); }
+.btn-login-bar:hover svg { transform: translateY(-1px) rotate(-9deg) scale(1.1); }
+.btn-out-bar { background: transparent; color: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.btn-out-bar:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.65); }
+.btn-signup.btn-bar { padding-inline: 1.05rem; box-shadow: none; }
+.btn-signup.btn-bar:hover { box-shadow: 0 0 0 3px rgba(245,166,35,.28); transform: none; }
+/* Phones keep only the login on the bar; sign-up and sign-out are in the menu beside it. */
+@media (max-width: 639.98px) { .btn-bar-more { display: none; } }
+@media (prefers-reduced-motion: reduce) { .btn-login-bar:hover svg { transform: none; } }
 .field { width: 100%; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: .65rem .8rem; font-size: 1rem; }
 .field:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(12,106,122,.16); }
 .label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
 
 /* Motion: a staggered rise on load for the hero, and a scroll-linked reveal where the browser supports it (otherwise content simply shows). */
-@keyframes reveal-in { from { opacity: .15; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: translateY(26px) rotate(3deg); } to { opacity: 1; transform: translateY(0) rotate(-1.5deg); } }
 .rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
-@supports (animation-timeline: view()) {
-  .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+/* The Courses panel: it drops in a few pixels, then its columns follow one after another. Both stop for a visitor who asks for less motion. */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes menu-col { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.menu-in { animation: menu-in .18s ease-out both; }
+.menu-col { animation: menu-col .34s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms + 40ms); }
+@media (prefers-reduced-motion: reduce) { .menu-in, .menu-col { animation: none; } }
+/*
+  Scroll-driven motion. Every kind of content gets its own movement, so the page never repeats one effect:
+  headings wipe in (light) or come into focus (dark); panels fold open; tiles pop; the Arabic writes itself
+  right to left; the timeline line draws down; mock screens tilt, rise and fill. All of it is tied to scroll
+  position (no JavaScript), starts from the start side in RTL pages, and is skipped for reduced motion,
+  for print, and in browsers without scroll timelines, where the content simply shows.
+*/
+:root { --dir: 1; --ox: 0%; --oe: 100%; --hr: 100%; --hl: -1em; --m-ease: cubic-bezier(.32,.14,.22,1); }
+html[dir="rtl"] { --dir: -1; --ox: 100%; --oe: 0%; --hr: -1em; --hl: 100%; }
+
+/* Position of an item inside a row or grid, so neighbours do not move in lockstep. */
+.m-seq > :nth-child(4n+2), .m-seq-3 > :nth-child(3n+2), .m-seq-2 > :nth-child(2n+2) { --i: 1; }
+.m-seq > :nth-child(4n+3), .m-seq-3 > :nth-child(3n+3) { --i: 2; }
+.m-seq > :nth-child(4n+4) { --i: 3; }
+
+@keyframes m-wipe { from { clip-path: inset(-1em var(--hr) -1em var(--hl)); transform: translateX(calc(var(--dir) * -1.25rem)); } to { clip-path: inset(-1em); transform: none; } }
+@keyframes m-clip-h { from { clip-path: inset(-1em var(--hr) -1em var(--hl)); } to { clip-path: inset(-1em); } }
+@keyframes m-focus { from { opacity: 0; filter: blur(14px); transform: translateY(1.25rem) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes m-fold { from { opacity: 0; transform: perspective(900px) rotateX(-62deg); } to { opacity: 1; transform: perspective(900px) rotateX(0deg); } }
+@keyframes m-pop { from { opacity: 0; transform: translateY(1.25rem) scale(.8) rotate(var(--pr, -3deg)); } to { opacity: 1; transform: none; } }
+@keyframes m-ink { from { opacity: 0; filter: blur(4px); clip-path: inset(-1em -1em -1em 100%); } to { opacity: 1; filter: blur(0); clip-path: inset(-1em); } }
+@keyframes m-unveil { from { opacity: 0; clip-path: inset(-1em -1em 100% -1em); transform: translateY(-.75rem); } to { opacity: 1; clip-path: inset(-1em); transform: none; } }
+@keyframes m-row { from { opacity: 0; transform: translateX(calc(var(--dir) * -2.25rem)); } to { opacity: 1; transform: none; } }
+@keyframes m-from-end { from { opacity: 0; transform: translateX(calc(var(--dir) * 3rem)); } to { opacity: 1; transform: none; } }
+@keyframes m-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes m-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes m-node { from { opacity: 0; transform: scale(.2) rotate(calc(var(--dir) * -120deg)); } 60% { opacity: 1; transform: scale(1.12) rotate(0deg); } to { opacity: 1; transform: none; } }
+@keyframes m-par { from { transform: translateY(5rem) scale(.9); } to { transform: translateY(-5rem) scale(1.06); } }
+@keyframes m-tilt { from { opacity: 0; transform: perspective(1400px) translateY(3rem) rotateX(7deg) rotateY(calc(var(--dir) * 16deg)); } to { opacity: 1; transform: perspective(1400px) translateY(0) rotateX(0deg) rotateY(0deg); } }
+@keyframes m-lift { from { opacity: 0; clip-path: inset(100% -1em -1em -1em); transform: translateY(3rem); } to { opacity: 1; clip-path: inset(-1em); transform: none; } }
+@keyframes m-deal { from { opacity: 0; transform: translateY(3.5rem) rotate(calc(var(--dir) * -5deg)) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes m-stand { from { opacity: 0; transform: perspective(1000px) translateY(1.5rem) rotateX(38deg); } to { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0deg); } }
+@keyframes m-iris { from { opacity: .3; clip-path: circle(0% at var(--ox) 100%); } to { opacity: 1; clip-path: circle(150% at var(--ox) 100%); } }
+@keyframes m-drift { from { opacity: 0; filter: blur(8px); transform: translateY(-1.75rem) rotate(calc(var(--dir) * 6deg)); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes m-diamond { from { transform: rotate(-135deg) scale(0); } to { transform: rotate(45deg) scale(1); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Neighbours in a row start a little apart: --i (set by .m-seq or inline) shifts each item's range, by at most three steps so the last item of a long list is not still moving when it reaches the top of the screen. */
+    .m-wipe, .m-focus, .m-fold, .m-pop, .m-unveil, .m-row, .m-from-end, .m-drift, .m-deal, .m-stand, .m-bar { --s: min(calc(var(--i, 0) * 5%), 15%); }
+    /* "backwards" fill throughout: hidden or displaced until the item arrives, then it returns to its normal style.
+       Small things (headings, rows, nodes) finish quickly; larger blocks take more scroll. */
+    .m-wipe { animation: m-wipe var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); }
+    .m-focus { animation: m-focus var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(44% + var(--s)); transform-origin: var(--ox) 50%; }
+    .m-fold { animation: m-fold var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(38% + var(--s)); transform-origin: 50% 0; }
+    .m-pop { animation: m-pop var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(38% + var(--s)); }
+    .m-pop:nth-child(3n+2) { --pr: 3deg; }
+    .m-pop:nth-child(3n+3) { --pr: -1.5deg; }
+    .m-ink { animation: m-ink var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 10% cover 46%; }
+    .m-unveil { animation: m-unveil var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); }
+    .m-row { animation: m-row var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(38% + var(--s)); }
+    .m-from-end { animation: m-from-end var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); }
+    .m-leader { animation: m-clip-h linear backwards; animation-timeline: view(); animation-range: entry 30% cover 46%; }
+    .m-node { animation: m-node var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .m-drift { animation: m-drift var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); }
+    .m-tilt { animation: m-tilt var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 0% cover 44%; transform-origin: var(--oe) 60%; }
+    .m-lift { animation: m-lift var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 0% cover 44%; }
+    .m-deal { animation: m-deal var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); transform-origin: 50% 100%; }
+    .m-stand { animation: m-stand var(--m-ease) backwards; animation-timeline: view(); animation-range: entry var(--s) cover calc(40% + var(--s)); transform-origin: 50% 100%; }
+    .m-iris { animation: m-iris var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 0% cover 46%; }
+    .m-bar { animation: m-draw-x var(--m-ease) backwards; animation-timeline: view(); animation-range: entry calc(25% + var(--s)) cover calc(42% + var(--s)); transform-origin: var(--ox) 50%; }
+
+    /* The ornament rule grows outward from the diamond, which turns into place. */
+    .m-orn::before { animation: m-draw-x ease-out backwards; transform-origin: var(--oe) 50%; animation-timeline: view(); animation-range: entry 0% cover 44%; }
+    .m-orn::after { animation: m-draw-x ease-out backwards; transform-origin: var(--ox) 50%; animation-timeline: view(); animation-range: entry 0% cover 44%; }
+    .m-orn > span { animation: m-diamond var(--m-ease) backwards; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    /* The two short rules beside a citation grow outward from the text. */
+    .m-rule-s, .m-rule-e { animation: m-draw-x ease-out backwards; animation-timeline: view(); animation-range: entry 30% cover 48%; }
+    .m-rule-s { transform-origin: var(--oe) 50%; }
+    .m-rule-e { transform-origin: var(--ox) 50%; }
+
+    /* Scroll-linked, kept for the whole pass through the viewport: the timeline line draws as you read down it, the numeral drifts. */
+    .m-draw-y { animation: m-draw-y linear both; animation-timeline: view(); animation-range: cover 12% cover 62%; transform-origin: 50% 0; }
+    .m-par { animation: m-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The "Congratulations" shown once after an academy is registered (components/dash/welcome-celebration). Every keyframe states only its
+   starting point, so with animation switched off the badge and tick simply appear drawn; the confetti is not drawn at all then. */
+@keyframes cf-fall { 0% { transform: translate3d(0, -8vh, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate3d(var(--sx, 0), 108vh, 0) rotate(var(--rot, 540deg)); opacity: 1; } }
+@keyframes cf-burst { 0% { transform: translate(-50%, -50%) scale(.2) rotate(0); opacity: 0; } 14% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 0; } }
+@keyframes cf-card { from { opacity: 0; transform: translateY(1.75rem) scale(.95); } }
+@keyframes cf-badge { 0% { opacity: 0; transform: scale(.35); } 55% { opacity: 1; transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes cf-draw { from { stroke-dashoffset: 100; } }
+@keyframes cf-pulse { from { box-shadow: 0 0 0 0 rgba(245, 166, 35, .6); } to { box-shadow: 0 0 0 34px rgba(245, 166, 35, 0); } }
+.cf-card { animation: cf-card .55s cubic-bezier(.2, .8, .2, 1) both; }
+.cf-badge { animation: cf-badge .7s cubic-bezier(.3, 1.4, .5, 1) .15s both, cf-pulse 1.1s ease-out .75s 1 both; }
+.cf-ring { animation: cf-draw .7s ease-out .35s both; }
+.cf-tick { animation: cf-draw .5s ease-out .85s both; }
+.cf-fall { animation: cf-fall 4s cubic-bezier(.3, .2, .4, 1) both; }
+.cf-burst { animation: cf-burst 1.1s cubic-bezier(.1, .7, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .cf-fall, .cf-burst { display: none; } }
 
 @media print {
   header, footer, nav { display: none !important; }
@@ -173,13 +325,8 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 
 .settle { animation: settle 1s cubic-bezier(.2,.7,.2,1) .25s both; transform: rotate(-1.5deg); }
 
-/* Inner-page hero: the midnight band with one large turning gold rosette, a bigger display title and a gold base line. */
+/* Inner-page hero: the midnight band with a bigger display title and a gold base line. No ornament behind the picture, by request. */
 .page-hero { overflow: hidden; border-bottom: 1px solid rgba(245,166,35,.35); }
-.page-hero::before {
-  content: ""; position: absolute; inset-inline-end: -9rem; top: 50%; width: 36rem; height: 36rem; margin-top: -18rem; pointer-events: none; opacity: .4;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23f5a623' stroke-width='.6'%3E%3Ccircle cx='100' cy='100' r='97' stroke-opacity='.5'/%3E%3Ccircle cx='100' cy='100' r='92' stroke-opacity='.25'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7'/%3E%3Crect x='34' y='34' width='132' height='132' stroke-opacity='.7' transform='rotate(45 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(22.5 100 100)'/%3E%3Crect x='48' y='48' width='104' height='104' stroke-opacity='.5' transform='rotate(67.5 100 100)'/%3E%3Ccircle cx='100' cy='100' r='40' stroke-opacity='.4'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: spin-slow 160s linear infinite;
-}
 .page-hero > div { position: relative; padding-block: 3.5rem 4rem; }
 .page-hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.25rem); line-height: 1.05; }
 .page-hero p[lang] { font-size: clamp(2rem, 4.4vw, 3.25rem); }
@@ -211,3 +358,610 @@ html[lang^="ar"] .page-hero h1 { padding-bottom: 0.1em; }
 .prose-ilm .callout { margin-top: 2rem; padding: 1.5rem 1.75rem; border-inline-start: 3px solid var(--gold); background: var(--paper); border-radius: 0 8px 8px 0; }
 .dropcap::first-letter { float: left; font-family: var(--font-display), serif; font-size: 4.6rem; line-height: .82; padding: .3rem .6rem 0 0; color: var(--primary); }
 html[dir="rtl"] .dropcap::first-letter { float: right; padding: .3rem 0 0 .6rem; }
+
+/* Header dropdowns (Explore, Library): NavDropdown sets data-dismissed once a link inside is chosen, so the panel closes even while the pointer
+   still hovers it or focus stays inside. Unlayered, so it wins over the group-hover/group-focus-within utilities. */
+.nav-dd[data-dismissed] > .nav-dd-panel { visibility: hidden; opacity: 0; }
+.nav-dd[data-dismissed] .nav-dd-chev { rotate: none; }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Banner slider (BannerSection). Photographs from Wikimedia Commons under a dark teal scrim from the text side.
+   A slide is revealed by a clip-path wipe from the end side (the start side when going back, and mirrored in RTL), the photo drifts
+   and zooms slowly (Ken Burns), the copy rises in step by step, and on wide screens the same photo is also shown through a pointed arch.
+   The rail is the timer: the active tab's bar fills over --bn-dur and its animationend moves to the next slide.
+   ------------------------------------------------------------------------------------------------------------------ */
+.bn { --bn-dur: 7500ms; --bn-min: 35rem; --bn-in: bn-in-end; --bn-sign: 1; --bn-to: right; --bn-ease: cubic-bezier(.77, 0, .18, 1);
+  position: relative; isolation: isolate; overflow: hidden; background: #082f3b; color: #fff; border-block: 1px solid rgba(245, 166, 35, .3); }
+.bn[data-dir="prev"] { --bn-in: bn-in-start; --bn-sign: -1; }
+html[dir="rtl"] .bn { --bn-in: bn-in-start; --bn-to: left; }
+html[dir="rtl"] .bn[data-dir="prev"] { --bn-in: bn-in-end; }
+
+.bn[data-size="compact"] { --bn-min: 21rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+.bn-stage { display: grid; touch-action: pan-y; }
+.bn-slide { grid-area: 1 / 1; position: relative; display: flex; align-items: center; min-height: var(--bn-min); visibility: hidden; z-index: 1; }
+.bn-slide[data-state="leaving"] { visibility: visible; z-index: 1; }
+.bn-slide[data-state="active"] { visibility: visible; z-index: 2; }
+.bn[data-moved] .bn-slide[data-state="active"] { animation: var(--bn-in) .95s var(--bn-ease) both; }
+@keyframes bn-in-end { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes bn-in-start { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Photo: parallax away for the outgoing slide, slow zoom for the current one */
+.bn-bg { position: absolute; inset: 0; overflow: hidden; background: var(--bg, #082f3b); }
+.bn-slide[data-state="leaving"] .bn-bg { animation: bn-away 1s var(--bn-ease) both; }
+@keyframes bn-away { to { transform: translateX(calc(var(--dir) * var(--bn-sign) * -6%)); } }
+.bn-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); }
+.bn-slide:is([data-state="active"], [data-state="leaving"]) .bn-photo { animation: bn-kb calc(var(--bn-dur) + 2.4s) linear both; animation-play-state: paused; }
+.bn[data-play] .bn-slide:is([data-state="active"], [data-state="leaving"]) .bn-photo { animation-play-state: running; }
+.bn-slide:nth-child(even) .bn-photo { animation-name: bn-kb-alt; }
+@keyframes bn-kb { from { transform: scale(1.14) translate3d(calc(var(--dir) * 1.6%), 0, 0); } to { transform: scale(1.02) translate3d(calc(var(--dir) * -1.6%), 0, 0); } }
+@keyframes bn-kb-alt { from { transform: scale(1.02) translate3d(calc(var(--dir) * -1.6%), -1%, 0); } to { transform: scale(1.14) translate3d(calc(var(--dir) * 1.6%), 1%, 0); } }
+
+/* Scrim: darkest on the text side, a vignette at the foot for the rail. Phones and tablets get an even wash because the copy spans the width. */
+.bn-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(6, 38, 48, .46) 0%, rgba(6, 38, 48, .68) 38%, rgba(4, 26, 34, .93) 100%); }
+@media (min-width: 1024px) {
+  .bn-scrim { background:
+    linear-gradient(to var(--bn-to), rgba(6, 38, 48, .95) 0%, rgba(6, 38, 48, .84) 32%, rgba(6, 38, 48, .4) 62%, rgba(6, 38, 48, .1) 100%),
+    linear-gradient(to top, rgba(4, 26, 34, .75), transparent 38%); }
+}
+
+.bn-inner { position: relative; z-index: 3; width: 100%; max-width: 72rem; margin-inline: auto; padding: 5.5rem 1.25rem 8.25rem; display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 768px) { .bn-inner { padding-block: 5rem 6.5rem; } }
+@media (min-width: 1024px) { .bn-inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 4rem; padding-block: 5.25rem 6.5rem; } }
+.bn-copy { max-width: 38rem; }
+
+.bn-count { display: flex; align-items: center; gap: .6rem; font-size: .8rem; letter-spacing: .2em; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.bn-count b { font-weight: 700; color: var(--gold); }
+.bn-count::after { content: ""; order: 3; width: 3rem; height: 1px; background: rgba(245, 166, 35, .65); }
+.bn-eyebrow { margin-top: 1rem; font-size: .75rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.bn-title { margin-top: .7rem; font-size: clamp(1.85rem, 1.15rem + 2.7vw, 3.15rem); line-height: 1.1; color: #fff; text-wrap: balance; }
+.bn-title { text-shadow: 0 2px 22px rgba(3, 22, 29, .55); }
+.bn-title em { font-style: italic; color: var(--gold); }
+.bn-text { margin-top: 1rem; max-width: 34rem; font-size: 1.02rem; line-height: 1.7; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 14px rgba(3, 22, 29, .75); }
+.bn-actions { margin-top: 1.7rem; }
+.bn-cta { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: .7rem 1.4rem; border-radius: var(--radius-sm); background: var(--gold); color: #1b1200; font-weight: 700; font-size: .95rem; transition: background .15s, transform .15s; }
+.bn-cta:hover { background: #ffc044; transform: translateY(-1px); }
+.bn-cta:focus-visible, .bn-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+/* Arabic joins its letters, so tracking is switched off for it; the Urdu and Arabic lines also need more leading. */
+html[lang^="ur"] :is(.bn-count, .bn-eyebrow), html[lang^="ar"] :is(.bn-count, .bn-eyebrow) { letter-spacing: 0; text-transform: none; font-size: .9rem; }
+html[lang^="ur"] .bn-title { font-size: clamp(1.6rem, 1.05rem + 2.1vw, 2.55rem); line-height: 1.42; }
+html[lang^="ar"] .bn-title { font-size: clamp(1.7rem, 1.1rem + 2.3vw, 2.8rem); line-height: 1.5; }
+html[lang^="ur"] .bn-text, html[lang^="ar"] .bn-text { font-size: .98rem; line-height: 1.95; }
+.bn-title, .bn-text { overflow-wrap: anywhere; }
+
+/* Copy rises in step by step. On first load it follows scroll position (like the rest of the site); after that it plays when the slide changes. */
+@keyframes bn-rise { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+.bn[data-moved] .bn-slide[data-state="active"] :is(.bn-copy > *, .bn-arch) { animation: bn-rise .85s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .1s); }
+@supports (animation-timeline: view()) {
+  .bn:not([data-moved]) .bn-slide[data-state="active"] :is(.bn-copy > *, .bn-arch) { animation: bn-rise var(--m-ease) backwards; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 4%) cover calc(44% + var(--i, 0) * 4%); }
+}
+
+/* Pointed arch (desktop): the same photograph, a tighter crop, with its own slow drift */
+.bn-arch { display: none; }
+@media (min-width: 1024px) {
+  .bn-arch { display: block; position: relative; justify-self: end; width: min(19rem, 100%); aspect-ratio: 4 / 5; margin: 0; }
+  .bn[data-size="compact"] .bn-arch { width: min(12rem, 100%); }
+}
+.bn-arch-clip { position: absolute; inset: 0; overflow: hidden; background: rgba(255, 255, 255, .08);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V44C0 22 38 11 50 0C62 11 100 22 100 44V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V44C0 22 38 11 50 0C62 11 100 22 100 44V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.bn-arch-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); }
+.bn-slide:is([data-state="active"], [data-state="leaving"]) .bn-arch-img { animation: bn-win calc(var(--bn-dur) + 2.4s) ease-in-out both; animation-play-state: paused; }
+.bn[data-play] .bn-slide:is([data-state="active"], [data-state="leaving"]) .bn-arch-img { animation-play-state: running; }
+@keyframes bn-win { from { transform: scale(1.25) translate3d(calc(var(--dir) * -2%), 2%, 0); } to { transform: scale(1.08) translate3d(calc(var(--dir) * 2%), -1%, 0); } }
+.bn-arch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--gold); stroke-width: 2px; pointer-events: none; }
+.bn-arch-line path { vector-effect: non-scaling-stroke; }
+.bn-arch-line--out { inset: -.85rem -.85rem 0; width: calc(100% + 1.7rem); height: calc(100% + .85rem); stroke: rgba(245, 166, 35, .45); stroke-width: 1px; }
+
+/* Rail: tabs that double as the timer */
+.bn-rail { position: absolute; z-index: 6; inset-inline: 0; bottom: 0; padding-top: 2.5rem; background: linear-gradient(to top, rgba(4, 26, 34, .88), transparent); }
+.bn-rail-in { max-width: 72rem; margin-inline: auto; padding: 0 1.25rem .85rem; }
+.bn-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; }
+@media (min-width: 768px) { .bn-tabs { gap: 1rem; } }
+.bn-tab { display: flex; flex-direction: column; justify-content: flex-end; gap: .55rem; min-height: 2.75rem; padding: .35rem 0 .45rem; text-align: start; color: rgba(255, 255, 255, .66); background: none; border: 0; cursor: pointer; transition: color .15s; }
+.bn-tab:hover, .bn-tab[aria-selected="true"] { color: #fff; }
+.bn-tab-label { display: none; font-size: .8rem; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-tab-label b { margin-inline-end: .55rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) { .bn-tab-label { display: block; } .bn[data-size="compact"] .bn-tab-label { display: none; } }
+.bn-bar { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.bn-fill { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: var(--ox) 50%; }
+.bn-tab[data-done] .bn-fill { transform: scaleX(1); }
+.bn-tab[aria-selected="true"] .bn-fill { animation: bn-fill var(--bn-dur) linear both; animation-play-state: paused; }
+.bn[data-play] .bn-tab[aria-selected="true"] .bn-fill { animation-play-state: running; }
+.bn[data-reduced] .bn-tab[aria-selected="true"] .bn-fill { animation: none; transform: scaleX(1); }
+@keyframes bn-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media print { .bn { display: none; } }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Home hero. A grid of four blocks: the headline (head), the arched photo slider (media), the search and calls to action (body) and a
+   full-width dock for the sign-up / continue-learning bar. On phones they stack in that order, so the picture sits right under the
+   headline; from 1024px the slider takes the second column beside head and body, and the dock runs underneath both.
+   ------------------------------------------------------------------------------------------------------------------ */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "media" "body" "dock"; row-gap: 2.5rem; }
+.hero-head { grid-area: head; }
+.hero-h1 { text-wrap: balance; }
+html[lang^="ar"] .hero-h1 { font-size: clamp(2.3rem, 3.9vw, 3.5rem); line-height: 1.55; }
+.hero-media { grid-area: media; display: flex; justify-content: center; }
+.hero-body { grid-area: body; }
+.hero-dock { grid-area: dock; }
+@media (min-width: 1024px) {
+  /* Empty rows above and below the text soak up the arch's extra height, so the headline and the search stay together and sit centred beside it. */
+  .hero-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); grid-template-rows: 1fr auto auto 1fr auto; grid-template-areas: ". media" "head media" "body media" ". media" "dock dock"; column-gap: 4.5rem; row-gap: 0; }
+  .hero-media { justify-content: flex-end; align-self: center; }
+  .hero-body { margin-top: 1.25rem; }
+  .hero-dock { margin-top: 3rem; }
+}
+
+/* Arched photo slider. Photographs fill a tall pointed arch (the same shape as the banners' window), double-lined in gold, and a new
+   one rises into place from the foot of the arch. The segments under it are the timer: the current one fills over --hs-dur and its
+   animationend moves to the next photograph. */
+.hs { --hs-dur: 6500ms; --hs-ease: cubic-bezier(.77, 0, .18, 1); --hs-in: hs-in-next; --hs-sign: 1;
+  position: relative; isolation: isolate; width: 100%; max-width: 27rem; color: #fff;
+  --hs-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V44C0 22 38 11 50 0C62 11 100 22 100 44V100Z'/%3E%3C/svg%3E"); }
+.hs[data-dir="prev"] { --hs-in: hs-in-prev; --hs-sign: -1; }
+
+.hs-frame { position: relative; margin-top: 1.1rem; aspect-ratio: 5 / 6; animation: hs-open 1.4s var(--hs-ease) .25s both; }
+@media (min-width: 1024px) { .hs { max-width: 31rem; } .hs-frame { aspect-ratio: 4 / 5; } }
+/* The academy home shows the same slider smaller and squarer, so the first screen is not mostly picture. */
+.acad-hero .hs { max-width: 16.5rem; margin-inline: auto; }
+.acad-hero .hs-frame { aspect-ratio: 1 / 1; margin-top: .9rem; }
+@media (min-width: 640px) { .acad-hero .hs { max-width: 20rem; } }
+@media (min-width: 1024px) { .acad-hero .hs { max-width: 21.5rem; } .acad-hero .hs-frame { aspect-ratio: 1 / 1.06; } }
+/* The academy home's light bands: pooled colour on parchment so they are not flat paper. Warm leans gold, cool leans teal. */
+.acad-warm {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(44rem 26rem at 100% 0%, rgba(245,166,35,.20), transparent 70%),
+    radial-gradient(34rem 24rem at 0% 100%, rgba(210,58,80,.08), transparent 70%);
+}
+.acad-cool {
+  background-color: #f3f8f6;
+  background-image:
+    radial-gradient(44rem 26rem at 0% 0%, rgba(12,106,122,.15), transparent 70%),
+    radial-gradient(34rem 24rem at 100% 100%, rgba(245,166,35,.13), transparent 70%);
+}
+@keyframes hs-open { from { clip-path: inset(100% -3rem -3rem -3rem); } to { clip-path: inset(-3rem); } }
+
+.hs-clip { position: absolute; inset: 0; overflow: hidden; background: #0a3340; touch-action: pan-y;
+  -webkit-mask: var(--hs-mask) center / 100% 100% no-repeat; mask: var(--hs-mask) center / 100% 100% no-repeat; }
+.hs-slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; z-index: 1; background: var(--bg, #0a3340); }
+.hs-slide[data-state="leaving"] { visibility: visible; animation: hs-away 1s var(--hs-ease) both; }
+.hs-slide[data-state="active"] { visibility: visible; z-index: 2; }
+.hs[data-moved] .hs-slide[data-state="active"] { animation: var(--hs-in) .95s var(--hs-ease) both; }
+@keyframes hs-in-next { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes hs-in-prev { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes hs-away { to { transform: translateY(calc(var(--hs-sign) * -6%)); } }
+
+.hs-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); }
+.hs-slide:is([data-state="active"], [data-state="leaving"]) .hs-img { animation: hs-kb calc(var(--hs-dur) + 2.4s) ease-in-out both; animation-play-state: paused; }
+.hs[data-play] .hs-slide:is([data-state="active"], [data-state="leaving"]) .hs-img { animation-play-state: running; }
+.hs-slide:nth-child(even) .hs-img { animation-name: hs-kb-alt; }
+@keyframes hs-kb { from { transform: scale(1.24) translate3d(calc(var(--dir) * -2.4%), 2.4%, 0); } to { transform: scale(1.06) translate3d(calc(var(--dir) * 2.4%), -1.6%, 0); } }
+@keyframes hs-kb-alt { from { transform: scale(1.06) translate3d(calc(var(--dir) * 2.4%), -1.6%, 0); } to { transform: scale(1.24) translate3d(calc(var(--dir) * -2.4%), 2.4%, 0); } }
+.hs-shade { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(to top, rgba(4, 26, 34, .45), transparent 32%), linear-gradient(to bottom, rgba(4, 26, 34, .18), transparent 22%); }
+
+.hs-line { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--gold); stroke-width: 2px; pointer-events: none; }
+.hs-line path { vector-effect: non-scaling-stroke; }
+.hs-line--out, .hs-comet { z-index: 0; inset: -1.1rem -1.1rem 0; width: calc(100% + 2.2rem); height: calc(100% + 1.1rem); }
+.hs-line--out { stroke: rgba(245, 166, 35, .5); stroke-width: 1px; }
+/* One light circling the arch's outer outline, once per photograph, with a tail that fades behind it. Three overlapping dashes of
+   different lengths share one head, so the tail thins out: every dash is the same 0 to -100 sweep of the outline (pathLength 100), and
+   a negative delay of (1 - length/100) of a lap lines their heads up. Unlike the outlines they do not use non-scaling-stroke, which
+   makes browsers ignore pathLength, so widths are in path units (about 2.5px at the frame's size). It starts at the left foot, runs over the apex to the right
+   foot, and is mirrored in right-to-left languages. It is hidden when motion is reduced. */
+.hs-comet { stroke: #ffe3a1; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 190, 70, .9)); transform: scaleX(var(--dir)); }
+.hs-comet path { vector-effect: none; fill: none; animation: hs-comet var(--hs-dur) linear infinite; animation-delay: calc(var(--hs-dur) * var(--lag)); animation-play-state: paused; }
+.hs[data-play] .hs-comet path { animation-play-state: running; }
+.hs-comet .t1 { --lag: -.94; stroke-dasharray: 6 94; stroke-width: .5; stroke-opacity: 1; }
+.hs-comet .t2 { --lag: -.86; stroke-dasharray: 14 86; stroke-width: .34; stroke-opacity: .55; }
+.hs-comet .t3 { --lag: -.74; stroke-dasharray: 26 74; stroke-width: .24; stroke-opacity: .28; }
+@keyframes hs-comet { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.hs[data-reduced] .hs-comet { display: none; }
+
+/* Under the arch: the timer segments, then the caption of the current photograph */
+.hs-meta { margin-top: 1rem; }
+.hs-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .5rem; }
+.hs-tab { display: flex; align-items: center; min-height: 1.75rem; padding: 0; background: none; border: 0; cursor: pointer; }
+.hs-bar { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); overflow: hidden; transition: height .15s; }
+.hs-tab:hover .hs-bar, .hs-tab:focus-visible .hs-bar { height: 5px; }
+.hs-fill { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: var(--ox) 50%; }
+.hs-tab[data-done] .hs-fill { transform: scaleX(1); }
+.hs-tab[aria-selected="true"] .hs-fill { animation: hs-fill var(--hs-dur) linear both; animation-play-state: paused; }
+.hs[data-play] .hs-tab[aria-selected="true"] .hs-fill { animation-play-state: running; }
+.hs[data-reduced] .hs-tab[aria-selected="true"] .hs-fill { animation: none; transform: scaleX(1); }
+@keyframes hs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.hs-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-top: .25rem; }
+.hs-caps { display: grid; flex: 1; min-width: 0; }
+.hs-cap { grid-area: 1 / 1; display: flex; margin: 0; padding-top: .55rem; font-size: .85rem; font-weight: 600; line-height: 1.5; color: #fff; visibility: hidden; opacity: 0; }
+.hs-cap b { flex: none; width: 2.1rem; color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.hs-cap[data-state="active"] { visibility: visible; opacity: 1; }
+.hs[data-moved] .hs-cap[data-state="active"] { animation: hs-cap-in .7s cubic-bezier(.2, .7, .2, 1) .45s both; }
+@keyframes hs-cap-in { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+.hs-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+html[lang^="ur"] .hs-cap b, html[lang^="ar"] .hs-cap b { letter-spacing: 0; }
+html[lang^="ur"] .hs-cap, html[lang^="ar"] .hs-cap { font-size: .95rem; line-height: 1.75; }
+@media print { .hs { display: none; } }
+
+/* ---------- Home hero words: the title and description that take turns ----------
+   Every line sits in one grid cell, so the block is as tall as its tallest line and nothing under it moves. The line on show fades in word by
+   word and its description follows; the line that was on show fades up and away first. The timer is the gold segment under the block. */
+.hc-stage { display: grid; touch-action: pan-y; }
+.hc-slide { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; }
+.hc-slide[data-state="active"] { visibility: visible; opacity: 1; }
+.hc-slide[data-state="leaving"] { visibility: visible; animation: hc-away .4s ease-in both; }
+.hc[data-reduced] .hc-slide[data-state="leaving"] { visibility: hidden; }
+.hc-w { display: inline-block; }
+.hc[data-moved] .hc-slide[data-state="active"] .hc-w { animation: hc-word .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.3s + var(--w) * 70ms); }
+.hc[data-moved] .hc-slide[data-state="active"] .hc-text { animation: hc-text .8s cubic-bezier(.2, .7, .2, 1) .8s both; }
+@keyframes hc-word { from { opacity: 0; transform: translateY(.45em); } to { opacity: 1; transform: none; } }
+@keyframes hc-text { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+@keyframes hc-away { to { opacity: 0; transform: translateY(-.5rem); } }
+
+/* The timer: one invisible element, re-made for each line, whose animation lasts as long as that line and whose end moves on. */
+.hc { position: relative; }
+.hc-clock { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; animation: hc-tick var(--hc-dur, 7500ms) linear both; animation-play-state: paused; }
+.hc[data-play] .hc-clock { animation-play-state: running; }
+.hc[data-reduced] .hc-clock { animation: none; }
+@keyframes hc-tick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media print { .hc-clock { display: none; } .hc-slide:not([data-state="active"]) { display: none; } }
+
+/* ---------- Course topics: the poster, the card and the home shelf ----------
+   The poster is live text over a credited photograph: a duotone wash in the topic's hue, a gold lattice in two corners, the Arabic
+   name of the subject as a large watermark, the title in bold capitals and a gold "Course" tag, running edge to edge with no inner frame.
+   Everything is sized in container units (cqw), so the same poster is crisp at 160px on the hub and 560px on a topic page. */
+.pthumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; isolation: isolate; container-type: inline-size; color: #fff; }
+.pthumb > * { position: absolute; }
+.pthumb-photo { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.5) contrast(1.1); transition: transform .9s var(--m-ease); }
+.pthumb-wash {
+  inset: 0;
+  background:
+    radial-gradient(90% 75% at 50% 0%, color-mix(in srgb, var(--p1) 58%, transparent), transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--p2) 42%, transparent) 0%, color-mix(in srgb, var(--p2) 70%, transparent) 50%, color-mix(in srgb, var(--p2) 90%, transparent) 100%);
+}
+.pthumb-lattice {
+  inset: 0; opacity: .2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23f5a623' stroke-width='1'%3E%3Cpath d='M24 2l22 22-22 22L2 24z'/%3E%3Cpath d='M24 14l10 10-10 10-10-10z' stroke-opacity='.55'/%3E%3C/svg%3E");
+  background-size: 11cqw;
+  -webkit-mask-image: radial-gradient(70% 90% at 100% 0%, #000, transparent 72%), radial-gradient(55% 75% at 0% 100%, #000, transparent 72%);
+  mask-image: radial-gradient(70% 90% at 100% 0%, #000, transparent 72%), radial-gradient(55% 75% at 0% 100%, #000, transparent 72%);
+}
+.pthumb-ar { inset: 0; display: grid; place-items: center; padding-bottom: 6cqw; font-size: 33cqw; line-height: 1; color: rgba(245, 166, 35, .24); user-select: none; transition: transform .9s var(--m-ease), color .5s; }
+.pthumb-body { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4cqw; padding: 7cqw 9cqw 6.5cqw; text-align: center; }
+.pthumb-title {
+  font-family: var(--font-sans-body), system-ui, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: -.012em;
+  font-size: max(.95rem, calc(var(--k) * 1cqw)); line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .5);
+}
+.pthumb-tag { display: flex; align-items: center; gap: 2.6cqw; font-size: max(.62rem, 4.4cqw); font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+.pthumb-tag::before, .pthumb-tag::after { content: ""; width: 8cqw; height: 1px; background: currentColor; opacity: .75; }
+html[lang^="ur"] .pthumb-title { font-family: var(--font-urdu), sans-serif; font-size: max(.95rem, calc(var(--k) * .78cqw)); line-height: 1.55; }
+html[lang^="ar"] .pthumb-title { font-family: var(--font-amiri), serif; font-size: max(1rem, calc(var(--k) * .95cqw)); line-height: 1.4; }
+html[lang^="ur"] .pthumb-tag, html[lang^="ar"] .pthumb-tag { font-size: max(.7rem, 4.8cqw); }
+
+.pcard { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 20px 38px -28px rgba(4, 30, 40, .6); transition: transform .5s var(--m-ease), box-shadow .5s var(--m-ease), border-color .3s; }
+.pcard:hover, .pcard:focus-within { transform: translateY(-5px); border-color: var(--gold); box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 34px 54px -26px rgba(4, 30, 40, .75); }
+.pcard:hover .pthumb-photo, .pcard:focus-within .pthumb-photo { transform: scale(1.08); }
+.pcard:hover .pthumb-ar, .pcard:focus-within .pthumb-ar { transform: scale(1.05); color: rgba(245, 166, 35, .3); }
+.pcard a:focus-visible { outline: none; }
+.pcard:has(a:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
+.pcard-btn { transition: background-color .3s, color .3s; }
+.pcard:hover .pcard-btn, .pcard:focus-within .pcard-btn { background: var(--ink); }
+.pcard-btn-dot { transition: translate .35s var(--m-ease); }
+.pcard:hover .pcard-btn-dot, .pcard:focus-within .pcard-btn-dot { translate: 3px 0; }
+html[dir="rtl"] .pcard:hover .pcard-btn-dot, html[dir="rtl"] .pcard:focus-within .pcard-btn-dot { translate: -3px 0; }
+
+/* A topic as a row on the /programs hub: the same poster, laid out beside its text. */
+.prow:hover .pthumb-photo, .prow:focus-within .pthumb-photo { transform: scale(1.08); }
+.prow:hover .pthumb-ar, .prow:focus-within .pthumb-ar { transform: scale(1.05); color: rgba(245, 166, 35, .34); }
+.prow a:focus-visible { outline: none; }
+.prow:has(a:focus-visible) { outline: 3px solid var(--gold); outline-offset: 6px; }
+.prow h3 a { transition: color .25s; }
+.prow:hover h3 a, .prow:focus-within h3 a { color: var(--primary); }
+.prow-go > span:last-child { transition: translate .35s var(--m-ease); }
+.prow:hover .prow-go > span:last-child, .prow:focus-within .prow-go > span:last-child { translate: 4px 0; }
+html[dir="rtl"] .prow:hover .prow-go > span:last-child, html[dir="rtl"] .prow:focus-within .prow-go > span:last-child { translate: -4px 0; }
+
+/* The "Path" section's photograph. On large screens it is a full-height panel on the right whose inner edge is cut at a slant, with a thin
+   gold layer pushed out behind the photo so a gold seam follows the cut. Below that it is a band across the top with a slanted lower edge.
+   Mirrored for right-to-left. The copy beside it is held to the width left clear of the panel (60% of the screen, less a gutter). */
+.path-cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.75rem), 0 100%); }
+html[dir="rtl"] .path-cut { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 2.75rem)); }
+.path-edge { translate: 0 .4rem; }
+.path-wash { background: linear-gradient(180deg, rgba(8, 47, 59, 0) 55%, rgba(8, 47, 59, .55) 100%); }
+/* The slides sit stacked and fade into each other; the one on show also drifts from slightly zoomed in to full size over its time on screen.
+   Leaving, a slide only fades (its zoom resets after it is invisible), so nothing visibly zooms back. One muted treatment on all of them
+   keeps blue sky, black manuscript and tile from fighting the dark teal section. */
+.path-slide { opacity: 0; scale: 1.07; filter: saturate(.82) contrast(1.05); transition: opacity 1.3s ease, scale 0s linear 1.3s; }
+.path-slide[data-on] { opacity: 1; scale: 1; transition: opacity 1.3s ease, scale 7s ease-out; }
+.path-btn, .path-dot { transition: background-color .2s; }
+.path-btn:hover { background: rgba(255, 255, 255, .14); }
+.path-btn:focus-visible, .path-dot:focus-visible { outline: 2px solid var(--gold, #f5a623); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .path-slide, .path-slide[data-on] { scale: 1; } }
+@media (min-width: 64rem) {
+  .path-cut { clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); }
+  html[dir="rtl"] .path-cut { clip-path: polygon(0 0, 76% 0, 100% 100%, 0 100%); }
+  .path-edge { translate: -.45rem 0; }
+  html[dir="rtl"] .path-edge { translate: .45rem 0; }
+  .path-wash { background: linear-gradient(90deg, rgba(8, 47, 59, .7) 0%, rgba(8, 47, 59, 0) 55%), linear-gradient(0deg, rgba(8, 47, 59, .45), rgba(8, 47, 59, 0) 40%); }
+  html[dir="rtl"] .path-wash { background: linear-gradient(270deg, rgba(8, 47, 59, .7) 0%, rgba(8, 47, 59, 0) 55%), linear-gradient(0deg, rgba(8, 47, 59, .45), rgba(8, 47, 59, 0) 40%); }
+  .path-copy { max-width: calc(60vw - 1.5rem - max(1.25rem, (100vw - 72rem) / 2)); }
+}
+
+/* The home shelf: pages of cards inside the page column. Three across on wide screens, two on tablets, one on phones, always whole cards (no half card showing at the edge).
+   --n is how many cards fit; the card width is worked out from it, and the script reads the laid-out width back. The rail's side padding
+   (cancelled by the negative margin) leaves room for the hover lift, shadow and focus ring, which an overflow container would otherwise clip. */
+.pshelf { container-type: inline-size; --gap: 1.25rem; }
+.pshelf-rail { --n: 1; display: flex; align-items: stretch; gap: var(--gap); margin: .25rem -.75rem -.75rem; padding: 1.5rem .75rem 2.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: .75rem; scrollbar-width: none; overscroll-behavior-x: contain; list-style: none; }
+@container (min-width: 36rem) { .pshelf-rail { --n: 2; } }
+@container (min-width: 58rem) { .pshelf-rail { --n: 3; } }
+.pshelf-rail::-webkit-scrollbar { display: none; }
+/* The academy's course gallery: wider, shorter posters and less air around the rail, so the section is not a full screen tall. */
+.acad-courses .pshelf-rail { padding-top: 1rem; padding-bottom: 1.25rem; margin-bottom: -.5rem; }
+.acad-courses .pthumb { aspect-ratio: 16 / 9; }
+/* On a phone the seven filters sit in one sideways row (bleeding to the screen edge) instead of wrapping onto four lines. */
+@media (max-width: 639px) {
+  .acad-courses .pshelf > [role="group"] { flex-wrap: nowrap; overflow-x: auto; margin: -6px -1.25rem; padding: 6px 1.25rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .acad-courses .pshelf > [role="group"]::-webkit-scrollbar { display: none; }
+  .acad-courses .pshelf > [role="group"] > button { flex: none; white-space: nowrap; }
+}
+.pshelf-item { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); min-width: 0; scroll-snap-align: start; }
+.pshelf :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.pshelf-tab { border-color: rgba(255, 255, 255, .28); color: rgba(255, 255, 255, .84); background: transparent; cursor: pointer; }
+.pshelf-tab:hover { border-color: var(--gold); color: #fff; }
+.pshelf-tab[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.pshelf-count { min-width: 5.5rem; font-size: .875rem; font-weight: 600; color: rgba(255, 255, 255, .78); }
+.pshelf-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .32); color: #fff; background: transparent; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s, opacity .25s; }
+.pshelf-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.pshelf[data-start] .pshelf-prev, .pshelf[data-end] .pshelf-next { opacity: .3; pointer-events: none; }
+.pshelf-thumb { width: calc(var(--w, 1) * 100%); inset-inline-start: calc(var(--p, 0) * (1 - var(--w, 1)) * 100%); transition: inset-inline-start .12s linear, width .3s; }
+@media print { .pshelf { display: none; } }
+
+/* The book reader (components/pdf-reader.tsx): a full-viewport viewer with three reading themes. The themes recolour the bars and the
+   backdrop through variables; on the pages themselves they apply a CSS filter to the canvas, so the PDF is never re-rendered to change theme. */
+.rd { --rd-bg: #e6e0d2; --rd-bar: #fbf6ec; --rd-ink: #14192b; --rd-sub: #585a68; --rd-line: #e3d6c2; --rd-hover: rgba(12, 106, 122, .11); --rd-accent: #0c6a7a; --rd-page: #fff; --rd-filter: none; background: var(--rd-bg); color: var(--rd-ink); }
+.rd[data-theme="sepia"] { --rd-bg: #d8c9a6; --rd-bar: #eee1c4; --rd-ink: #3b2f1a; --rd-sub: #6b5a3a; --rd-line: #d0bf99; --rd-hover: rgba(110, 70, 10, .13); --rd-accent: #8a5200; --rd-page: #f4e9cf; --rd-filter: sepia(.38) saturate(1.1) brightness(.97); }
+.rd[data-theme="night"] { --rd-bg: #0f1315; --rd-bar: #182024; --rd-ink: #e8e4d9; --rd-sub: #a5abae; --rd-line: #2b363c; --rd-hover: rgba(255, 255, 255, .1); --rd-accent: #f5a623; --rd-page: #1a1d1f; --rd-filter: invert(.9) hue-rotate(180deg) contrast(.95); }
+.rd-bar { background: var(--rd-bar); color: var(--rd-ink); border-color: var(--rd-line); }
+.rd-scroll { background: var(--rd-bg); }
+.rd-scroll:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: -3px; }
+/* The reader focuses the page area on load so keys work at once; the ring shows only once someone navigates with Tab. */
+.rd:not([data-ring]) .rd-scroll:focus-visible { outline: none; }
+.rd :focus-visible { outline-color: var(--rd-accent); }
+.rd-page { flex: none; max-width: none; overflow: hidden; border-radius: 3px; background: var(--rd-page); box-shadow: 0 1px 2px rgba(20, 25, 43, .22), 0 10px 28px -12px rgba(20, 25, 43, .4); }
+.rd-canvas { display: block; width: 100%; height: 100%; filter: var(--rd-filter); }
+.rd-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 2.5rem; height: 2.5rem; border-radius: .6rem; color: var(--rd-ink); cursor: pointer; transition: background-color .15s; }
+.rd-btn:hover:not(:disabled), .rd-btn[aria-pressed="true"], .rd-btn[aria-expanded="true"] { background: var(--rd-hover); }
+.rd-btn:disabled { opacity: .38; cursor: not-allowed; }
+.rd-menu { background: var(--rd-bar); color: var(--rd-ink); border-color: var(--rd-line); }
+.rd-choice { border: 1px solid var(--rd-line); border-radius: .6rem; color: var(--rd-ink); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color .15s, border-color .15s; }
+.rd-choice:hover { background: var(--rd-hover); }
+.rd-choice[aria-pressed="true"] { border-color: var(--rd-accent); background: var(--rd-hover); box-shadow: inset 0 0 0 1px var(--rd-accent); font-weight: 600; }
+.rd-input { background: transparent; color: var(--rd-ink); border-color: var(--rd-line); }
+.rd-input:focus { border-color: var(--rd-accent); outline: none; box-shadow: 0 0 0 2px var(--rd-accent); }
+.rd-thumb { color: var(--rd-sub); cursor: pointer; transition: background-color .15s; }
+.rd-thumb:hover { background: var(--rd-hover); }
+.rd-thumb[aria-current="page"] { background: var(--rd-hover); color: var(--rd-ink); font-weight: 700; box-shadow: 0 0 0 2px var(--rd-accent); }
+.rd-thumb .rd-page { border-radius: 2px; box-shadow: 0 0 0 1px var(--rd-line); }
+@media print { .rd { display: none; } }
+
+/* Typographic book cover (components/book-cover.tsx): the fallback for a book with no cover image. Sized in container units
+   (cqw) of its own box, so the same markup is a 72 px card cover and a 220 px book-page cover. The English title and the author
+   appear only once the cover is wide enough to read them. Gold on these three backgrounds stays above 5:1. */
+.bookcover { --cover-bg: #08323f; position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; container-type: inline-size; overflow: hidden; border-radius: 10px; color: #fffdf8; background: radial-gradient(120% 70% at 85% 0%, rgba(245,166,35,.18), transparent 62%), var(--cover-bg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.bookcover[data-tone="1"] { --cover-bg: #14192b; }
+.bookcover[data-tone="2"] { --cover-bg: #0a4553; }
+.bookcover-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 15cqw 11cqw 12cqw; text-align: center; }
+.bookcover-in::before { content: ""; position: absolute; inset: 4.5cqw; border: max(1px, .7cqw) solid rgba(245,166,35,.65); border-radius: 3cqw; pointer-events: none; }
+.bookcover-in::after { content: ""; position: absolute; top: 3cqw; left: 50%; width: 4.5cqw; height: 4.5cqw; background: var(--gold); transform: translateX(-50%) rotate(45deg); outline: 1.4cqw solid var(--cover-bg); pointer-events: none; }
+.bookcover-title { display: flex; flex-direction: column; align-items: center; gap: 3cqw; width: 100%; margin-block: auto; }
+.bookcover-main, .bookcover-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
+.bookcover-main { color: var(--gold); font-weight: 700; line-height: 1.5; }
+.bookcover-main.urdu { line-height: 1.95; }
+.bookcover-en { font-family: var(--font-display), Georgia, serif; font-weight: 400; line-height: 1.12; }
+.bookcover-main.bookcover-en { color: #fffdf8; }
+.bookcover-sub { color: rgba(255,253,248,.82); line-height: 1.2; -webkit-line-clamp: 3; }
+.bookcover-by { unicode-bidi: plaintext; position: relative; max-width: 100%; font-family: var(--font-sans); font-size: 6.2cqw; line-height: 1.3; color: rgba(255,253,248,.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bookcover-by::before { content: ""; display: block; width: 12cqw; height: max(1px, .5cqw); margin: 0 auto 2.5cqw; background: rgba(245,166,35,.7); }
+.bookcover-extra { display: none; }
+@container (min-width: 110px) {
+  .bookcover-by.bookcover-extra { display: block; }
+  .bookcover-sub.bookcover-extra { display: -webkit-box; }
+}
+
+/* Home page: the drawn lesson window (components/lesson-demo). One loop, --lc long, in which a cursor clicks Notes, Quizzes, Assignments
+   and Reader in turn and the pane beside the tabs changes with it. Everything is keyed to the click moments, written here as
+   percentages of the loop: Notes 13, Quizzes 38, Assignments 63, Reader 88 (the --c on each tab and pane in the component is the same
+   moment as a fraction). Elements that play a keyframe tied to their own tab (.lesson-on, .lesson-ink, .lesson-pane, .lesson-g*,
+   .lesson-pick, .lesson-pop, .lesson-fill, .lesson-late) start it at that tab's click through a negative delay, so the page
+   opens part-way round the loop rather than waiting for the first click. */
+.lesson-demo { --lc: 12s; }
+.lesson-tab::before, .lesson-ink, .lesson-pane, .lesson-g1, .lesson-g2, .lesson-g3, .lesson-pick, .lesson-pop, .lesson-fill, .lesson-late {
+  animation-duration: var(--lc); animation-iteration-count: infinite; animation-delay: calc((var(--c) - 1) * var(--lc));
+}
+/* Without animation (reduced motion, or no support) the window rests on the Reader tab: only the first pane and tab show. */
+.lesson-pane { grid-area: 1 / 1; min-width: 0; opacity: 0; animation-name: lesson-pane; }
+.lesson-pane[data-first] { opacity: 1; }
+.lesson-tab::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--primary); opacity: 0; animation-name: lesson-on; }
+.lesson-tab[data-first]::before { opacity: 1; }
+.lesson-tab[data-first] { color: #fff; }
+.lesson-tab { color: var(--muted); }
+.lesson-ink { animation-name: lesson-ink; }
+.lesson-g1, .lesson-g2, .lesson-g3, .lesson-fill { transform-origin: var(--ox) 50%; }
+.lesson-g1 { animation-name: lesson-g1; }
+.lesson-g2 { animation-name: lesson-g2; }
+.lesson-g3 { animation-name: lesson-g3; }
+.lesson-fill { animation-name: lesson-fill; }
+.lesson-pick { animation-name: lesson-pick; }
+.lesson-pop { animation-name: lesson-pop; }
+.lesson-late { animation-name: lesson-late; }
+
+/* The cursor: a zone the size of the tab list; the cursor's tip is the zone's origin and it moves by the zone's own percentages (cqw, cqh), so it
+   lands on each row at any width. --dir flips the horizontal travel in right-to-left pages. Row k of four, with an 8px gap, has its centre at
+   (2k+1)/8 of the height plus (2k-3)px. */
+.lesson-zone { position: absolute; inset: 0; container-type: size; pointer-events: none; z-index: 2; }
+.lesson-cursor { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 0; height: 0; transform: translate(calc(var(--dir) * 70cqw), calc(12.5cqh - 3px)); animation: lesson-move var(--lc) ease-in-out infinite; }
+.lesson-arrow { position: absolute; left: -1px; top: -1px; transform-origin: 1px 1px; filter: drop-shadow(0 2px 2px rgba(8, 47, 59, .35)); animation: lesson-press var(--lc) infinite; }
+.lesson-ripple { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; animation: lesson-ripple var(--lc) ease-out infinite; }
+
+@keyframes lesson-move {
+  0%, 4% { transform: translate(calc(var(--dir) * 70cqw), calc(12.5cqh - 3px)); }
+  11.5%, 26% { transform: translate(calc(var(--dir) * 46cqw), calc(37.5cqh - 1px)); }
+  36.5%, 51% { transform: translate(calc(var(--dir) * 64cqw), calc(62.5cqh + 1px)); }
+  61.5%, 76% { transform: translate(calc(var(--dir) * 42cqw), calc(87.5cqh + 3px)); }
+  86.5%, 100% { transform: translate(calc(var(--dir) * 70cqw), calc(12.5cqh - 3px)); }
+}
+@keyframes lesson-press {
+  0%, 12%, 14.5%, 37%, 39.5%, 62%, 64.5%, 87%, 89.5%, 100% { transform: scale(1); }
+  13%, 38%, 63%, 88% { transform: scale(.78); }
+}
+@keyframes lesson-ripple {
+  0%, 12.99%, 37.99%, 62.99%, 87.99%, 100% { opacity: 0; transform: scale(.3); }
+  13%, 38%, 63%, 88% { opacity: .65; transform: scale(.3); }
+  16.5%, 41.5%, 66.5%, 91.5% { opacity: 0; transform: scale(2.1); }
+}
+/* Per-tab keyframes: 0% is the moment of that tab's click. A tab is in for a quarter of the loop and crossfades with the next; a pane fades out on the next click and the new one fades in just after it (the lag in the component), so two panes are never on screen at once. */
+@keyframes lesson-on { 0% { opacity: 0; } 2.5%, 25% { opacity: 1; } 27.5%, 100% { opacity: 0; } }
+@keyframes lesson-ink { 0% { color: var(--muted); } 2.5%, 25% { color: #fff; } 27.5%, 100% { color: var(--muted); } }
+@keyframes lesson-pane {
+  0% { opacity: 0; transform: translateY(8px); }
+  3%, 23.5% { opacity: 1; transform: none; }
+  25.5%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes lesson-g1 { 0%, 3% { transform: scaleX(0); } 9%, 100% { transform: scaleX(1); } }
+@keyframes lesson-g2 { 0%, 6% { transform: scaleX(0); } 12%, 100% { transform: scaleX(1); } }
+@keyframes lesson-g3 { 0%, 9% { transform: scaleX(0); } 15%, 100% { transform: scaleX(1); } }
+@keyframes lesson-fill { 0%, 6% { transform: scaleX(0); } 20%, 100% { transform: scaleX(1); } }
+@keyframes lesson-pick { 0%, 9% { opacity: 0; } 12%, 100% { opacity: 1; } }
+@keyframes lesson-pop { 0%, 9% { opacity: 0; transform: scale(.4); } 13%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes lesson-late { 0%, 20% { opacity: 0; } 24%, 100% { opacity: 1; } }
+/* The global reduced-motion rule is written for "*", which does not match pseudo-elements, so the tab highlight is stopped here. */
+@media (prefers-reduced-motion: reduce) { .lesson-cursor { display: none; } .lesson-tab::before { animation: none !important; } }
+
+/* Home page: the drawn academy dashboard (components/academy-demo). It borrows the lesson window's tab highlight, pane fade, cursor and
+   ripple above, and has the same click moments (Teachers 13, Students 38, Payments 63, Courses 88). Only the cursor's path differs: it
+   travels along a row of four equal tabs (grid, 4px gap), whose centres are at 12.5%, 37.5%, 62.5% and 87.5% of the row's width, give or
+   take a pixel for the gaps; each stop below sits a few pixels off centre so the cursor does not look ruled. */
+.academy-demo { --lc: 12s; }
+.academy-demo .lesson-tab::before { inset: 0; }
+.academy-demo .lesson-cursor { transform: translate(calc(var(--dir) * (12.5cqw + 5px)), 58cqh); animation-name: academy-move; }
+@keyframes academy-move {
+  0%, 4% { transform: translate(calc(var(--dir) * (12.5cqw + 5px)), 58cqh); }
+  11.5%, 26% { transform: translate(calc(var(--dir) * (37.5cqw - 5px)), 64cqh); }
+  36.5%, 51% { transform: translate(calc(var(--dir) * (62.5cqw + 8px)), 56cqh); }
+  61.5%, 76% { transform: translate(calc(var(--dir) * (87.5cqw - 4px)), 62cqh); }
+  86.5%, 100% { transform: translate(calc(var(--dir) * (12.5cqw + 5px)), 58cqh); }
+}
+
+/* Home page, "For madaris and academies" (app/[locale]/page.tsx). A still ground in place of the old pooled-colour band: deep teal with film grain,
+   a fine gold diamond lattice that fades out towards the text, and one diagonal band of light. Nothing in the backdrop moves or rotates. */
+.acad {
+  position: relative; isolation: isolate; color: #fff;
+  background-color: #052029;
+  background-image:
+    linear-gradient(115deg, #05202a 0%, #07303c 46%, #0a4556 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.acad::before, .acad::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.acad::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23f5a623'%3E%3Cpath d='M36 0L72 36 36 72 0 36z' stroke-opacity='.24'/%3E%3Cpath d='M36 15L57 36 36 57 15 36z' stroke-opacity='.13'/%3E%3Cpath d='M36 32.5l3.5 3.5-3.5 3.5-3.5-3.5z' fill='%23f5a623' fill-opacity='.4' stroke='none'/%3E%3C/svg%3E");
+  background-size: 72px 72px; background-position: center;
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.55) 42%, transparent 72%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.55) 42%, transparent 72%);
+}
+.acad::after { background: linear-gradient(105deg, transparent 36%, rgba(245,166,35,.075) 50%, transparent 64%); }
+html[dir="rtl"] .acad::before { -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.55) 42%, transparent 72%); mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.55) 42%, transparent 72%); }
+html[dir="rtl"] .acad::after { transform: scaleX(-1); }
+
+/* The three promises: glass plaques with a gold-leaf diamond. */
+.acad-point { border: 1px solid rgba(255,255,255,.11); background: rgba(255,255,255,.04); border-radius: 14px; transition: border-color .3s, background-color .3s, box-shadow .3s; }
+.acad-point:hover { border-color: rgba(245,166,35,.55); background: rgba(255,255,255,.075); box-shadow: 0 18px 40px -24px rgba(0,0,0,.8); }
+.acad-gem { position: absolute; width: 2.25rem; height: 2.25rem; rotate: 45deg; border-radius: 8px; background: linear-gradient(135deg, #ffe3a1, #f5a623 60%, #d98a0c); box-shadow: 0 8px 18px -6px rgba(245,166,35,.7), inset 0 0 0 1px rgba(255,255,255,.35); transition: scale .3s; }
+.acad-point:hover .acad-gem { scale: 1.1; }
+
+/* The stage for the drawn dashboard: a second pane behind it, two gold corner brackets, and (from 64rem) a slight turn towards the text that straightens on hover. */
+.acad-ghost { position: absolute; inset: 0; border-radius: 12px; border: 1px solid rgba(245,166,35,.45); background: rgba(255,255,255,.07); transform: translate(calc(var(--dir) * 1.25rem), 1.25rem); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
+.acad-bracket { position: absolute; width: 3rem; height: 3rem; border: 0 solid var(--gold); pointer-events: none; }
+.acad-bracket--a { inset-block-start: -1.1rem; inset-inline-end: -1.1rem; border-block-start-width: 1.5px; border-inline-end-width: 1.5px; }
+.acad-bracket--b { inset-block-end: -1.1rem; inset-inline-start: -1.1rem; border-block-end-width: 1.5px; border-inline-start-width: 1.5px; }
+@media (min-width: 64rem) {
+  .acad-tilt { transform: perspective(1800px) rotateY(calc(var(--dir) * -6deg)) rotateX(2deg); transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .acad-stage:hover .acad-tilt { transform: perspective(1800px) rotateY(0) rotateX(0); }
+}
+@media print { .acad::before, .acad::after { display: none; } }
+/* Amiri is drawn larger than the Latin serif, so the section heading is set smaller on the Arabic page (Urdu already steps down through the .text-* scale above). */
+html[lang^="ar"] .acad h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.5; }
+
+/* Scrolling.
+   1. Every scroll area gets a slim, rounded, arrowless scrollbar in the site's ink (the Windows default is a wide white strip with arrow
+      buttons that looks foreign on the dark side menu). Chrome, Edge and Safari take it from `::-webkit-scrollbar`, because the standard
+      `scrollbar-width` / `scrollbar-color` pair cannot remove the arrow buttons there (checked in Chrome on Windows); Firefox, which has no
+      arrows to remove, takes the standard pair. The colours are custom properties, so a dark panel only has to say `sb-dark`.
+      Touch screens (no hover, coarse pointer) keep their own overlay scrollbar, which is already slim and fades away by itself.
+   2. `.smart-scroll` is for panels inside a page (side menu, dropdowns, pickers): the thumb stays hidden until the pointer or the
+      keyboard is in the panel, and scrolling never chains out to the page behind it.
+   3. `.smart-scroll-fade` (vertical) and `.smart-scroll-x` (a row that scrolls sideways, the phone menu) also fade the content out at an
+      edge, only while there is more to scroll in that direction. The fade is driven by the scroll position itself (no script) and simply
+      does not happen in browsers without scroll-driven animations. It is a mask, which also clips the element's own box-shadow, so it
+      is left off panels that carry a shadow (the dropdowns). */
+:root { --sb-thumb: color-mix(in srgb, var(--ink) 34%, transparent); --sb-thumb-hover: color-mix(in srgb, var(--ink) 56%, transparent); --sb-track: transparent; --sb-size: 12px; --sb-fade: 1.6rem; }
+.sb-dark { --sb-thumb: rgba(255, 255, 255, .3); --sb-thumb-hover: rgba(255, 255, 255, .52); }
+.smart-scroll, .smart-scroll-x { overscroll-behavior: contain; }
+
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar { width: var(--sb-size); height: var(--sb-size); background: var(--sb-track); }
+    ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-track { background: var(--sb-track); }
+    /* The transparent border insets the thumb into a pill; the hover state thickens it by thinning the border. */
+    ::-webkit-scrollbar-thumb { background-color: var(--sb-thumb); background-clip: padding-box; border: 4px solid transparent; border-radius: 999px; min-width: 2.5rem; min-height: 2.5rem; }
+    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--sb-thumb-hover); border-width: 3px; }
+    .smart-scroll::-webkit-scrollbar-thumb, .smart-scroll-x::-webkit-scrollbar-thumb { background-color: transparent; }
+    .smart-scroll:is(:hover, :focus-within)::-webkit-scrollbar-thumb, .smart-scroll-x:is(:hover, :focus-within)::-webkit-scrollbar-thumb { background-color: var(--sb-thumb); }
+    .smart-scroll:is(:hover, :focus-within)::-webkit-scrollbar-thumb:hover, .smart-scroll-x:is(:hover, :focus-within)::-webkit-scrollbar-thumb:hover { background-color: var(--sb-thumb-hover); }
+    /* Chromium re-styles the thumb on hover but does not repaint a scrollbar whose only change is that colour (checked in Edge: the thumb
+       stayed hidden until the list was scrolled). A transparent outline is a paint change on the box, which repaints its scrollbar too.
+       Not while the scroller itself shows a focus ring (that ring is the repaint, and must not be overridden), nor in forced colours,
+       where a transparent outline is drawn in a system colour. */
+    .smart-scroll:is(:hover, :focus-within):not(:focus-visible), .smart-scroll-x:is(:hover, :focus-within):not(:focus-visible) { outline: 1px solid transparent; }
+    @media (forced-colors: active) {
+      .smart-scroll:is(:hover, :focus-within):not(:focus-visible), .smart-scroll-x:is(:hover, :focus-within):not(:focus-visible) { outline: none; }
+    }
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+  .smart-scroll, .smart-scroll-x { scrollbar-color: transparent transparent; }
+  .smart-scroll:is(:hover, :focus-within), .smart-scroll-x:is(:hover, :focus-within) { scrollbar-color: var(--sb-thumb) var(--sb-track); }
+}
+
+@property --sf-a { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --sf-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes sf-in { from { --sf-a: 0px; } to { --sf-a: var(--sb-fade); } }
+@keyframes sf-out { from { --sf-b: var(--sb-fade); } to { --sf-b: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .smart-scroll-fade, .smart-scroll-x {
+    animation: sf-in linear both, sf-out linear both;
+    animation-range: 0 var(--sb-fade), calc(100% - var(--sb-fade)) 100%;
+  }
+  .smart-scroll-fade {
+    animation-timeline: scroll(self block), scroll(self block);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--sf-a), #000 calc(100% - var(--sf-b)), transparent);
+  }
+  .smart-scroll-x {
+    animation-timeline: scroll(self inline), scroll(self inline);
+    mask-image: linear-gradient(to right, transparent, #000 var(--sf-a), #000 calc(100% - var(--sf-b)), transparent);
+  }
+  /* A sideways row starts on the right in Arabic-script pages, so the two ends swap. */
+  [dir="rtl"] .smart-scroll-x { mask-image: linear-gradient(to left, transparent, #000 var(--sf-a), #000 calc(100% - var(--sf-b)), transparent); }
+}
+@media print { .smart-scroll-fade, .smart-scroll-x { mask-image: none; } }
+
+/* The "How to use" clips on the dashboard guide page (components/dash/guide-clip.tsx): the ring that pulses where the cursor clicks, and the bar that runs for one step. */
+@keyframes gc-ping { 0% { opacity: .95; transform: scale(.25); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes gc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gc-ping { animation: gc-ping .6s ease-out .75s both; }
+.gc-progress { transform-origin: left center; animation: gc-progress var(--gc-ms, 3600ms) linear both; }

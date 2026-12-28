@@ -1,9 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ilm-academy-platform",
-  "main": ".open-next/worker.js",
+  // The wrapper passes every web request to OpenNext's generated worker and adds the timer handler (see cloudflare/worker.ts).
+  "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // The launch switch: lets search engines index the public English pages (the middleware stops sending noindex, the sitemap fills in, see
+  // src/lib/site-mode.ts). It is read on every request. Remove this line, deploy, and the whole site goes back to noindex at once.
+  "vars": { "ALLOW_INDEXING": "1" },
+  // The academy answers on its own domain and nowhere else: no *.workers.dev address and no preview addresses.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "alhikmaquranacademy.com", "custom_domain": true },
+    { "pattern": "www.alhikmaquranacademy.com", "custom_domain": true }
+  ],
+  // Class and fee reminders and waiting email: every hour at 17 past, and once a day at 03:43 UTC, which also clears out old mail and
+  // notifications. Odd minutes on purpose, so the runs do not queue behind everyone else's on the hour. Needs the CRON_SECRET secret.
+  "triggers": { "crons": ["17 * * * *", "43 3 * * *"] }
 }

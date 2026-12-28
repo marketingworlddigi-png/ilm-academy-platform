@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/glossary
   if (!isLocale(locale)) return {};
   const t = getT(locale);
   return {
-    title: t("Glossary of madrasa terms: matn, sharh, hashiya, sanad and more"),
-    description: t("A plain-language glossary of the terms students meet in the Darse Nizami: books, ranks, Arabic grammar and law."),
+    title: t("Glossary of Islamic study terms: matn, sharh, hashiya, sanad and more"),
+    description: t("A plain-language glossary of the terms students of the Islamic sciences meet: books, ranks, Arabic grammar and law."),
     alternates: alternatesFor(locale, "/glossary"),
   };
 }
@@ -33,7 +33,7 @@ export default async function GlossaryPage({ params }: PageProps<"/[locale]/glos
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Glossary"), path: href(locale, "/glossary") }]}
         eyebrow={t("Glossary")} native="مصطلحات" nativeLang="ar"
         title={rich(t("Words every student *meets early.*"), "gold-shimmer")}
-        blurb={t("{n} terms used in the madrasa, explained in plain language.", { n: TERM_COUNT })}
+        blurb={t("{n} terms used in Islamic study, explained in plain language.", { n: TERM_COUNT })}
       />
 
       <nav aria-label={t("Jump to a group")} className="border-b border-line bg-surface/95">

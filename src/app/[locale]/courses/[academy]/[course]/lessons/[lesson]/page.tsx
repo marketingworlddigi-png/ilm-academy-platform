@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AcademyBar } from "@/components/academy/academy-bar";
+import { getStudentBrand } from "@/modules/academy-platform/student-brand";
 import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { Arrow } from "@/lib/i18n/rich";
@@ -46,6 +48,9 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
 
   const base = `/courses/${academy}/${course}`;
   const here = href(locale, `${base}/lessons/${l.id}`);
+  // An academy that has turned the platform brand off is shown to its students under its own name.
+  const brand = await getStudentBrand(academy);
+  const own = brand && !brand.show_brand ? brand : null;
   const [{ data: outlineData }, { data: modules }, { data: book }, { data: enrollment }, { data: done }, { data: prog }] = await Promise.all([
     supabase.rpc("course_outline", { p_course: c.id }),
     supabase.from("course_modules").select("id, title, position").eq("course_id", c.id).order("position"),
@@ -105,10 +110,12 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
   );
 
   return (
+    <>
+    <AcademyBar brand={brand} locale={locale} />
     <main>
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
-          <Breadcrumbs tone="dark" crumbs={[{ label: t("Home"), path: href(locale) }, { label: c.title, path: href(locale, base) }, { label: l.title, path: here }]} />
+          <Breadcrumbs tone="dark" crumbs={[own ? { label: own.name, path: href(locale, `/a/${own.slug}`) } : { label: t("Home"), path: href(locale) }, { label: c.title, path: href(locale, base) }, { label: l.title, path: here }]} />
           <h1 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">{l.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {l.is_preview && <Badge tone="gold">{t("Free preview")}</Badge>}
@@ -177,5 +184,6 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
         </aside>
       </div>
     </main>
+    </>
   );
 }

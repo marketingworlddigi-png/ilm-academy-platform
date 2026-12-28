@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
-import { AI_CRAWLERS, DISALLOWED_PATHS } from "@/lib/seo";
+import { AI_CRAWLERS, disallowedPaths } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  const disallow = disallowedPaths();
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: DISALLOWED_PATHS },
-      { userAgent: [...AI_CRAWLERS], allow: "/", disallow: DISALLOWED_PATHS },
+      { userAgent: "*", allow: "/", disallow },
+      { userAgent: [...AI_CRAWLERS], allow: "/", disallow },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
   };

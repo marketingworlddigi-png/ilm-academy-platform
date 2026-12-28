@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200" role="img" aria-label="Drawing of one lesson time shown in three time zones">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2d83"/><stop offset="1" stop-color="#2a1236"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="52%"><stop offset="0" stop-color="#f5a623" stop-opacity=".26"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <rect width="1200" height="1200" fill="url(#glow)"/>
+  <g fill="none" stroke="#fffdf8" stroke-opacity=".10" stroke-width="3">
+    <circle cx="110" cy="1050" r="260"/><circle cx="110" cy="1050" r="190"/><circle cx="110" cy="1050" r="120"/>
+    <circle cx="1110" cy="420" r="190"/><circle cx="1110" cy="420" r="120"/>
+  </g>
+  <g fill="#f5a623" fill-opacity=".55">
+    <circle cx="1040" cy="990" r="9"/><circle cx="160" cy="330" r="7"/><circle cx="1070" cy="240" r="6"/><circle cx="120" cy="720" r="8"/>
+  </g>
+
+  <rect x="290" y="330" width="620" height="150" rx="28" fill="#fffdf8"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="middle">
+    <circle cx="352" cy="392" r="31" fill="#0c6a7a"/><text x="352" y="403" fill="#fffdf8">M</text>
+    <circle cx="436" cy="392" r="31" fill="#fbf3e8"/><text x="436" y="403" fill="#585a68">T</text>
+    <circle cx="520" cy="392" r="31" fill="#0c6a7a"/><text x="520" y="403" fill="#fffdf8">W</text>
+    <circle cx="604" cy="392" r="31" fill="#fbf3e8"/><text x="604" y="403" fill="#585a68">T</text>
+    <circle cx="688" cy="392" r="31" fill="#0c6a7a"/><text x="688" y="403" fill="#fffdf8">F</text>
+    <circle cx="772" cy="392" r="31" fill="#fbf3e8"/><text x="772" y="403" fill="#585a68">S</text>
+    <circle cx="856" cy="392" r="31" fill="#fbf3e8"/><text x="856" y="403" fill="#585a68">S</text>
+  </g>
+  <text x="600" y="456" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#585a68">Pick the days that suit you</text>
+
+  <g fill="#fffdf8" fill-opacity=".13" stroke="#fffdf8" stroke-opacity=".30" stroke-width="2">
+    <rect x="290" y="506" width="620" height="112" rx="24"/>
+    <rect x="290" y="636" width="620" height="112" rx="24"/>
+    <rect x="290" y="766" width="620" height="112" rx="24"/>
+  </g>
+
+  <g stroke="#14192b" stroke-width="5" stroke-linecap="round">
+    <circle cx="354" cy="562" r="38" fill="#fffdf8" stroke="#f5a623" stroke-width="5"/>
+    <line x1="354" y1="562" x2="369" y2="571"/><line x1="354" y1="562" x2="354" y2="537"/>
+    <circle cx="354" cy="692" r="38" fill="#fffdf8" stroke="#f5a623" stroke-width="5"/>
+    <line x1="354" y1="692" x2="336" y2="692"/><line x1="354" y1="692" x2="354" y2="667"/>
+    <circle cx="354" cy="822" r="38" fill="#fffdf8" stroke="#f5a623" stroke-width="5"/>
+    <line x1="354" y1="822" x2="363" y2="807"/><line x1="354" y1="822" x2="354" y2="797"/>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700">
+    <text x="418" y="577" fill="#fffdf8">New York</text><text x="880" y="577" text-anchor="end" fill="#f5a623">4:00 pm</text>
+    <text x="418" y="707" fill="#fffdf8">London</text><text x="880" y="707" text-anchor="end" fill="#f5a623">9:00 pm</text>
+    <text x="418" y="837" fill="#fffdf8">Vancouver</text><text x="880" y="837" text-anchor="end" fill="#f5a623">1:00 pm</text>
+  </g>
+
+  <rect x="340" y="906" width="520" height="62" rx="31" fill="#f5a623"/>
+  <text x="600" y="947" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#14192b">One lesson, your local time</text>
+</svg>

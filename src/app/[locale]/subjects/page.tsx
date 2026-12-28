@@ -57,7 +57,7 @@ export default async function SubjectsPage({ params }: PageProps<"/[locale]/subj
       </div>
       <CtaBand eyebrow={t("Ready to begin")} title={rich(t("Open the library, *pick your darja.*"), "gold-shimmer")}
         text={t("Every subject here has books and courses filed under its darja. Start where you are.")}
-        primary={{ label: t("Browse the library"), href: href(locale, "/library") }} secondary={{ label: t("Read the course roadmap"), href: href(locale, "/darse-nizami") }} />
+        primary={{ label: t("Browse the library"), href: href(locale, "/library") }} secondary={{ label: t("Read the Darse Nizami roadmap"), href: href(locale, "/darse-nizami") }} />
     </main>
   );
 }

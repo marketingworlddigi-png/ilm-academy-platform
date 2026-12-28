@@ -4,11 +4,14 @@ import { Breadcrumbs, type Crumb } from "./breadcrumbs";
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /** The shared dark header of every inner page: breadcrumbs, gold eyebrow, serif title, native-script line and a short blurb. */
-export function PageHero({ crumbs, eyebrow, title, native, nativeLang = "ur", blurb, children }: {
+export function PageHero({ crumbs, eyebrow, title, native, nativeLang = "ur", blurb, children, backdrop }: {
   crumbs: Crumb[]; eyebrow: string; title: ReactNode; native?: string | null; nativeLang?: "ur" | "ar"; blurb?: ReactNode; children?: ReactNode;
+  /** Decorative picture laid behind the header. Must be an inline element (a span): the section's own `> div` rule is for the text block. */
+  backdrop?: ReactNode;
 }) {
   return (
     <section className="khatam page-hero text-white">
+      {backdrop}
       <div className="mx-auto max-w-6xl px-5">
         <Breadcrumbs tone="dark" crumbs={crumbs} />
         <p className="rise mt-8 flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.3em] text-gold">
@@ -30,8 +33,8 @@ export function SectionHead({ eyebrow, title, lead, align = "start" }: { eyebrow
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{eyebrow}</p>
-      <h2 className="mt-2 text-4xl leading-tight sm:text-5xl">{title}</h2>
-      <div className={`ornament mt-6 ${align === "center" ? "mx-auto" : ""}`}><span /></div>
+      <h2 className="m-wipe mt-2 text-4xl leading-tight sm:text-5xl">{title}</h2>
+      <div className={`ornament m-orn mt-6 ${align === "center" ? "mx-auto" : ""}`}><span /></div>
       {lead && <p className="mt-5 text-lg leading-relaxed text-muted">{lead}</p>}
     </div>
   );

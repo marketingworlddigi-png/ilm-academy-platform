@@ -2,6 +2,7 @@ import Link from "next/link";
 import { href, type Locale } from "@/lib/i18n/config";
 import { coverPublicUrl } from "@/modules/library/urls";
 import { Badge } from "@/components/ui";
+import { BookCover } from "@/components/book-cover";
 import { getT } from "@/lib/i18n/t";
 
 type Book = { id: string; title: string; title_ur: string | null; title_ar: string | null; author: string | null; cover_path: string | null; updated_at: string; access_tier: string };
@@ -18,7 +19,7 @@ export function BookCard({ book, locale }: { book: Book; locale: Locale }) {
         {cover
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={cover} alt="" width={72} height={96} loading="lazy" className="h-24 w-[72px] shrink-0 rounded-[10px] border border-line object-cover" />
-          : <span aria-hidden="true" className="flex h-24 w-[72px] shrink-0 items-center justify-center rounded-[10px] bg-primary text-2xl font-bold text-gold">{title.slice(0, 1)}</span>}
+          : <span className="block w-[72px] shrink-0"><BookCover book={book} id={book.id} locale={locale} /></span>}
         <span className="min-w-0">
           {native && <span lang={native.lang} dir="rtl" className={`${native.lang === "ar" ? "arabic-title" : "urdu"} tile-gold block text-2xl font-bold text-primary`}>{native.text}</span>}
           <span className="tile-ink font-display block text-xl leading-snug text-ink">{title}</span>

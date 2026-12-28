@@ -25,7 +25,7 @@ describe("schema builders", () => {
   });
 
   it("points the sitelinks search box at the locale's own search page", () => {
-    const action = websiteLd("ur-pk").potentialAction;
+    const action = websiteLd("ur-pk").potentialAction!;
     expect(action.target.urlTemplate).toContain("/ur-pk/search?q={search_term_string}");
   });
 
@@ -87,10 +87,11 @@ describe("llms.txt", () => {
     expect(short).toMatch(/- \[[^\]]+\]\(https?:\/\/[^)]+\)/);
   });
 
-  it("says plainly that the site lists books rather than publishing them, and what a certificate is not", () => {
+  it("presents the site as Islamic courses in general, not the Darse Nizami alone, and says what a certificate is not", () => {
     for (const text of [short, full]) {
-      expect(text).toMatch(/not a publisher/i);
+      for (const topic of [/Qur'an/, /Tajweed/, /Hifz/, /Arabic/, /hadith/i, /fiqh/i, /tafsir/i, /Darse Nizami/]) expect(text).toMatch(topic);
       expect(text).toMatch(/not a board qualification/i);
+      expect(text).not.toMatch(/not a publisher|distribution permission|permission on record/i);
     }
   });
 

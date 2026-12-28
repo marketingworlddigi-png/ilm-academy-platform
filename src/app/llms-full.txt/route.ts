@@ -1,8 +1,9 @@
 import { buildLlmsFullTxt } from "@/lib/llms";
+import { siteCoursesForRoute } from "@/lib/site-courses-live";
 
-export const dynamic = "force-static";
-export const revalidate = 86400;
+// Read on each request (the CDN keeps a copy for an hour) so a course the owner publishes shows up here without a new deploy.
+export const dynamic = "force-dynamic";
 
-export function GET() {
-  return new Response(buildLlmsFullTxt(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600, s-maxage=86400" } });
+export async function GET() {
+  return new Response(buildLlmsFullTxt(await siteCoursesForRoute()), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=900, s-maxage=3600" } });
 }

@@ -22,7 +22,7 @@ export const EDITORIAL_UI: readonly Entry[] = [
   ["More guides", "مزید رہنما مضامین", "مزيد من الأدلة"],
   ["Keep going", "سلسلہ جاری رکھیں", "واصل"],
   ["Study with *the books in hand.*", "کتابیں *ہاتھ میں لے کر پڑھیں۔*", "ادرس *والكتب بين يديك.*"],
-  ["The library arranges books by board, darja and subject, each with its permission verified.", "کتب خانہ کتابوں کو بورڈ، درجے اور مضمون کے لحاظ سے ترتیب دیتا ہے، اور ہر کتاب کی اجازت کی تصدیق کی جاتی ہے۔", "ترتّب المكتبة الكتب بحسب الهيئة والدرجة والمادة، ويُتحقق من إذن كل كتاب."],
+  ["The library arranges books by board, darja and subject, so the text a guide describes is easy to find.", "کتب خانہ کتابوں کو بورڈ، درجے اور مضمون کے مطابق ترتیب دیتا ہے، تاکہ رہنما میں بیان کی گئی کتاب آسانی سے مل جائے۔", "ترتّب المكتبة الكتب حسب الهيئة والدرجة والمادة، فيسهل العثور على النص الذي يصفه الدليل."],
   ["All guides", "تمام رہنما مضامین", "جميع الأدلة"],
   // subjects index
   ["The ten core Darse Nizami subjects explained", "درسِ نظامی کے دس بنیادی مضامین کی وضاحت", "شرح المواد العشر الأساسية في الدرس النظامي"],
@@ -36,7 +36,7 @@ export const EDITORIAL_UI: readonly Entry[] = [
   ["Ready to begin", "شروع کرنے کے لیے تیار", "مستعد للبدء"],
   ["Open the library, *pick your darja.*", "کتب خانہ کھولیں، *اپنا درجہ چنیں۔*", "افتح المكتبة، *واختر درجتك.*"],
   ["Every subject here has books and courses filed under its darja. Start where you are.", "یہاں ہر مضمون کی کتابیں اور کورسز اس کے درجے کے تحت درج ہیں۔ جہاں ہیں وہیں سے شروع کریں۔", "لكل مادة هنا كتب ودورات مصنَّفة تحت درجتها. ابدأ من حيث أنت."],
-  ["Read the course roadmap", "نصاب کا نقشہ پڑھیں", "اقرأ خارطة المنهج"],
+  ["Read the Darse Nizami roadmap", "درسِ نظامی کا نقشہ پڑھیں", "اقرأ خارطة الدرس النظامي"],
   // subject detail
   ["{name}: what it covers, texts and how to study it", "{name}: کیا شامل ہے، کتابیں اور اسے کیسے پڑھیں", "{name}: ما تشمله ونصوصه وكيف تدرسه"],
   ["{name}: what it covers and how to study it", "{name}: کیا شامل ہے اور اسے کیسے پڑھیں", "{name}: ما تشمله وكيف تدرسه"],

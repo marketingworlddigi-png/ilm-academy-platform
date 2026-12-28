@@ -1,5 +1,5 @@
 import type { Locale } from "./config";
-import { MESSAGES } from "./messages";
+import { MESSAGES } from "@/lib/i18n/messages"; // the alias in next.config.ts matches this exact address
 import { fill, type Vars } from "./format";
 
 /**
@@ -7,10 +7,10 @@ import { fill, type Vars } from "./format";
  * to English instead of breaking a page. Every literal passed to t(), msg() or t.n() is checked by tests/unit/i18n.test.ts
  * against the dictionaries in ./messages, so nothing ships untranslated by accident.
  *
- *   t("Start learning free")                      simple string
+ *   t("Create free account")                    simple string
  *   t("{n} subjects", { n: 4 })                   placeholders
  *   t.n(count, "{n} subject", "{n} subjects")     plurals (Arabic has dual and few forms, written "one|two|few|many")
- *   msg("Pick your darja")                        marks a string in a module-level constant; call t(value) when rendering
+ *   msg("Pick what to study")                        marks a string in a module-level constant; call t(value) when rendering
  */
 export type { Vars };
 export interface Tr {

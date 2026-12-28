@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nameFor } from "@/modules/library/queries";
+import { nameFor, toMenuBoards } from "@/modules/library/queries";
 import { coverPublicUrl } from "@/modules/library/urls";
 import { absoluteUrl } from "@/lib/site";
 
@@ -26,5 +26,30 @@ describe("absoluteUrl", () => {
   it("joins the configured origin without a double slash", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://ilm.example/";
     expect(absoluteUrl("/en-pk/library")).toBe("https://ilm.example/en-pk/library");
+  });
+});
+
+describe("toMenuBoards", () => {
+  const rows = [
+    { slug: "kanz", name_en: "Kanz-ul-Madaris", name_ur: "کنز المدارس", name_ar: null,
+      levels: [
+        { slug: "ula", name_en: "Ula (First Year) - Grade 9", name_ur: "اولیٰ (پہلا سال)", name_ar: null },
+        { slug: "thaniya", name_en: "Thaniya (Second Year) - Grade 10", name_ur: null, name_ar: null },
+      ] },
+    { slug: "empty", name_en: "Empty Board", name_ur: null, name_ar: null, levels: null },
+  ];
+
+  it("resolves names for the visitor's language and drops the parenthetical and school-system equivalent", () => {
+    const en = toMenuBoards(rows, "en-pk");
+    expect(en[0].name).toBe("Kanz-ul-Madaris");
+    expect(en[0].levels).toEqual([{ slug: "ula", name: "Ula" }, { slug: "thaniya", name: "Thaniya" }]);
+    const ur = toMenuBoards(rows, "ur-pk");
+    expect(ur[0].name).toBe("کنز المدارس");
+    expect(ur[0].levels[0].name).toBe("اولیٰ");
+    expect(ur[0].levels[1].name).toBe("Thaniya"); // no Urdu name stored: falls back to English
+  });
+
+  it("keeps a board that has no darajat, with an empty list", () => {
+    expect(toMenuBoards(rows, "en-pk")[1]).toEqual({ slug: "empty", name: "Empty Board", levels: [] });
   });
 });

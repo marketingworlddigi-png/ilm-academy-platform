@@ -1,9 +1,9 @@
 /**
- * Whether a course needs Premium. Today every course is free to enroll in: `enroll_in_course` (migration 12) takes no
- * payment and the `courses` table has no price or tier column. When paid courses are added, this is the one place that
- * reads the new column, and every course card and page follows it.
+ * Whether a course costs money. A course is paid when its academy set a fee on it (`courses.fee_paisa`, migration 25).
+ * Before that migration the column is not there, so a row without it reads as free, exactly as every course was. Every course
+ * card and page asks this one function, so the rule lives in one place. Payment itself is between the student and the academy;
+ * the platform only shows the fee and routes a paid course through admission.
  */
-export function courseIsPremium(_course: unknown): boolean {
-  void _course;
-  return false;
+export function courseIsPremium(course: { fee_paisa?: number | null }): boolean {
+  return (course.fee_paisa ?? 0) > 0;
 }

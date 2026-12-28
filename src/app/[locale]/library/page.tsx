@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { alternatesFor } from "@/lib/seo";
 import { createPublicClient } from "@/lib/supabase/public";
-import { nameFor, listBoards, listLevels } from "@/modules/library/queries";
+import { nameFor, listBoards, listLevels, listSubjectsForLevel } from "@/modules/library/queries";
 import { EmptyState } from "@/components/ui";
 import { GeoStar } from "@/components/ornaments";
+import { DarjaStart } from "@/components/darja-start";
+import { StageTimeline } from "@/components/stage-timeline";
 import { PageHero, SectionHead } from "@/components/page-hero";
 import { getT, msg } from "@/lib/i18n/t";
 import { rich } from "@/lib/i18n/rich";
 import { JsonLd } from "@/components/json-ld";
+import { BannerSection } from "@/components/banner-section";
 import { webPageLd } from "@/lib/schema";
 
 export const revalidate = 300;
@@ -21,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/library"
   const t = getT(locale);
   return {
     title: t("Library: books and notes by board, level and subject"),
-    description: t("Browse books and study notes organised by board, level and subject. Every resource is listed only after its distribution permission has been verified."),
+    description: t("Browse books and study notes organised by board, level and subject, and read them online in the browser reader."),
     alternates: alternatesFor(locale, "/library"),
   };
 }
@@ -30,7 +33,7 @@ const STEPS: Array<[string, string]> = [
   [msg("Board"), msg("The body whose syllabus you follow.")],
   [msg("Darja"), msg("Your year of study within that board.")],
   [msg("Subject"), msg("Nahw, Fiqh, Hadith and the rest of the year's subjects.")],
-  [msg("Book"), msg("Texts and notes, each with its permission on record.")],
+  [msg("Book"), msg("Texts and notes, each showing its access level.")],
 ];
 
 export default async function LibraryPage({ params }: PageProps<"/[locale]/library">) {
@@ -39,16 +42,23 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
   const t = getT(locale);
   const db = createPublicClient();
   const boards = await listBoards(db);
-  const levelCounts = await Promise.all(boards.map(async (b) => (await listLevels(db, b.id)).length));
+  // Every board with its darajat and how many subjects each has: the board cards show the year count, and "Start from your darja" below lists the years.
+  const boardData = await Promise.all(boards.map(async (b) => {
+    const levels = await listLevels(db, b.id);
+    const counts = await Promise.all(levels.map(async (l) => (await listSubjectsForLevel(db, l.id)).length));
+    return { board: b, levels, counts };
+  }));
+  const levelCounts = boardData.map((d) => d.levels.length);
   return (
     <main>
-      <JsonLd data={webPageLd({ locale, path: "/library", type: "CollectionPage", name: t("Library: books and notes by board, level and subject"), description: t("Browse books and study notes organised by board, level and subject. Every resource is listed only after its distribution permission has been verified.") })} />
+      <JsonLd data={webPageLd({ locale, path: "/library", type: "CollectionPage", name: t("Library: books and notes by board, level and subject"), description: t("Browse books and study notes organised by board, level and subject, and read them online in the browser reader.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("Library"), path: href(locale, "/library") }]}
         eyebrow={t("The library")} native="کتب خانہ"
         title={rich(t("Every book, *in its place.*"), "gold-shimmer pe-2")}
-        blurb={t("Choose a board, then your darja and subject, to find books and notes. A book is listed only after its distribution permission has been verified.")}
+        blurb={t("Choose a board, then your darja and subject, to find books and notes. Each title shows whether it is free or Premium.")}
       />
+      <BannerSection locale={locale} set="library" />
       <div className="mx-auto max-w-6xl px-5 py-16">
         <ol aria-label={t("How the library is organised")} className="mb-16 grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-4">
           {STEPS.map(([title, d], i) => (
@@ -62,7 +72,7 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
         <SectionHead eyebrow={t("Choose a board")} title={rich(t("Start with *your syllabus*"), "text-primary")} />
         <div className="mt-10">
           {boards.length === 0 ? (
-            <EmptyState title={t("The library is being prepared.")}>{t("Books appear here once their distribution permissions are verified.")}</EmptyState>
+            <EmptyState title={t("The library is being prepared.")}>{t("Books will appear here soon.")}</EmptyState>
           ) : (
             <ul className="grid gap-6 md:grid-cols-2">
               {boards.map((b, i) => (
@@ -82,15 +92,15 @@ export default async function LibraryPage({ params }: PageProps<"/[locale]/libra
             </ul>
           )}
         </div>
-        <aside className="mt-16 grid gap-6 rounded-[10px] border border-gold-deep/40 bg-sheet p-8 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("Our promise on books")}</p>
-            <p className="font-display mt-2 text-3xl leading-snug">{t("If we cannot show the permission, we do not list the book.")}</p>
-            <p className="mt-2 max-w-2xl text-muted">{t("Every title in the library carries a recorded licence or publisher permission. Read how that check works on the copyright page.")}</p>
-          </div>
-          <Link href={href(locale, "/copyright")} className="inline-flex items-center justify-center rounded-[6px] bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">{t("Copyright and permissions")}</Link>
-        </aside>
       </div>
+
+      {/* A shortcut past the board page, straight to a year of study. Left out when no board has a darja yet. */}
+      {boardData.some((d) => d.levels.length > 0) && (
+        <div className="border-t border-line"><DarjaStart locale={locale} boards={boardData} /></div>
+      )}
+
+      {/* How the eight years group into four stages, with a link to the full roadmap on the Darse Nizami page. */}
+      <StageTimeline locale={locale} />
     </main>
   );
 }

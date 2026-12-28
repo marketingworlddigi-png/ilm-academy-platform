@@ -3,11 +3,11 @@ import type { Entry } from ".";
 /** Copy for the richer home page sections and the glossary page. Glossary definitions live in content/glossary.ts. */
 export const LANDING: readonly Entry[] = [
   // ---- glossary page chrome
-  ["Glossary of madrasa terms: matn, sharh, hashiya, sanad and more", "مدرسے کی اصطلاحات کی فرہنگ: متن، شرح، حاشیہ، سند اور مزید", "معجم مصطلحات المدرسة: المتن والشرح والحاشية والسند وغيرها"],
-  ["A plain-language glossary of the terms students meet in the Darse Nizami: books, ranks, Arabic grammar and law.", "درسِ نظامی میں طلبہ کو ملنے والی اصطلاحات کی آسان زبان میں فرہنگ: کتابیں، درجات، عربی قواعد اور فقہ۔", "معجم بلغة مبسّطة للمصطلحات التي يلقاها الطلاب في الدرس النظامي: الكتب والدرجات وقواعد العربية والفقه."],
+  ["Glossary of Islamic study terms: matn, sharh, hashiya, sanad and more", "اسلامی مطالعے کی اصطلاحات کی فرہنگ: متن، شرح، حاشیہ، سند اور مزید", "معجم مصطلحات الدراسة الإسلامية: المتن والشرح والحاشية والسند وغيرها"],
+  ["A plain-language glossary of the terms students of the Islamic sciences meet: books, ranks, Arabic grammar and law.", "اسلامی علوم کے طلبہ کو پیش آنے والی اصطلاحات کی سادہ زبان میں فرہنگ: کتابیں، مراتب، عربی گرامر اور فقہ۔", "معجم بلغة واضحة للمصطلحات التي يصادفها طلاب العلوم الإسلامية: الكتب والمراتب والنحو العربي والفقه."],
   ["Glossary", "فرہنگ", "معجم"],
   ["Words every student *meets early.*", "وہ الفاظ جو ہر طالب علم کو *شروع ہی میں ملتے ہیں۔*", "كلمات يلقاها كل طالب *في أول الطريق.*"],
-  ["{n} terms used in the madrasa, explained in plain language.", "مدرسے میں استعمال ہونے والی {n} اصطلاحات، آسان زبان میں۔", "{n} مصطلحًا يُستعمل في المدرسة، مشروحة بلغة مبسّطة."],
+  ["{n} terms used in Islamic study, explained in plain language.", "اسلامی مطالعے میں استعمال ہونے والی {n} اصطلاحات، سادہ زبان میں۔", "{n} مصطلحًا مستعملًا في الدراسة الإسلامية، مشروحًا بلغة واضحة."],
   ["Jump to a group", "کسی گروہ پر جائیں", "انتقل إلى مجموعة"],
   ["Books and texts", "کتابیں اور متون", "الكتب والنصوص"],
   ["The course of study", "تعلیمی سفر", "مسيرة الدراسة"],
@@ -52,7 +52,7 @@ export const LANDING: readonly Entry[] = [
   ["Part-time learners", "جزوقتی طلبہ", "المتعلمون بدوام جزئي"],
   ["Study in the evening or at the weekend. Lessons are short, progress is saved, and a weekly plan fits study around work.", "شام یا ہفتہ وار تعطیل میں پڑھیں۔ اسباق مختصر ہیں، پیش رفت محفوظ رہتی ہے، اور ہفتہ وار منصوبہ پڑھائی کو کام کے ساتھ ہم آہنگ کرتا ہے۔", "ادرس في المساء أو في عطلة الأسبوع. الدروس قصيرة، والتقدّم محفوظ، وخطة أسبوعية تلائم الدراسة مع العمل."],
   ["Adults starting again", "دوبارہ آغاز کرنے والے بالغ", "الكبار الذين يبدأون من جديد"],
-  ["Begin from the language. The subject guides start with sarf and nahw, and the study guides explain how a kitab is read.", "زبان سے آغاز کریں۔ مضمون کی رہنمائی صرف و نحو سے شروع ہوتی ہے، اور مطالعاتی رہنما بتاتے ہیں کہ کتاب کیسے پڑھی جاتی ہے۔", "ابدأ من اللغة. تبدأ أدلة المواد بالصرف والنحو، وتشرح الأدلة الدراسية كيف يُقرأ الكتاب."],
+  ["Begin from the Qur'an and the Arabic letters, or from sarf and nahw. The study guides explain how a kitab is read.", "قرآن اور عربی حروف سے آغاز کریں، یا صرف و نحو سے۔ مطالعاتی رہنما بتاتے ہیں کہ کتاب کیسے پڑھی جاتی ہے۔", "ابدأ من القرآن والحروف العربية، أو من الصرف والنحو. وتشرح أدلّة الدراسة كيف يُقرأ الكتاب."],
   ["Teachers and madaris", "اساتذہ اور مدارس", "المعلّمون والمدارس"],
   ["Publish your courses, manage your students and keep your academy separate from every other.", "اپنے کورسز شائع کریں، اپنے طلبہ کا انتظام کریں، اور اپنی اکیڈمی کو دوسری ہر اکیڈمی سے الگ رکھیں۔", "انشر دوراتك، وأدر طلابك، وأبقِ أكاديميتك منفصلة عن كل أكاديمية أخرى."],
 
@@ -66,9 +66,8 @@ export const LANDING: readonly Entry[] = [
   ["Reported by Ibn Majah", "ابن ماجہ نے روایت کیا", "رواه ابن ماجه"],
 
   // ---- home: eight years
-  ["The eight years", "آٹھ سال", "السنوات الثماني"],
   ["Four stages, *one journey.*", "چار مراحل، *ایک سفر۔*", "أربع مراحل، *رحلة واحدة.*"],
-  ["The course moves from the language to the tools of reasoning, then to the sources, then to the great texts. Each stage ends with something you can do.", "نصاب زبان سے شروع ہو کر استدلال کے اوزار، پھر مآخذ، پھر اعلیٰ کتب تک پہنچتا ہے۔ ہر مرحلہ ایسی صلاحیت پر ختم ہوتا ہے جو آپ عملاً کر سکیں۔", "ينتقل المنهج من اللغة إلى أدوات الاستدلال ثم إلى المصادر ثم إلى الكتب الكبرى. وتنتهي كل مرحلة بقدرة تستطيع أن تفعلها."],
+  ["The Darse Nizami moves from the language to the tools of reasoning, then to the sources, then to the great texts. Each stage ends with something you can do.", "درسِ نظامی زبان سے شروع ہو کر استدلال کے اوزار، پھر مآخذ اور پھر اعلیٰ کتب تک پہنچتا ہے۔ ہر مرحلہ ایسی صلاحیت پر ختم ہوتا ہے جو آپ عملاً کر سکیں۔", "ينتقل الدرس النظامي من اللغة إلى أدوات الاستدلال، ثم إلى المصادر، ثم إلى الكتب الكبرى. وتنتهي كل مرحلة بقدرة تستطيع أن تُطبّقها."],
   ["By the end of the stage", "مرحلے کے اختتام تک", "عند نهاية المرحلة"],
 
   // ---- home: inside a lesson
@@ -82,10 +81,9 @@ export const LANDING: readonly Entry[] = [
 
   // ---- home: trust
   ["Why you can rely on it", "آپ اس پر کیوں بھروسا کر سکتے ہیں", "لماذا تثق به"],
-  ["Built on *verified permission.*", "*تصدیق شدہ اجازت* پر قائم۔", "قائم على *إذن موثَّق.*"],
-  ["We would rather list fewer books than include one we cannot show the permission for.", "ہم کم کتابیں درج کرنا پسند کریں گے مگر کوئی ایسی کتاب شامل نہیں کریں گے جس کی اجازت دکھا نہ سکیں۔", "نفضّل أن نعرض كتبًا أقل على أن نُدرج كتابًا لا نستطيع إظهار إذنه."],
-  ["Permission on record", "اجازت کا ریکارڈ", "إذن مسجَّل"],
-  ["A book is listed only when its licence or publisher permission is recorded.", "کتاب اسی وقت درج کی جاتی ہے جب اس کا لائسنس یا ناشر کی اجازت ریکارڈ پر ہو۔", "لا يُدرَج الكتاب إلا إذا سُجّل ترخيصه أو إذن ناشره."],
+  ["Trust that *you can check.*", "ایسا اعتماد *جسے آپ خود جانچ سکیں۔*", "ثقة *يمكنكم التحقق منها.*"],
+  ["A certificate shows that you completed a course. It is not a board qualification or an ijazah, and we say so plainly.", "سند اس بات کا ثبوت ہے کہ آپ نے کورس مکمل کیا۔ یہ بورڈ کی سند یا اجازہ نہیں، اور ہم یہ بات صاف کہتے ہیں۔", "الشهادة تثبت أنك أتممت دورة. وهي ليست مؤهلًا من هيئة تعليمية ولا إجازة، ونقول ذلك بوضوح."],
+  ["Every course is published by an academy or teacher that an administrator has reviewed and approved.", "ہر کورس ایسی اکیڈمی یا استاد شائع کرتا ہے جسے منتظم نے جانچ کر منظور کیا ہو۔", "كل دورة تنشرها أكاديمية أو معلّم راجعه مشرف الموقع واعتمده."],
   ["Certificates anyone can check", "ایسی اسناد جنہیں کوئی بھی جانچ سکے", "شهادات يمكن لأي شخص فحصها"],
   ["Each certificate carries a code that a teacher, employer or family can verify online.", "ہر سند پر ایک کوڈ ہوتا ہے جسے استاد، آجر یا گھر والے آن لائن جانچ سکتے ہیں۔", "تحمل كل شهادة رمزًا يستطيع المعلّم أو صاحب العمل أو الأسرة التحقق منه عبر الإنترنت."],
   ["Payments checked by a person", "ادائیگیاں جنہیں ایک فرد جانچتا ہے", "مدفوعات يراجعها شخص"],
@@ -93,10 +91,34 @@ export const LANDING: readonly Entry[] = [
   ["Academies kept separate", "اکیڈمیاں ایک دوسرے سے الگ", "أكاديميات منفصلة"],
   ["Each approved academy sees only its own students and courses.", "ہر منظور شدہ اکیڈمی صرف اپنے طلبہ اور کورسز دیکھتی ہے۔", "تطّلع كل أكاديمية معتمدة على طلابها ودوراتها فقط."],
 
+  // ---- home: why choose Ilm Academy
+  ["Why choose Ilm Academy", "علم اکیڈمی ہی کیوں", "لماذا تختار أكاديمية علم"],
+  ["Made for how people *actually study.*", "اس انداز پر بنی جس طرح لوگ *حقیقت میں پڑھتے ہیں۔*", "مبنية على الطريقة التي *يدرس بها الناس فعلًا.*"],
+  ["Short lessons, three languages, a free way to start and a library that opens in your browser.", "مختصر اسباق، تین زبانیں، مفت آغاز کا راستہ اور ایسا کتب خانہ جو براؤزر میں کھل جاتا ہے۔", "دروس قصيرة، وثلاث لغات، وبداية مجانية، ومكتبة تُفتح في المتصفح."],
+  ["Study when it suits you", "جب آپ کو موقع ملے تب پڑھیں", "ادرس متى يناسبك"],
+  ["Lessons are short and your progress is saved, so you can study in the evening or at the weekend and carry on from where you stopped.", "اسباق مختصر ہیں اور آپ کی پیش رفت محفوظ رہتی ہے، اس لیے آپ شام کو یا ہفتے کے آخر میں پڑھ سکتے ہیں اور جہاں رکے تھے وہیں سے آگے بڑھ سکتے ہیں۔", "الدروس قصيرة وتقدّمك محفوظ، فيمكنك الدراسة مساءً أو في عطلة نهاية الأسبوع ومتابعة ما توقفت عنده."],
+  ["A wide range of Islamic courses", "اسلامی کورسز کی وسیع رینج", "مجموعة واسعة من الدورات الإسلامية"],
+  ["{n} course topics, from Qur'an recitation and Tajweed to hadith, fiqh, tafsir and the full eight-year Aalim course.", "{n} کورس موضوعات، قرآن کی تلاوت اور تجوید سے لے کر حدیث، فقہ، تفسیر اور مکمل آٹھ سالہ عالم کورس تک۔", "{n} موضوعًا للدورات، من تلاوة القرآن والتجويد إلى الحديث والفقه والتفسير ودورة العالِم الكاملة ذات السنوات الثماني."],
+  ["English, Urdu and Arabic", "انگریزی، اردو اور عربی", "الإنجليزية والأردية والعربية"],
+  ["The whole site reads in all three, and Urdu and Arabic pages are set right to left, so you can study in the language you think in.", "پوری سائٹ تینوں زبانوں میں پڑھی جا سکتی ہے، اور اردو و عربی صفحات دائیں سے بائیں ترتیب میں ہیں، تاکہ آپ اسی زبان میں پڑھیں جس میں سوچتے ہیں۔", "الموقع كله متاح بهذه اللغات الثلاث، وصفحات الأردية والعربية مرتّبة من اليمين إلى اليسار، لتدرس باللغة التي تفكّر بها."],
+  ["Books that open in your browser", "کتابیں جو براؤزر ہی میں کھل جائیں", "كتب تُفتح في المتصفح"],
+  ["Read a book full screen, zoom in, jump to any page and switch to a night theme. Free titles need no account.", "کتاب پوری اسکرین پر پڑھیں، زوم کریں، کسی بھی صفحے پر جائیں اور رات کا تھیم لگائیں۔ مفت کتب کے لیے اکاؤنٹ ضروری نہیں۔", "اقرأ الكتاب بملء الشاشة، وكبّره، وانتقل إلى أي صفحة، وبدّل إلى المظهر الليلي. الكتب المجانية لا تتطلب حسابًا."],
+  ["Beginners are welcome", "مبتدی بھی خوش آمدید", "المبتدئون مرحّب بهم"],
+  ["Study guides explain how a kitab is read, and a glossary explains the terms from matn and sharh to ijazah and taqlid.", "مطالعاتی رہنما بتاتے ہیں کہ کتاب کیسے پڑھی جاتی ہے، اور فرہنگ متن اور شرح سے اجازہ اور تقلید تک کی اصطلاحات سمجھاتی ہے۔", "تشرح الأدلة الدراسية كيف تُقرأ الكتب، ويشرح المعجم المصطلحات من المتن والشرح إلى الإجازة والتقليد."],
+  ["Courses for children", "بچوں کے لیے کورسز", "دورات للأطفال"],
+  ["Qaida and Nazra, Hifz and Forty Hadith are marked as suited to children, so a parent can filter for them.", "قاعدہ و ناظرہ، حفظ اور چالیس احادیث بچوں کے لیے موزوں کے طور پر نشان زد ہیں، تاکہ والدین انہیں چھان سکیں۔", "القاعدة والناظرة والحفظ والأربعون حديثًا موسومة بأنها مناسبة للأطفال، فيستطيع الوالد تصفيتها."],
+  ["The Darse Nizami, board by board", "درسِ نظامی، بورڈ بہ بورڈ", "الدرس النظامي، هيئةً هيئة"],
+  ["The library follows your board's syllabus, darja by darja, with the books, notes and lessons for each darja together.", "کتب خانہ آپ کے بورڈ کے نصاب کے مطابق، درجہ بہ درجہ چلتا ہے، اور ہر درجے کی کتابیں، نوٹس اور اسباق ایک جگہ ملتے ہیں۔", "تتبع المكتبة منهج هيئتك التعليمية درجةً درجة، وتجتمع كتب كل درجة وملاحظاتها ودروسها معًا."],
+  ["On any device", "کسی بھی ڈیوائس پر", "على أي جهاز"],
+  ["Lessons, the library and the book reader fit a phone, a tablet or a computer, so study does not wait for a desk.", "اسباق، کتب خانہ اور کتاب کا ریڈر فون، ٹیبلٹ یا کمپیوٹر کی اسکرین پر درست بیٹھتے ہیں، سو پڑھائی کسی میز کا انتظار نہیں کرتی۔", "تتكيّف الدروس والمكتبة وقارئ الكتب مع الهاتف واللوح والحاسوب، فلا تنتظر الدراسة مكتبًا."],
+  ["A free way to start", "مفت آغاز", "بداية مجانية"],
+  ["Free courses and free books cost nothing. Premium adds more, paid by JazzCash, Easypaisa or bank transfer and checked by a person.", "مفت کورسز اور مفت کتب پر کوئی خرچ نہیں۔ پریمیم مزید کچھ شامل کرتا ہے، جس کی ادائیگی جاز کیش، ایزی پیسہ یا بینک ٹرانسفر سے ہوتی ہے اور اسے ایک فرد جانچتا ہے۔", "الدورات المجانية والكتب المجانية بلا مقابل. ويضيف الاشتراك المميَّز المزيد، ويُدفع عبر جاز كاش أو إيزي بيسا أو تحويل مصرفي ويراجعه شخص."],
+  ["A home for madrasas and teachers", "مدارس اور اساتذہ کا گھر", "بيت للمدارس والمعلّمين"],
+  ["Register your academy, publish your courses and run your own students, kept separate from every other academy.", "اپنی اکیڈمی رجسٹر کریں، اپنے کورسز شائع کریں اور اپنے طلبہ کو چلائیں، جو ہر دوسری اکیڈمی سے الگ رہتے ہیں۔", "سجّل أكاديميتك، وانشر دوراتك، وأدر طلابك، منفصلين عن كل أكاديمية أخرى."],
+
   // ---- home: guides + glossary teaser + faq
   ["From the guides", "رہنما مضامین سے", "من الأدلة"],
   ["Read this *before you begin.*", "شروع کرنے سے پہلے *یہ پڑھیں۔*", "اقرأ هذا *قبل أن تبدأ.*"],
-  ["A short glossary explains the terms used in the madrasa, from matn and sharh to ijazah and taqlid.", "ایک مختصر فرہنگ مدرسے کی اصطلاحات بیان کرتی ہے، متن اور شرح سے لے کر اجازہ اور تقلید تک۔", "معجم موجز يشرح مصطلحات المدرسة، من المتن والشرح إلى الإجازة والتقليد."],
   ["Open the glossary", "فرہنگ کھولیں", "افتح المعجم"],
   ["See all questions", "تمام سوالات دیکھیں", "اطّلع على جميع الأسئلة"],
 
@@ -104,7 +126,7 @@ export const LANDING: readonly Entry[] = [
   ["© {year} Ilm Academy. All rights reserved.", "© {year} علم اکیڈمی۔ جملہ حقوق محفوظ ہیں۔", "© {year} أكاديمية علم. جميع الحقوق محفوظة."],
   // ---- quick answers (AEO)
   ["In short", "مختصراً", "باختصار"],
-  ["Ilm Academy is an online home for the Darse Nizami, the classical eight-year madrasa course. It lists books and notes only where distribution permission is recorded, hosts lesson-by-lesson courses from approved academies, and offers long study guides in English, Urdu and Arabic.", "علم اکیڈمی درسِ نظامی، یعنی آٹھ سالہ روایتی مدرسہ نصاب، کا آن لائن گھر ہے۔ یہاں کتابیں اور نوٹس صرف اسی صورت درج کیے جاتے ہیں جب تقسیم کی اجازت درج ہو، منظور شدہ اداروں کے سبق بہ سبق کورسز موجود ہیں، اور انگریزی، اردو اور عربی میں تفصیلی مطالعاتی رہنما مضامین پیش کیے جاتے ہیں۔", "أكاديمية علم بيت إلكتروني للدرس النظامي، وهو المنهج المدرسي التقليدي ذو السنوات الثماني. تُدرَج فيها الكتب والملاحظات حيث يكون إذن التوزيع موثَّقًا فقط، وتستضيف مقررات من الأكاديميات المعتمدة درسًا بدرس، وتقدّم أدلة دراسية مطوّلة بالإنجليزية والأردية والعربية."],
+  ["Ilm Academy is an online home for Islamic learning. It offers courses in Qur'an recitation and Tajweed, Arabic, hadith, fiqh, tafsir and aqidah, and the full eight-year Darse Nizami (Aalim) course, taught by approved academies and teachers, with a library of books and notes and long study guides in English, Urdu and Arabic.", "علم اکیڈمی اسلامی تعلیم کا آن لائن گھر ہے۔ یہاں تلاوتِ قرآن و تجوید، عربی، حدیث، فقہ، تفسیر اور عقیدہ کے کورس، اور آٹھ سالہ مکمل درسِ نظامی (عالم کورس) منظور شدہ اکیڈمیوں اور اساتذہ کے ذریعے پڑھائے جاتے ہیں، ساتھ کتابوں اور نوٹس کا کتب خانہ اور انگریزی، اردو اور عربی میں طویل مطالعاتی رہنما تحریریں موجود ہیں۔", "أكاديمية علم بيت إلكتروني للتعلّم الإسلامي. تقدّم دورات في تلاوة القرآن والتجويد والعربية والحديث والفقه والتفسير والعقيدة، ودورة الدرس النظامي (العالِم) كاملةً في ثماني سنوات، يدرّسها أكاديميات ومعلّمون معتمدون، مع مكتبة للكتب والمذكرات وأدلّة دراسة مطوّلة بالإنجليزية والأردية والعربية."],
   ["The Darse Nizami is the classical eight-year madrasa curriculum, named after Mulla Nizam al-Din of Lucknow (d. 1748). It teaches the tools first, which are Arabic grammar, logic and fiqh, so that a student can later read hadith and tafsir in the original.", "درسِ نظامی آٹھ سالہ روایتی مدرسہ نصاب ہے جس کا نام لکھنؤ کے ملا نظام الدین (م 1748ء) کے نام پر ہے۔ اس میں پہلے اوزار سکھائے جاتے ہیں، یعنی عربی گرامر، منطق اور فقہ، تاکہ طالب علم بعد میں حدیث اور تفسیر کو اصل زبان میں پڑھ سکے۔", "الدرس النظامي منهج مدرسي تقليدي مدته ثماني سنوات، سُمّي نسبةً إلى الملا نظام الدين اللكنوي (ت 1748م). يبدأ بتعليم الأدوات، أي النحو والصرف والمنطق والفقه، ليتمكّن الطالب لاحقًا من قراءة الحديث والتفسير بلغتهما الأصلية."],
-  ["Ilm Academy is not a publisher. It lists Darse Nizami books and notes only where a licence or publisher permission is recorded, hosts courses taught by approved academies, and offers study guides. A certificate shows that a course was completed. It is not a board qualification or an ijazah.", "علم اکیڈمی ناشر نہیں ہے۔ یہ درسِ نظامی کی کتابیں اور نوٹس صرف اسی صورت درج کرتی ہے جب لائسنس یا ناشر کی اجازت درج ہو، منظور شدہ اداروں کے پڑھائے ہوئے کورسز فراہم کرتی ہے، اور مطالعاتی رہنما مضامین پیش کرتی ہے۔ سند اس بات کی علامت ہے کہ کورس مکمل ہوا۔ یہ بورڈ کی سند یا اجازہ نہیں ہے۔", "أكاديمية علم ليست ناشرًا. فهي تُدرِج كتب الدرس النظامي وملاحظاته حيث يكون الترخيص أو إذن الناشر موثَّقًا فقط، وتستضيف مقررات تُدرّسها أكاديميات معتمدة، وتقدّم أدلة دراسية. وشهادة الإتمام تدل على أن المقرر قد أُنجز، وهي ليست مؤهلًا من وفاق ولا إجازة."],
+  ["Ilm Academy is an online platform for Islamic courses. It hosts courses in Qur'an and Tajweed, Arabic, hadith, fiqh, tafsir and the Darse Nizami taught by approved academies and teachers, keeps a library of books and notes, and offers study guides. A certificate shows that a course was completed. It is not a board qualification or an ijazah.", "علم اکیڈمی اسلامی کورسز کا آن لائن پلیٹ فارم ہے۔ یہاں قرآن و تجوید، عربی، حدیث، فقہ، تفسیر اور درسِ نظامی کے کورس منظور شدہ اکیڈمیاں اور اساتذہ پڑھاتے ہیں، کتابوں اور نوٹس کا کتب خانہ ہے، اور مطالعاتی رہنما تحریریں ہیں۔ سند صرف کورس کی تکمیل ظاہر کرتی ہے۔ یہ بورڈ کی سند یا اجازہ نہیں۔", "أكاديمية علم منصة إلكترونية للدورات الإسلامية. تستضيف دورات في القرآن والتجويد والعربية والحديث والفقه والتفسير والدرس النظامي يدرّسها أكاديميات ومعلّمون معتمدون، وتحتفظ بمكتبة للكتب والمذكرات، وتقدّم أدلّة دراسة. والشهادة تدل على إتمام دورة، وهي ليست مؤهلًا من هيئة تعليمية ولا إجازة."],
 ];

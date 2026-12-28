@@ -81,14 +81,19 @@ describe("tenant isolation", () => {
   });
 });
 
-describe("copyright permission rules", () => {
-  it("new resources start fully restricted", async () => {
+// Migration 30: the approved distribution permission is no longer required to publish or to read. The source record
+// (copyright_permissions) stays as an optional note, and the rules that protect an approved record are unchanged.
+describe("source record (formerly the distribution permission)", () => {
+  it("every resource still gets a default record, with nothing granted", async () => {
     const p = (await db.query<any>(`select * from copyright_permissions where resource_id=$1`, [resA])).rows[0];
     expect(p).toMatchObject({ permission_status: "not_reviewed", allow_online_view: false, allow_download: false, allow_commercial: false });
   });
 
-  it("cannot publish without approved permission", async () => {
-    expect(await denied(db, ownerA, `update resources set status='published' where id='${resA}'`)).toBe(true);
+  it("academy staff can publish and unpublish without any approved permission", async () => {
+    expect(await denied(db, ownerA, `update resources set status='published' where id='${resA}'`)).toBe(false);
+    expect(await rows(null, `select id from resources where id='${resA}'`)).toHaveLength(1);
+    await as(db, ownerA, async () => { await db.exec(`update resources set status='draft' where id='${resA}'`); });
+    expect(await rows(null, `select id from resources where id='${resA}'`)).toHaveLength(0);
   });
 
   it("academy staff cannot self-approve or flip grant flags", async () => {
@@ -127,7 +132,7 @@ describe("resource access (entitlement x copyright)", () => {
   const can = (user: string | null, purpose: string) =>
     as(db, user, async () => (await db.query<{ ok: boolean }>(`select can_access_resource($1,$2) ok`, [resA, purpose])).rows[0].ok);
 
-  it("publishes after approval", async () => {
+  it("publishes", async () => {
     await as(db, ownerA, async () => { await db.exec(`update resources set status='published' where id='${resA}'`); });
   });
 
@@ -138,8 +143,10 @@ describe("resource access (entitlement x copyright)", () => {
     expect(await can(null, "view")).toBe(false);
   });
 
-  it("download stays disabled until separately authorized, even for premium", async () => {
-    expect(await can(premium, "download")).toBe(false);
+  it("download follows the same access tier as viewing", async () => {
+    expect(await can(premium, "download")).toBe(true);
+    expect(await can(student, "download")).toBe(false);
+    expect(await can(null, "download")).toBe(false);
   });
 
   it("per-resource and academy entitlements work", async () => {
@@ -154,27 +161,24 @@ describe("resource access (entitlement x copyright)", () => {
     expect(await can(stranger, "view")).toBe(false);
   });
 
-  it("commercial permission is required for premium: premium never overrides copyright", async () => {
+  it("the optional source record never changes access: no commercial grant, expiry or removed status matters", async () => {
     await db.exec(`update copyright_permissions set allow_commercial=false where resource_id='${resA}'`);
-    expect(await can(premium, "view")).toBe(false);
-    await db.exec(`update copyright_permissions set allow_commercial=true where resource_id='${resA}'`);
     expect(await can(premium, "view")).toBe(true);
-  });
-
-  it("expired permission disables access automatically", async () => {
     await db.exec(`update copyright_permissions set expires_at=now()-interval '1 minute' where resource_id='${resA}'`);
-    expect(await can(premium, "view")).toBe(false);
-    await db.exec(`update copyright_permissions set expires_at=null where resource_id='${resA}'`);
     expect(await can(premium, "view")).toBe(true);
+    await db.exec(`update copyright_permissions set permission_status='removed' where resource_id='${resA}'`);
+    expect(await can(premium, "view")).toBe(true);
+    await db.exec(`update copyright_permissions set permission_status='approved', allow_online_view=true, allow_commercial=true, expires_at=null where resource_id='${resA}'`);
   });
 
-  it("revoked permission (rejected/removed) disables access", async () => {
-    await db.exec(`update copyright_permissions set permission_status='removed' where resource_id='${resA}'`);
+  it("taking the book down (back to draft) removes access for everyone but staff", async () => {
+    await as(db, ownerA, async () => { await db.exec(`update resources set status='draft' where id='${resA}'`); });
     expect(await can(premium, "view")).toBe(false);
+    await as(db, ownerA, async () => { await db.exec(`update resources set status='published' where id='${resA}'`); });
+    expect(await can(premium, "view")).toBe(true);
   });
 
   it("suspended academy content is inaccessible", async () => {
-    await db.exec(`update copyright_permissions set permission_status='approved', allow_online_view=true, allow_commercial=true where resource_id='${resA}'`);
     expect(await can(premium, "view")).toBe(true);
     await db.exec(`update academies set status='suspended' where id='${academyA}'`);
     expect(await can(premium, "view")).toBe(false);
@@ -227,8 +231,9 @@ describe("insert-time publishing bypass (migration 5)", () => {
     await db.exec(`insert into resources (academy_id,title,status) values ('${academyA}','Bypass backend','in_review')`);
   });
 
-  it("publishing a draft by update is still blocked without approval", async () => {
+  it("publishing a draft is a separate update, allowed for the academy's staff without any approval", async () => {
     const id = (await db.query<{ id: string }>(`select id from resources where title='Bypass draft'`)).rows[0].id;
-    expect(await denied(db, ownerA, `update resources set status='published' where id='${id}'`)).toBe(true);
+    expect(await denied(db, ownerA, `update resources set status='published' where id='${id}'`)).toBe(false);
+    expect((await rows(null, `select * from resources where title='Bypass draft'`))).toHaveLength(1);
   });
 });

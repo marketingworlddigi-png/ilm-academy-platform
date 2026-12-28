@@ -18,3 +18,23 @@ export function readAction({ accessTier, allowOnlineView, canView }: ReadActionI
   if (accessTier === "free") return "read";
   return canView === true ? "read" : "premium";
 }
+
+export type DownloadActionInput = {
+  accessTier: string;
+  /** The book has a stored file at all (a listing that only links to the publisher's site has nothing to download). */
+  hasFile: boolean;
+  /** The copyright holder permits downloading (from public_resource_info). */
+  allowDownload: boolean;
+  /** Result of can_access_resource(id, 'download') for the signed-in user; null when signed out or not yet known. */
+  canDownload: boolean | null;
+};
+
+/**
+ * What the book page offers for saving a copy. Same shape as readAction: free titles show the button to everyone (the
+ * download page asks for sign-in), other tiers need the database to say yes, and nothing shows without a file or a grant.
+ */
+export function downloadAction({ accessTier, hasFile, allowDownload, canDownload }: DownloadActionInput): "download" | "premium" | "none" {
+  if (!hasFile) return "none";
+  const a = readAction({ accessTier, allowOnlineView: allowDownload, canView: canDownload });
+  return a === "read" ? "download" : a;
+}

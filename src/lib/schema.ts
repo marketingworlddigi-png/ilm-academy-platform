@@ -2,20 +2,32 @@
 // Only facts the site actually holds are emitted: no ratings, addresses, phone numbers or social profiles are invented.
 import { defaultLocale, href, htmlLangOf, type Locale } from "@/lib/i18n/config";
 import { absoluteUrl } from "@/lib/site";
+import { isAcademyMode } from "@/lib/site-mode";
+import { BRAND_NAME, OG_IMAGE, UPDATED, contact } from "@/content/academy/brand";
 
-/** Date the long-form editorial content was last reviewed. Update when guides or subject pages change materially. */
-export const CONTENT_UPDATED = "2026-11-09";
+// Two sites share these builders: the single online academy (the default, see site-mode.ts) and the full platform it was built from.
+// The constants below are fixed when the server starts, which is when the mode is fixed too.
+const ACADEMY = isAcademyMode();
+/** The picture used as the site image in structured data: the academy has its own, the platform keeps the original. */
+const SHARE_IMAGE = ACADEMY ? OG_IMAGE : "/og-default.png";
 
-export const SITE_NAME = "Ilm Academy";
-export const SITE_TAGLINE = "Darse Nizami online: books, courses and study guides for the madrasa syllabus";
-export const SITE_DESCRIPTION =
-  "Ilm Academy is an online home for the Darse Nizami, the classical eight-year madrasa course. It offers a library of books and notes whose distribution permission is recorded, lesson-by-lesson courses from approved academies, and long-form study guides.";
+/** Date the long-form editorial content was last changed. Update when guides or subject pages change materially. */
+export const CONTENT_UPDATED = ACADEMY ? UPDATED : "2026-11-09";
+
+export const SITE_NAME = ACADEMY ? BRAND_NAME : "Ilm Academy";
+export const SITE_TAGLINE = ACADEMY
+  ? "Live Quran and Islamic studies classes online, for families in the USA, UK, Canada, Australia and Europe"
+  : "Islamic courses online: Qur'an, Tajweed, Arabic, hadith, fiqh and the Darse Nizami";
+export const SITE_DESCRIPTION = ACADEMY
+  ? `${BRAND_NAME} teaches the Quran and Islamic studies online, live, one-to-one or in groups of up to four. Male and female teachers, 30-minute lessons at times that suit your time zone, and a free trial class for children and adults in the USA, UK, Canada, Australia and Europe.`
+  : "Ilm Academy is an online home for Islamic learning: courses in Qur'an recitation and Tajweed, Hifz, Arabic, hadith, fiqh, tafsir and aqidah, the full eight-year Darse Nizami, a library of books and notes, and study guides in English, Urdu and Arabic.";
 
 const ORG_ID = () => absoluteUrl("/#organization");
 const SITE_ID = () => absoluteUrl("/#website");
 
 /** The organisation behind the site. Referenced by @id from every other entity so crawlers see one consistent publisher. */
 export function organizationLd() {
+  if (isAcademyMode()) return academyOrganizationLd();
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "EducationalOrganization"],
@@ -24,16 +36,23 @@ export function organizationLd() {
     alternateName: ["علم اکیڈمی", "أكاديمية علم", "Ilm Academy Platform"],
     url: absoluteUrl(href(defaultLocale, "")),
     logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png"), width: 512, height: 512 },
-    image: absoluteUrl("/og-default.png"),
+    image: absoluteUrl(SHARE_IMAGE),
     description: SITE_DESCRIPTION,
     areaServed: { "@type": "Country", name: "Pakistan" },
-    knowsAbout: ["Darse Nizami", "Islamic education", "Arabic grammar", "Fiqh", "Hadith", "Tafsir", "Madrasa curriculum"],
+    knowsAbout: ["Islamic education", "Qur'an recitation", "Tajweed", "Hifz", "Arabic language", "Darse Nizami", "Aalim course", "Fiqh", "Hadith", "Tafsir", "Aqidah", "Madrasa curriculum"],
     knowsLanguage: ["en", "ur", "ar"],
   };
 }
 
 /** The website entity, with a sitelinks search box pointing at the site's own search page. */
 export function websiteLd(locale: Locale) {
+  // The academy site has no search page (the library is switched off), so it promises no search box.
+  if (isAcademyMode()) {
+    return {
+      "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_ID(), name: BRAND_NAME, url: absoluteUrl("/"),
+      inLanguage: "en", publisher: { "@id": ORG_ID() },
+    };
+  }
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -47,6 +66,32 @@ export function websiteLd(locale: Locale) {
       target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl(href(locale, "/search"))}?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/** The academy as an organisation. Only things that are true and known today: no street address, phone, rating or founder is invented. */
+function academyOrganizationLd() {
+  const c = contact();
+  return {
+    "@context": "https://schema.org",
+    "@type": ["Organization", "EducationalOrganization"],
+    "@id": ORG_ID(),
+    name: BRAND_NAME,
+    url: absoluteUrl("/"),
+    logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png"), width: 512, height: 512 },
+    image: absoluteUrl(SHARE_IMAGE),
+    description: SITE_DESCRIPTION,
+    areaServed: [
+      { "@type": "Country", name: "United States" },
+      { "@type": "Country", name: "United Kingdom" },
+      { "@type": "Country", name: "Canada" },
+    ],
+    knowsAbout: ["Quran recitation", "Tajweed", "Quran memorization", "Noorani Qaida", "Arabic language", "Islamic studies", "Hadith", "Seerah", "Islamic education for children"],
+    knowsLanguage: "en",
+    ...(c.email ? { email: c.email } : {}),
+    ...(c.email || c.whatsapp
+      ? { contactPoint: { "@type": "ContactPoint", contactType: "enrolment", availableLanguage: "English", ...(c.email ? { email: c.email } : {}), ...(c.whatsapp ? { url: c.whatsapp.href } : {}) } }
+      : {}),
   };
 }
 
@@ -86,7 +131,7 @@ export function articleLd(o: { locale: Locale; path: string; headline: string; d
     headline: o.headline,
     ...(o.description ? { description: o.description } : {}),
     inLanguage: htmlLangOf(o.locale),
-    image: absoluteUrl("/og-default.png"),
+    image: absoluteUrl(SHARE_IMAGE),
     author: { "@id": ORG_ID() },
     publisher: { "@id": ORG_ID() },
     datePublished: CONTENT_UPDATED,

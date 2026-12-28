@@ -12,53 +12,59 @@ import { GeoStar } from "@/components/ornaments";
 import { JsonLd } from "@/components/json-ld";
 import { webPageLd } from "@/lib/schema";
 import { QuickAnswer } from "@/components/quick-answer";
+import { isAcademyMode } from "@/lib/site-mode";
+import { academyMeta } from "@/components/academy-site/meta";
+import { AboutPage as AcademyAbout } from "@/components/academy-site/pages/info";
+import { ABOUT as ACADEMY_ABOUT } from "@/content/academy/policies";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
+  if (isAcademyMode()) return academyMeta({ path: "/about", title: ACADEMY_ABOUT.seoTitle, description: ACADEMY_ABOUT.description });
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getT(locale);
   return {
-    title: t("About Ilm Academy: the Darse Nizami, organised and taught online"),
-    description: t("Why Ilm Academy exists, what it is building, how books are vetted for permission, and the principles behind the library and courses."),
+    title: t("About Ilm Academy: Islamic courses, taught online"),
+    description: t("Why Ilm Academy exists, what it offers across the Islamic sciences, and the principles behind its courses and library."),
     alternates: alternatesFor(locale, "/about"),
   };
 }
 
 const PRINCIPLES: Array<{ t: string; d: string }> = [
-  { t: msg("Permission before listing"), d: msg("A book enters the library only when a licence or publisher permission is on record. A shorter library with its permissions in order is better than a larger one built on guesswork.") },
+  { t: msg("Every level, one place"), d: msg("From a child's first Qur'an lesson to the final year of the Darse Nizami, a learner can find a course at their level and see where it leads next.") },
   { t: msg("The syllabus, not a substitute"), d: msg("We arrange the course the way boards and madrasas arrange it, year by year, so that online study sits beside the classroom instead of replacing it.") },
   { t: msg("Teachers, named"), d: msg("Courses belong to academies and teachers who are identified, reviewed and approved. Learning from a named teacher is part of how this tradition has always worked.") },
   { t: msg("Plain about what we are"), d: msg("A completion certificate records a course completed. It is not a board qualification or an ijazah, and we say so wherever it matters.") },
 ];
 
 const PARTS: Array<{ t: string; ur: string; d: string; link: string; label: string }> = [
-  { t: msg("The Library"), ur: "کتب خانہ", d: msg("Books and notes filed by board, darja and subject, each with its access level and the permission behind it."), link: "/library", label: msg("Open the library") },
+  { t: msg("The Library"), ur: "کتب خانہ", d: msg("Books and notes filed by board, darja and subject, each showing its access level."), link: "/library", label: msg("Open the library") },
   { t: msg("The Courses"), ur: "دورے", d: msg("Lesson-by-lesson courses from approved academies, with notes, quizzes, assignments and a place to ask questions."), link: "/courses", label: msg("Browse courses") },
   { t: msg("The Guides"), ur: "رہنمائی", d: msg("Long-form guidance on the subjects and on how to study them: how to read a kitab, how to memorise, how to choose a course."), link: "/guides", label: msg("Read the guides") },
 ];
 
 export default async function AboutPage({ params }: PageProps<"/[locale]/about">) {
+  if (isAcademyMode()) return <AcademyAbout />;
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
   return (
     <main>
-      <JsonLd data={webPageLd({ locale, path: "/about", type: "AboutPage", name: t("About Ilm Academy: the Darse Nizami, organised and taught online"), description: t("Why Ilm Academy exists, what it is building, how books are vetted for permission, and the principles behind the library and courses.") })} />
+      <JsonLd data={webPageLd({ locale, path: "/about", type: "AboutPage", name: t("About Ilm Academy: Islamic courses, taught online"), description: t("Why Ilm Academy exists, what it offers across the Islamic sciences, and the principles behind its courses and library.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("About"), path: href(locale, "/about") }]}
         eyebrow={t("About us")} native="ہمارا مقصد"
-        title={rich(t("The Darse Nizami, *made reachable.*"), "gold-shimmer pe-2")}
-        blurb={t("Ilm Academy brings the classical madrasa course into one organised place: the syllabus, the books, and the teachers, arranged the way a student actually moves through them.")}
+        title={rich(t("Islamic learning, *made reachable.*"), "gold-shimmer pe-2")}
+        blurb={t("Ilm Academy brings Islamic courses into one organised place: the Qur'an and Arabic, the Islamic sciences and the full Darse Nizami, with the books and the teachers, arranged the way a student actually moves through them.")}
       />
 
-      <div className="mx-auto max-w-6xl px-5 pt-14"><QuickAnswer label={t("In short")}>{t("Ilm Academy is not a publisher. It lists Darse Nizami books and notes only where a licence or publisher permission is recorded, hosts courses taught by approved academies, and offers study guides. A certificate shows that a course was completed. It is not a board qualification or an ijazah.")}</QuickAnswer></div>
+      <div className="mx-auto max-w-6xl px-5 pt-14"><QuickAnswer label={t("In short")}>{t("Ilm Academy is an online platform for Islamic courses. It hosts courses in Qur'an and Tajweed, Arabic, hadith, fiqh, tafsir and the Darse Nizami taught by approved academies and teachers, keeps a library of books and notes, and offers study guides. A certificate shows that a course was completed. It is not a board qualification or an ijazah.")}</QuickAnswer></div>
 
       <div className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <SectionHead eyebrow={t("Why we exist")} title={rich(t("A good course is easy to find in a madrasa, *hard to find online*"), "text-primary")} />
           <div className="prose-ilm !mt-0">
-            <p className="dropcap text-xl">{t("A student who wants to study the Darse Nizami usually has two options: enrol in a madrasa, or piece together videos, scans and PDFs from many places. The first is not possible for everyone. The second leaves the student without an order to follow, without any assurance about the books, and without a teacher to ask.")}</p>
-            <p>{t("Ilm Academy tries to close that gap. It arranges the syllabus year by year, files each book under the subject and darja where it is read, and gives academies a place to teach those books lesson by lesson.")}</p>
+            <p className="dropcap text-xl">{t("A student who wants to study the Qur'an, Arabic or the Islamic sciences usually has two options: enrol in a madrasa or class nearby, or piece together videos, scans and PDFs from many places. The first is not possible for everyone. The second leaves the student without an order to follow, without any assurance about the books, and without a teacher to ask.")}</p>
+            <p>{t("Ilm Academy tries to close that gap. It groups courses by topic and level, arranges the Darse Nizami year by year, files each book under the subject and darja where it is read, and gives academies and teachers a place to teach lesson by lesson.")}</p>
             <p>{t("It is a marketplace in the plain sense that several academies can teach here, and a library in the sense that the books are kept in one order. It is not a replacement for a teacher; it is a way to find and study with one.")}</p>
           </div>
         </div>
@@ -113,7 +119,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       </section>
 
       <CtaBand eyebrow={t("Join us")} title={rich(t("Study here, *or teach here.*"), "gold-shimmer")}
-        text={t("Create a free account to start reading, or register your academy to publish courses.")}
+        text={t("Free books open without an account. Create one to save your progress, or register your academy to publish courses.")}
         primary={{ label: t("Create a free account"), href: href(locale, "/signup") }} secondary={{ label: t("For academies"), href: href(locale, "/for-academies") }} />
     </main>
   );

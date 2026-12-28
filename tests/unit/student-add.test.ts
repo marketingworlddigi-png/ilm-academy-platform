@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { addedMessage, asGender, checkStudent, NO_FIELDS, readAddStudent, studentRow, type AddStudentFields } from "@/modules/academy-platform/student-add";
+
+const ok: AddStudentFields = { ...NO_FIELDS, name: "Ayesha Khan", email: "ayesha@example.com", phone: "+44 7700 900123" };
+const form = (o: Record<string, string>) => { const fd = new FormData(); for (const [k, v] of Object.entries(o)) fd.set(k, v); return fd; };
+
+describe("reading the Add a student form", () => {
+  it("trims every field and leaves the missing ones empty", () => {
+    expect(readAddStudent(form({ name: "  Ayesha Khan ", email: " ayesha@example.com\n" }))).toEqual({ ...NO_FIELDS, name: "Ayesha Khan", email: "ayesha@example.com" });
+  });
+  it("caps very long text so it cannot travel any further", () => {
+    const f = readAddStudent(form({ name: "x".repeat(5000), email: "y".repeat(5000), phone: "1".repeat(5000) }));
+    expect(f.name.length).toBe(200);
+    expect(f.email.length).toBe(300);
+    expect(f.phone.length).toBe(60);
+  });
+  it("reads brother or sister, and treats anything else as not set", () => {
+    expect(readAddStudent(form({ name: "A B", gender: "male" })).gender).toBe("male");
+    expect(readAddStudent(form({ name: "A B", gender: "female" })).gender).toBe("female");
+    expect(readAddStudent(form({ name: "A B", gender: "both" })).gender).toBe("");
+    expect(readAddStudent(form({ name: "A B", gender: "" })).gender).toBe("");
+    expect(readAddStudent(form({ name: "A B" })).gender).toBe("");
+  });
+});
+
+describe("brother or sister", () => {
+  it("accepts only male and female", () => {
+    expect(asGender("male")).toBe("male");
+    expect(asGender("female")).toBe("female");
+    for (const v of ["", "Male", "both", "other", null, undefined, 1]) expect(asGender(v)).toBe("");
+  });
+});
+
+describe("checking the details before they are sent", () => {
+  it("accepts a name and an email, with or without a phone number", () => {
+    expect(checkStudent(ok)).toBeNull();
+    expect(checkStudent({ ...ok, phone: "" })).toBeNull();
+  });
+  it("asks for the name and the email, in that order", () => {
+    expect(checkStudent({ ...ok, name: "", email: "" })).toMatch(/name/i);
+    expect(checkStudent({ ...ok, email: "" })).toMatch(/email/i);
+  });
+  it("applies the database's own limits to the name", () => {
+    expect(checkStudent({ ...ok, name: "A" })).toMatch(/2 to 120/);
+    expect(checkStudent({ ...ok, name: "A".repeat(121) })).toMatch(/2 to 120/);
+    expect(checkStudent({ ...ok, name: "A".repeat(120) })).toBeNull();
+  });
+  it("rejects an email that is not one", () => {
+    for (const email of ["ayesha", "ayesha@", "ayesha@example", "ay esha@example.com", "@example.com"]) {
+      expect(checkStudent({ ...ok, email })).toMatch(/email/i);
+    }
+  });
+  it("rejects a phone number the database would refuse", () => {
+    for (const phone of ["12345", "abc1234567", "0300-123-4567 ext 9", "1".repeat(21)]) {
+      expect(checkStudent({ ...ok, phone })).toMatch(/phone/i);
+    }
+    for (const phone of ["0300 1234567", "+92 321 7654321", "(020) 7946-0958"]) expect(checkStudent({ ...ok, phone })).toBeNull();
+  });
+});
+
+describe("the line sent to the database", () => {
+  it("is just the name, email and phone", () => {
+    expect(studentRow({ ...ok, course_id: "c", batch_id: "b" })).toEqual({ name: "Ayesha Khan", email: "ayesha@example.com", phone: "+44 7700 900123" });
+  });
+  it("adds brother or sister only when one was chosen", () => {
+    expect(studentRow({ ...ok, gender: "female" })).toEqual({ name: "Ayesha Khan", email: "ayesha@example.com", phone: "+44 7700 900123", gender: "female" });
+    expect(studentRow({ ...ok, gender: "male" })).toMatchObject({ gender: "male" });
+    expect("gender" in studentRow({ ...ok, gender: "" })).toBe(false);
+  });
+});
+
+describe("what the person is told afterwards", () => {
+  it("says someone with an account joined, and names the course when there is one", () => {
+    expect(addedMessage({ joined: 1, waiting: 0, skipped: 0 }, ok, null)).toEqual({ ok: true, waiting: false, message: "Ayesha Khan has joined your academy." });
+    const withCourse = addedMessage({ joined: 1, waiting: 0, skipped: 0 }, ok, "Tajweed");
+    expect(withCourse.ok && withCourse.message).toBe("Ayesha Khan has joined your academy and is enrolled in Tajweed.");
+  });
+  it("says someone without an account is waiting, and which email they must use", () => {
+    const m = addedMessage({ joined: 0, waiting: 1, skipped: 0 }, { ...ok, email: "Ayesha@Example.com" }, "Tajweed");
+    expect(m.ok && m.waiting).toBe(true);
+    expect(m.ok && m.message).toContain("waiting list");
+    expect(m.ok && m.message).toContain("in Tajweed,");
+    expect(m.ok && m.message).toContain("ayesha@example.com");
+  });
+  it("passes on the database's reason when the line was skipped", () => {
+    expect(addedMessage({ joined: 0, waiting: 0, skipped: 1, problems: [{ reason: "The email address is not valid" }] }, ok, null)).toEqual({ ok: false, message: "The email address is not valid" });
+    expect(addedMessage({ joined: 0, waiting: 0, skipped: 1 }, ok, null)).toEqual({ ok: false, message: "That student could not be added." });
+  });
+  it("never claims success when nothing was added", () => {
+    expect(addedMessage({ joined: 0, waiting: 0, skipped: 0 }, ok, null)).toEqual({ ok: false, message: "No student was added." });
+  });
+});

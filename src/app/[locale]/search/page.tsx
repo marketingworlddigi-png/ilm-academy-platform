@@ -5,8 +5,11 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { createPublicClient } from "@/lib/supabase/public";
 import { searchLibrary, splitLevelName } from "@/modules/library/queries";
+import { altTitle, titleOf } from "@/modules/library/titles";
+import { AltTitleText } from "@/components/alt-title";
 import { Card, CourseCard, EmptyState, PageHeader, SubjectCard } from "@/components/ui";
 import { courseIsPremium } from "@/modules/courses/access";
+import { listCourses } from "@/modules/courses/listing";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/search">): Promise<Metadata> {
   const { locale } = await params;
@@ -25,8 +28,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const db = createPublicClient();
   const [lib, courses] = q.length < 2 ? [{ subjects: [], books: [] }, []] : await Promise.all([
     searchLibrary(db, q),
-    db.from("courses").select("id, slug, title, summary, academies!inner(slug, name)").eq("status", "published").is("deleted_at", null)
-      .ilike("title", `%${q}%`).limit(12).then((r) => (r.data ?? []).flatMap((c) => { const a = [c.academies].flat()[0]; return a ? [{ ...c, academy: a }] : []; })),
+    listCourses((cols) => db.from("courses").select(cols).eq("status", "published").is("deleted_at", null).ilike("title", `%${q}%`).limit(12)),
   ]);
   const { subjects, books } = lib;
 
@@ -67,7 +69,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {books.map((b) => (
                     <Card as="li" key={b.id} className="p-4">
-                      <Link href={href(locale, `/books/${b.id}`)} className="font-semibold text-ink hover:text-primary">{(locale === "ur-pk" ? b.title_ur : locale === "ar" ? b.title_ar : null) || b.title}</Link>
+                      <Link href={href(locale, `/books/${b.id}`)} className="font-semibold text-ink hover:text-primary">{titleOf(b, locale)}</Link>
+                      <AltTitleText alt={altTitle(b, locale)} className="mt-1 text-lg font-bold text-primary" />
                       {b.author && <p className="mt-1 text-sm text-muted">{b.author}</p>}
                     </Card>
                   ))}

@@ -10,14 +10,19 @@ import { PageHero, SectionHead } from "@/components/page-hero";
 import { CtaBand } from "@/components/cta-band";
 import { JsonLd } from "@/components/json-ld";
 import { webPageLd } from "@/lib/schema";
+import { isAcademyMode } from "@/lib/site-mode";
+import { academyMeta } from "@/components/academy-site/meta";
+import { HowPage as AcademyHow } from "@/components/academy-site/pages/info";
+import { HOW as ACADEMY_HOW } from "@/content/academy/policies";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/how-it-works">): Promise<Metadata> {
+  if (isAcademyMode()) return academyMeta({ path: "/how-it-works", title: ACADEMY_HOW.seoTitle, description: ACADEMY_HOW.description });
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getT(locale);
   return {
     title: t("How Ilm Academy works for students"),
-    description: t("From choosing your board and darja to finishing a course: how the library, courses, quizzes, notes and certificates fit together."),
+    description: t("From choosing what to study to finishing a course: how the course topics, library, courses, quizzes, notes and certificates fit together."),
     alternates: alternatesFor(locale, "/how-it-works"),
   };
 }
@@ -32,17 +37,18 @@ const TOOLS: Array<[string, string]> = [
 ];
 
 export default async function HowItWorksPage({ params }: PageProps<"/[locale]/how-it-works">) {
+  if (isAcademyMode()) return <AcademyHow />;
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
   return (
     <main>
-      <JsonLd data={webPageLd({ locale, path: "/how-it-works", type: "WebPage", name: t("How Ilm Academy works for students"), description: t("From choosing your board and darja to finishing a course: how the library, courses, quizzes, notes and certificates fit together.") })} />
+      <JsonLd data={webPageLd({ locale, path: "/how-it-works", type: "WebPage", name: t("How Ilm Academy works for students"), description: t("From choosing what to study to finishing a course: how the course topics, library, courses, quizzes, notes and certificates fit together.") })} />
       <PageHero
         crumbs={[{ label: t("Home"), path: href(locale) }, { label: t("How it works"), path: href(locale, "/how-it-works") }]}
         eyebrow={t("For students")} native="طریقہ"
         title={rich(t("Four steps from *first page* to finished course."), "gold-shimmer pe-2")}
-        blurb={t("Ilm Academy is built around the way a student moves through the syllabus: choose the year, find the books, study with a teacher, and prove what you have learned.")}
+        blurb={t("Ilm Academy is built around the way a student moves through a course of study: choose what to learn, find the books, study with a teacher, and prove what you have learned.")}
       />
 
       <div className="mx-auto max-w-6xl px-5 py-16">

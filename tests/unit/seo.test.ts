@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSitemapPaths, DISALLOWED_PATHS } from "@/lib/seo";
 import robots from "@/app/robots";
+import { PROGRAMS } from "@/content/programs";
 
 const src = {
   boards: [{ slug: "wifaq", updated_at: "2026-01-01T00:00:00Z" }],
@@ -22,8 +23,9 @@ describe("buildSitemapPaths", () => {
     }
     expect(paths).toContain(`/en-pk/pricing`);
     expect(paths).toContain(`/en-pk/courses`);
-    for (const p of ["about", "darse-nizami", "how-it-works", "for-academies", "subjects", "subjects/nahw", "guides", "faq", "glossary", "copyright"]) expect(paths).toContain(`/en-pk/${p}`);
-    expect(paths).toHaveLength(9 + 8 + 10 + 6);
+    for (const p of ["about", "darse-nizami", "how-it-works", "for-academies", "programs", "programs/quran-hifz", "subjects", "subjects/nahw", "guides", "faq", "glossary", "copyright", "photo-credits"]) expect(paths).toContain(`/en-pk/${p}`);
+    // 4 core + 11 static pages + 10 subjects + 6 guides + 4 library/book rows, plus one page per course topic.
+    expect(paths).toHaveLength(4 + 11 + 10 + 6 + 4 + PROGRAMS.length);
   });
   it("does not list untranslated languages", () => {
     expect(paths.some((p) => p.startsWith("/ur-pk") || p.startsWith("/ar"))).toBe(false);

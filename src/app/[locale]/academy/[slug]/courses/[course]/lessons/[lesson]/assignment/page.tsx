@@ -1,3 +1,4 @@
+import { ConfirmSubmit } from "@/components/dash/confirm-submit";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function LessonAssignmentEditor({ params, searchParams }: P
           <div className="max-w-40"><label className="label" htmlFor="ap">Total points</label><input className="field" id="ap" name="max_points" type="number" min={1} max={1000} required defaultValue={a?.max_points ?? 100} /></div>
           <button className="btn btn-primary" type="submit">{a ? "Save" : "Create assignment"}</button>
         </form>
-        {a && <form action={deleteAssignment} className="mt-3">{hidden}<button className="btn btn-ghost text-sm" type="submit">Delete assignment and all submissions</button></form>}
+        {a && <form action={deleteAssignment} className="mt-3">{hidden}<ConfirmSubmit className="btn btn-ghost text-sm" message="Delete this assignment and every student submission for it? This cannot be undone.">Delete assignment and all submissions</ConfirmSubmit></form>}
       </Card>
 
       {a && (

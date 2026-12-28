@@ -49,7 +49,16 @@ export type FaqGroup = { id: string; title: string; items: Faq[] };
 
 export const FAQ_GROUPS: FaqGroup[] = [
   {
-    id: "syllabus", title: msg("About the syllabus"),
+    id: "topics", title: msg("About the courses"),
+    items: [
+      { q: msg("What can I study on Ilm Academy?"), a: msg("You can study Qur'an reading and Tajweed, Hifz, Arabic, hadith, fiqh, tafsir and aqidah, short courses on worship and character, and the full eight-year Darse Nizami (Aalim). Each course topic says what it covers, who it suits and how long it usually takes.") },
+      { q: msg("Do I need to know Arabic to start?"), a: msg("No. Beginner courses start from the Arabic letters and the basics of reading the Qur'an. Arabic for the Qur'an and the Pre-Aalim bridge take you further when you are ready.") },
+      { q: msg("Are there courses for children?"), a: msg("Yes. Several topics, such as Qaida and Nazra, Qur'an Hifz and Salah for Children, are marked as suitable for children. Each topic page says who it suits.") },
+      { q: msg("Who teaches the courses?"), a: msg("Approved academies and teachers. Each course names its academy, and every academy is reviewed before it can publish.") },
+    ],
+  },
+  {
+    id: "syllabus", title: msg("About the Darse Nizami"),
     items: [
       { q: msg("What is the Darse Nizami?"), a: msg("It is the eight-year course of Islamic sciences taught in madrasas across South Asia. It combines Arabic language, logic, jurisprudence, hadith, tafsir and creed, and is traditionally completed by reading the six canonical hadith collections in the final year.") },
       { q: msg("Which boards does Ilm Academy follow?"), a: msg("The library is organised by board. At present it follows the Kanz-ul-Madaris and Tanzeem-ul-Madaris syllabus, arranged darja by darja. More boards can be added as their syllabi are prepared.") },
@@ -58,12 +67,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
     ],
   },
   {
-    id: "books", title: msg("Books and permissions"),
+    id: "books", title: msg("Books and the library"),
     items: [
-      { q: msg("Are the books free?"), a: msg("Some are free with an account and some are marked Premium. The access level is shown on every book.") },
-      { q: msg("How do you decide which books to list?"), a: msg("A book is listed only if a licence or publisher permission is recorded for it. If we cannot show the permission, we do not list the book.") },
-      { q: msg("Can I download a book?"), a: msg("Books are read in the browser reader. What a reader may do with a title is set by the permission on record for it.") },
-      { q: msg("Why is a book I want missing?"), a: msg("Usually because no distribution permission has been recorded for it yet. We would rather list fewer books than include one we cannot show the permission for.") },
+      { q: msg("Are the books free?"), a: msg("Some are free to read without an account and some are marked Premium. The access level is shown on every book.") },
+      { q: msg("Which books are in the library?"), a: msg("The library holds books and notes filed by board, darja and subject, mainly for the Darse Nizami. Each title shows its access level, and more are added over time.") },
+      { q: msg("Can I download a book?"), a: msg("Books are read in the browser reader. Where a title can also be downloaded, its page says so.") },
+      { q: msg("How do I find a book?"), a: msg("Open the library and choose your board, darja and subject, or use the site search. If a title is not there yet, it may be added as the library grows.") },
     ],
   },
   {
@@ -89,21 +98,21 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       { q: msg("Can my academy teach on the platform?"), a: msg("Yes. You can register your academy, publish courses and manage lessons, quizzes and assignments.") },
       { q: msg("Do academies need approval?"), a: msg("Yes. A new academy is submitted for review and can publish courses once it is approved.") },
-      { q: msg("Who owns the course content?"), a: msg("Academies publish their own lessons. For books, the permission on record controls what may be shared.") },
+      { q: msg("Who owns the course content?"), a: msg("Academies publish their own lessons and are responsible for them.") },
     ],
   },
   {
     id: "account", title: msg("Your account"),
     items: [
-      { q: msg("Do I need an account to browse?"), a: msg("No. The library and course pages can be browsed without one. You need an account to read, enrol, take notes or buy a plan.") },
+      { q: msg("Do I need an account to browse?"), a: msg("No. The library and course pages can be browsed without one, and free books can be read online without signing in. You need an account to download, enrol, take notes or buy a plan.") },
       { q: msg("Which languages does the site support?"), a: msg("The site can be switched between English, Urdu and Arabic, and every page follows your choice. Titles and descriptions entered by academies and publishers, such as course and book names, stay in the language they were written in.") },
     ],
   },
 ];
 
 export const HOW_STEPS: Array<{ n: string; title: string; text: string; points: string[] }> = [
-  { n: "1", title: msg("Pick your board and darja"), text: msg("Start in the library. Choose the board whose syllabus you follow and the darja you are in. Each year lists its subjects."), points: [msg("Boards are listed with the years they cover."), msg("A darja without content yet is marked, not hidden.")] },
-  { n: "2", title: msg("Find the books for each subject"), text: msg("Open a subject to see the books and notes filed under it. Every book shows its access level and, where available, its cover and author."), points: [msg("Free titles open once you have an account."), msg("Premium titles unlock with a plan.")] },
+  { n: "1", title: msg("Choose what to study"), text: msg("Start with a course topic, or open the library to choose the board whose syllabus you follow and the darja you are in. Each year lists its subjects."), points: [msg("Boards are listed with the years they cover."), msg("A darja without content yet is marked, not hidden.")] },
+  { n: "2", title: msg("Find the books for each subject"), text: msg("Open a subject to see the books and notes filed under it. Every book shows its access level and, where available, its cover and author."), points: [msg("Free titles open right away, with no account needed."), msg("Premium titles unlock with a plan.")] },
   { n: "3", title: msg("Study with a course"), text: msg("Courses from academies follow the books lesson by lesson. Each lesson has notes, a quiz and a place to ask questions."), points: [msg("Progress is saved as you go."), msg("Notes and questions stay with the lesson.")] },
   { n: "4", title: msg("Practise and complete"), text: msg("Quizzes check understanding and assignments give a teacher something to review. Completing a course can earn a certificate."), points: [msg("A certificate records completion of that course."), msg("Its code can be verified by anyone.")] },
 ];

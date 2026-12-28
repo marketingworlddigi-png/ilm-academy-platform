@@ -19,35 +19,40 @@ beforeAll(async () => {
   res = (await q(admin, `insert into resources (title,access_tier) values ('Darse Nizami Notes','free') returning id`))[0].id;
 });
 
-describe("public listing follows the distribution permission", () => {
-  it("a draft with no permission is not listed", async () => {
+// Migration 30: the approved distribution permission is no longer required. Listing follows the published status only.
+describe("public listing follows the published status", () => {
+  it("a draft is not listed", async () => {
     expect(await listed()).toBe(false);
   });
 
-  it("approved + published is listed to anonymous visitors", async () => {
-    await setPermission(`permission_status='approved', license_type='public_domain', evidence_reference='Public domain, pre-1900', allow_online_view=true`);
+  it("publishing lists it to anonymous visitors, with no approved permission", async () => {
+    expect((await q(admin, `select permission_status from copyright_permissions where resource_id=$1`, [res]))[0].permission_status).toBe("not_reviewed");
     await q(admin, `update resources set status='published' where id=$1`, [res]);
     expect(await listed()).toBe(true);
   });
 
-  it.each(["removed", "rejected", "restricted", "expired"])("a takedown to '%s' delists it automatically", async (status) => {
-    await setPermission(`permission_status='${status}'`);
+  it.each(["draft", "archived"])("moving it to '%s' delists it, while admins still see it", async (status) => {
+    await q(admin, `update resources set status='${status}' where id=$1`, [res]);
     expect(await listed()).toBe(false);
-    // staff/admin still see it so they can fix the record
     expect(await q(admin, `select id from resources where id=$1`, [res])).toHaveLength(1);
-    await setPermission(`permission_status='approved', allow_online_view=true, evidence_reference='Public domain, pre-1900', license_type='public_domain'`);
+    await q(admin, `update resources set status='published' where id=$1`, [res]);
     expect(await listed()).toBe(true);
   });
 
-  it("a past expiry delists it without any job running; a future expiry keeps it listed", async () => {
-    await setPermission(`expires_at = now() - interval '1 day'`);
-    expect(await listed()).toBe(false);
-    await setPermission(`expires_at = now() + interval '30 days'`);
-    expect(await listed()).toBe(true);
-    await setPermission(`expires_at = null`);
+  it("the state of the optional source record no longer matters: removed, rejected or expired still lists", async () => {
+    for (const set of [`permission_status='removed'`, `permission_status='rejected'`, `expires_at = now() - interval '1 day'`]) {
+      await setPermission(set);
+      expect(await listed()).toBe(true);
+    }
+    await setPermission(`permission_status='not_reviewed', expires_at = null`);
   });
 
-  it("anonymous users still cannot read the permission record itself", async () => {
+  it("the old permission function and publish guard are gone", async () => {
+    const fn = await db.query(`select 1 from pg_proc where proname in ('resource_permission_valid','resources_publish_guard')`);
+    expect(fn.rows).toHaveLength(0);
+  });
+
+  it("anonymous users still cannot read the source record itself", async () => {
     expect(await denied(db, null, `select * from copyright_permissions`)).toBe(true);
   });
 });
@@ -85,15 +90,25 @@ describe("uploads: replacement policies", () => {
 });
 
 describe("public_resource_info", () => {
-  it("is empty for a draft and exposes only attribution + grants once listed", async () => {
+  it("is empty for a draft, and once listed shows the optional licence notes with reading and download on", async () => {
     const r = (await q(admin, `insert into resources (title,access_tier) values ('Info test','free') returning id`))[0].id;
     expect(await q(null, `select * from public_resource_info($1)`, [r])).toHaveLength(0);
-    await q(admin, `update copyright_permissions set permission_status='approved', license_type='open_license', evidence_reference='CC BY', attribution_text='Courtesy of X', allow_online_view=true where resource_id=$1`, [r]);
+    await q(admin, `update copyright_permissions set license_type='open_license', evidence_reference='CC BY', attribution_text='Courtesy of X' where resource_id=$1`, [r]);
     expect(await q(null, `select * from public_resource_info($1)`, [r])).toHaveLength(0); // still draft
     await q(admin, `update resources set status='published' where id=$1`, [r]);
     const rows = await q(null, `select * from public_resource_info($1)`, [r]);
-    expect(rows).toEqual([{ attribution_text: "Courtesy of X", license_type: "open_license", allow_online_view: true, allow_download: false }]);
-    await q(admin, `update copyright_permissions set permission_status='removed' where resource_id=$1`, [r]);
+    expect(rows).toEqual([{ attribution_text: "Courtesy of X", license_type: "open_license", allow_online_view: true, allow_download: true }]);
+  });
+
+  it("a published book with no notes still returns a row (licence unknown, no attribution)", async () => {
+    const r = (await q(admin, `insert into resources (title,access_tier,status) values ('No notes','free','published') returning id`))[0].id;
+    expect(await q(null, `select * from public_resource_info($1)`, [r])).toEqual([{ attribution_text: null, license_type: "unknown", allow_online_view: true, allow_download: true }]);
+  });
+
+  it("unpublishing hides it again", async () => {
+    const r = (await q(admin, `insert into resources (title,access_tier,status) values ('Gone again','free','published') returning id`))[0].id;
+    expect(await q(null, `select * from public_resource_info($1)`, [r])).toHaveLength(1);
+    await q(admin, `update resources set status='draft' where id=$1`, [r]);
     expect(await q(null, `select * from public_resource_info($1)`, [r])).toHaveLength(0);
   });
 });

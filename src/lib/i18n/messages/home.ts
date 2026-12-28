@@ -3,10 +3,9 @@ import type { Entry } from ".";
 /** Home page, the kitab illustration, the subject marquee and the "continue learning" card. *Asterisks* mark the emphasised phrase. */
 export const HOME: readonly Entry[] = [
   // hero
-  ["Darse Nizami · Online", "درسِ نظامی · آن لائن", "الدرس النظامي · عبر الإنترنت"],
-  ["Your whole madrasa syllabus, *in one place.*", "آپ کا پورا مدرسہ نصاب، *ایک ہی جگہ پر۔*", "منهجكم الدراسي كاملاً، *في مكان واحد.*"],
-  ["Books, notes and courses from independent academies and teachers, organised by board, level and subject.", "آزاد اداروں اور اساتذہ کی کتب، نوٹس اور کورسز، جو بورڈ، درجے اور علم کے لحاظ سے ترتیب دیے گئے ہیں۔", "كتب وملاحظات ودورات من أكاديميات ومعلّمين مستقلين، مرتّبة بحسب الهيئة والمستوى والمادة."],
-  ["Every book is listed only after its distribution permission has been verified.", "ہر کتاب اسی وقت درج کی جاتی ہے جب اس کی تقسیم کی اجازت کی تصدیق ہو چکی ہو۔", "لا يُدرَج أي كتاب إلا بعد التحقق من إذن توزيعه."],
+  ["Islamic courses · Online", "اسلامی کورسز · آن لائن", "دورات إسلامية · عبر الإنترنت"],
+  ["Islamic courses online, *taught step by step.*", "اسلامی کورسز آن لائن، *قدم بہ قدم پڑھائے جاتے ہیں۔*", "دورات إسلامية عبر الإنترنت، *تُدرَّس خطوةً بخطوة.*"],
+  ["Qur'an and Tajweed, Arabic, hadith, fiqh, tafsir and the full Darse Nizami: courses from independent academies and teachers, with books and notes organised by board, level and subject.", "قرآن و تجوید، عربی، حدیث، فقہ، تفسیر اور مکمل درسِ نظامی: آزاد اکیڈمیوں اور اساتذہ کے کورسز، اور بورڈ، درجے اور مضمون کے مطابق ترتیب دی گئی کتابیں اور نوٹس۔", "القرآن والتجويد، والعربية، والحديث، والفقه، والتفسير، والدرس النظامي كاملًا: دورات من أكاديميات ومعلّمين مستقلين، مع كتب ومذكرات مرتّبة حسب الهيئة والدرجة والمادة."],
   ["Search books and courses", "کتب اور کورسز تلاش کریں", "ابحث في الكتب والدورات"],
   ["Search a book, subject or course", "کوئی کتاب، علم یا کورس تلاش کریں", "ابحث عن كتاب أو مادة أو دورة"],
   ["Popular:", "مقبول:", "الأكثر طلبًا:"],
@@ -16,7 +15,7 @@ export const HOME: readonly Entry[] = [
   ["Ilm Academy in numbers", "علم اکیڈمی اعداد و شمار میں", "أكاديمية علم بالأرقام"],
   ["Board", "بورڈ", "هيئة تعليمية"],
   ["Boards", "بورڈز", "هيئات تعليمية"],
-  ["Syllabus subjects", "نصاب کے مضامین", "مواد المنهج"],
+  ["Subjects in the library", "کتب خانے کے مضامین", "مواد المكتبة"],
   ["Published course", "شائع شدہ کورس", "دورة منشورة"],
   ["Published courses", "شائع شدہ کورسز", "دورات منشورة"],
   ["Approved academy", "منظور شدہ ادارہ", "أكاديمية معتمدة"],
@@ -29,7 +28,7 @@ export const HOME: readonly Entry[] = [
   ["{n} subject", "{n} مضمون|{n} مضامین", "مادة واحدة|مادتان|{n} مواد|{n} مادة"],
   ["The path", "تعلیمی سفر", "المسار"],
   ["darajat, one syllabus, *every book in its place.*", "درجات، ایک نصاب، *ہر کتاب اپنی جگہ پر۔*", "درجات، ومنهج واحد، *وكل كتاب في موضعه.*"],
-  ["Follow the course of study year by year, from the first year to Daura-e-Hadith. Each darja lists its subjects, and each subject its books.", "پہلے سال سے دورۂ حدیث تک نصاب کو سال بہ سال پڑھیں۔ ہر درجے میں اس کے مضامین اور ہر مضمون میں اس کی کتابیں درج ہیں۔", "تابعوا مسار الدراسة سنةً بعد سنة، من السنة الأولى حتى دورة الحديث. تُدرج كل درجة موادها، وتُدرج كل مادة كتبها."],
+  ["In the library, the Darse Nizami is laid out year by year, from the first year to Daura-e-Hadith. Each darja lists its subjects, and each subject its books.", "کتب خانے میں درسِ نظامی سال بہ سال ترتیب دیا گیا ہے، پہلے سال سے دورۂ حدیث تک۔ ہر درجہ اپنے مضامین اور ہر مضمون اپنی کتابیں دکھاتا ہے۔", "في المكتبة يُعرض الدرس النظامي سنةً بسنة، من السنة الأولى إلى دورة الحديث. وتعرض كل درجة موادّها، وتعرض كل مادة كتبها."],
   ["Explore the library", "کتب خانہ دیکھیں", "استكشف المكتبة"],
 
   // courses
@@ -38,8 +37,8 @@ export const HOME: readonly Entry[] = [
 
   // how it works
   ["Three steps to a certificate", "سند تک تین مراحل", "ثلاث خطوات نحو الشهادة"],
-  ["Pick your darja", "اپنا درجہ منتخب کریں", "اختر درجتك"],
-  ["Choose the board and year you study. The library and courses follow the syllabus for that year.", "وہ بورڈ اور سال منتخب کریں جس میں آپ پڑھ رہے ہیں۔ کتب خانہ اور کورسز اسی سال کے نصاب کے مطابق ہوں گے۔", "اختر الهيئة والسنة التي تدرس فيها. تتبع المكتبة والدورات منهج تلك السنة."],
+  ["Pick what to study", "پڑھنے کا موضوع منتخب کریں", "اختر ما تريد دراسته"],
+  ["Choose a course topic or, for the Darse Nizami, your board and darja. The library and courses follow your choice.", "کورس کا کوئی موضوع منتخب کریں، یا درسِ نظامی کے لیے اپنا بورڈ اور درجہ۔ کتب خانہ اور کورسز آپ کے انتخاب کے مطابق چلتے ہیں۔", "اختر موضوع دورة، أو اختر هيئتك ودرجتك إن كنت تدرس الدرس النظامي. وتتبع المكتبة والدورات اختيارك."],
   ["Learn at your pace", "اپنی رفتار سے سیکھیں", "تعلّم بالوتيرة التي تناسبك"],
   ["Watch lessons, read the book pages they point to, take the tests and keep your own notes.", "اسباق دیکھیں، ان میں بتائے گئے کتاب کے صفحات پڑھیں، امتحانات دیں اور اپنے نوٹس محفوظ رکھیں۔", "شاهد الدروس، واقرأ صفحات الكتب التي تشير إليها، وأدِّ الاختبارات، واحتفظ بملاحظاتك."],
   ["Finish and get certified", "مکمل کریں اور سند حاصل کریں", "أكمل وانل الشهادة"],
@@ -47,14 +46,26 @@ export const HOME: readonly Entry[] = [
 
   // academies band
   ["For madaris and academies", "مدارس اور اداروں کے لیے", "للمدارس والأكاديميات"],
-  ["Run your academy on one platform", "اپنا ادارہ ایک ہی پلیٹ فارم سے چلائیں", "أدِر أكاديميتك من منصة واحدة"],
+  ["Run your academy *on one platform.*", "اپنا ادارہ *ایک ہی پلیٹ فارم سے چلائیں۔*", "أدِر أكاديميتك *من منصة واحدة.*"],
+  ["See what academies get", "دیکھیں کہ اداروں کو کیا ملتا ہے", "اطّلع على ما تقدّمه المنصة للأكاديميات"],
+  ["Payment received", "ادائیگی موصول ہو گئی", "تم استلام الدفعة"],
   ["Your own courses, lessons and teachers", "آپ کے اپنے کورسز، اسباق اور اساتذہ", "دوراتك ودروسك ومعلّموك الخاصون"],
   ["Students and progress kept separate from every other academy", "طلبہ اور ان کی پیش رفت دوسرے تمام اداروں سے الگ محفوظ رہتی ہے", "يبقى الطلاب وتقدّمهم منفصلين عن كل الأكاديميات الأخرى"],
-  ["Books and notes with recorded distribution permission", "کتب اور نوٹس، جن کی تقسیم کی اجازت درج کی جاتی ہے", "كتب وملاحظات مع تسجيل إذن التوزيع"],
+  ["The library of books and notes beside your lessons", "آپ کے اسباق کے ساتھ کتابوں اور نوٹس کا کتب خانہ", "مكتبة الكتب والمذكرات إلى جانب دروسكم"],
   ["Teachers", "اساتذہ", "المعلّمون"],
   ["Students", "طلبہ", "الطلاب"],
   ["Payments", "ادائیگیاں", "المدفوعات"],
-  ["Visible only to your academy.", "صرف آپ کے ادارے کو نظر آتا ہے۔", "ظاهر لأكاديميتكم فقط."],
+  ["Search courses", "کورسز تلاش کریں", "ابحث في الدورات"],
+  ["New course", "نیا کورس", "دورة جديدة"],
+  ["Course", "کورس", "الدورة"],
+  ["Enrolled", "داخل طلبہ", "المسجّلون"],
+  ["Published", "شائع شدہ", "منشورة"],
+  ["Draft", "مسودہ", "مسودة"],
+  ["Visible only to your academy.","صرف آپ کے ادارے کو نظر آتا ہے۔", "ظاهر لأكاديميتكم فقط."],
+  ["Invite a teacher", "استاذ کو مدعو کریں", "دعوة معلّم"],
+  ["Add a student", "طالب علم شامل کریں", "إضافة طالب"],
+  ["Active", "فعال", "نشط"],
+  ["Pending", "زیرِ التوا", "قيد الانتظار"],
 
   // pricing
   ["Simple pricing", "سادہ قیمتیں", "أسعار بسيطة"],
@@ -75,7 +86,7 @@ export const HOME: readonly Entry[] = [
   ["Yes. Register your academy, and once approved you can add teachers, publish courses and run your students, separate from every other academy.", "جی ہاں۔ اپنا ادارہ رجسٹر کریں، منظوری کے بعد آپ اساتذہ شامل کر سکتے ہیں، کورسز شائع کر سکتے ہیں اور اپنے طلبہ کا انتظام کر سکتے ہیں، جو دوسرے تمام اداروں سے الگ رہتا ہے۔", "نعم. سجّل أكاديميتك، وبعد الموافقة يمكنك إضافة المعلّمين ونشر الدورات وإدارة طلابك بمعزل عن كل الأكاديميات الأخرى."],
 
   // closing call to action
-  ["Begin with your darja today. Free lessons need only an account.", "آج ہی اپنے درجے سے آغاز کریں۔ مفت اسباق کے لیے صرف ایک اکاؤنٹ درکار ہے۔", "ابدأ اليوم من درجتك. الدروس المجانية لا تحتاج إلا إلى حساب."],
+  ["Begin today, from the Qur'an or the Aalim course. Free lessons need only an account.", "آج ہی آغاز کریں، قرآن سے یا عالم کورس سے۔ مفت اسباق کے لیے صرف ایک اکاؤنٹ درکار ہے۔", "ابدأ اليوم، من القرآن أو من دورة العالِم. الدروس المجانية لا تحتاج إلا إلى حساب."],
 
   // kitab illustration
   ["Matn", "متن", "المتن"],
