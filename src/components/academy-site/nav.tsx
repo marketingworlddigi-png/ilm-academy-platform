@@ -18,6 +18,8 @@ export type NavData = {
   trialHref: string;
   enrollHref: string;
   loginHref: string;
+  /** The sign-in page for teachers: the same page, returning to My classes. */
+  teacherLoginHref: string;
   accountHref: string;
   profileHref: string;
   /** The language the sign-out form reports, so the server sends the student back to this site's home page. */
@@ -276,7 +278,7 @@ export function AcademyNav({ data }: { data: NavData }) {
 
       {/* Phones and tablets: one scrolling list */}
       {open === "menu" && (
-        <div id="menu-phone" onClick={closeOnLink} className="smart-scroll absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-b border-line bg-sheet shadow-[0_24px_40px_-24px_rgba(8,50,63,0.5)] xl:hidden">
+        <div id="menu-phone" onClick={closeOnLink} className="smart-scroll absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-b border-line bg-sheet shadow-[0_24px_40px_-24px_rgba(8,50,63,0.5)] xl:hidden">
           <div className="mx-auto max-w-6xl px-5 py-4">
             <details className="group border-b border-line" open>
               <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-lg font-semibold text-primary-dark [&::-webkit-details-marker]:hidden">
@@ -310,7 +312,10 @@ export function AcademyNav({ data }: { data: NavData }) {
                   <li>{signOutForm("", <button type="submit" className="flex w-full items-center gap-3 py-3 text-start text-[1.02rem] text-danger"><span className={tile}><AccountIcon kind="signout" /></span>Sign out</button>)}</li>
                 </>
               ) : (
-                <li><Link href={data.loginHref} className="block py-3 text-lg font-semibold text-primary-dark">Student login</Link></li>
+                <>
+                  <li><Link href={data.loginHref} className="block py-3 text-lg font-semibold text-primary-dark">Student login</Link></li>
+                  <li><Link href={data.teacherLoginHref} className="block py-3 text-lg font-semibold text-primary-dark">Teacher login</Link></li>
+                </>
               )}
             </ul>
             <div className="my-5 grid gap-3">

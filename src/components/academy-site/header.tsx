@@ -7,6 +7,10 @@ import { AUDIENCES } from "@/content/academy/audiences";
 import { PLACES } from "@/content/academy/places";
 import { defaultLocale } from "@/lib/i18n/config";
 import { AcademyNav, type NavData } from "./nav";
+import { LoginStrip } from "./login-strip";
+
+/** Teachers sign in on the same page as students and land on My classes. */
+export const TEACHER_LOGIN_HREF = "/login?next=%2Fmy-classes";
 
 /** The academy's own header: a plain bar with the name, the menus and the trial button. The platform header is not used on this site. */
 export function academyNavData(courses: Course[] = COURSES): NavData {
@@ -31,6 +35,7 @@ export function academyNavData(courses: Course[] = COURSES): NavData {
     trialHref: TRIAL_HREF,
     enrollHref: ENROLL_HREF,
     loginHref: "/login",
+    teacherLoginHref: TEACHER_LOGIN_HREF,
     accountHref: "/learn",
     profileHref: "/account",
     locale: defaultLocale,
@@ -40,14 +45,18 @@ export function academyNavData(courses: Course[] = COURSES): NavData {
 export async function AcademyHeader() {
   const courses = await siteCourses();
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/85">
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-5">
-        <Link href="/" aria-label={`${BRAND_NAME}, home`} className="shrink-0">
-          {/* The mark with "Al Hikma" over "QURAN ACADEMY". The stacked name is narrow, so it also leaves room for the trial button on a phone. */}
-          <AcademyLogo size={42} />
-        </Link>
-        <AcademyNav data={academyNavData(courses)} />
-      </div>
-    </header>
+    <>
+      {/* Before the sticky header, so it is the first thing on the page and scrolls away while the header stays. */}
+      <LoginStrip studentHref="/login" teacherHref={TEACHER_LOGIN_HREF} studentAreaHref="/learn" teacherAreaHref="/my-classes" />
+      <header className="sticky top-0 z-40 border-b border-line bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/85">
+        <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-5">
+          <Link href="/" aria-label={`${BRAND_NAME}, home`} className="shrink-0">
+            {/* The mark with "Al Hikma" over "QURAN ACADEMY". The stacked name is narrow, so it also leaves room for the trial button on a phone. */}
+            <AcademyLogo size={42} />
+          </Link>
+          <AcademyNav data={academyNavData(courses)} />
+        </div>
+      </header>
+    </>
   );
 }

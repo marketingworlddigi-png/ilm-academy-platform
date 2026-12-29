@@ -82,6 +82,24 @@ describe("the teacher sign-in wiring", () => {
     expect(footer).toContain("Teacher login");
   });
 
+  it("puts Student login and Teacher login in a bar above the header, and Teacher login in the phone menu", () => {
+    const strip = read("src/components/academy-site/login-strip.tsx");
+    expect(strip).toContain("Student login");
+    expect(strip).toContain("Teacher login");
+    expect(strip).toContain("Student area");
+    expect(strip).toContain("Teacher area");
+
+    const header = read("src/components/academy-site/header.tsx");
+    expect(header).toContain('TEACHER_LOGIN_HREF = "/login?next=%2Fmy-classes"');
+    expect(header).toContain("<LoginStrip");
+    // The bar comes before the sticky header, so the header still sticks while the bar scrolls away.
+    expect(header.indexOf("<LoginStrip")).toBeLessThan(header.indexOf('<header className="sticky'));
+
+    const nav = read("src/components/academy-site/nav.tsx");
+    expect(nav).toContain("data.teacherLoginHref");
+    expect(nav).toContain("Teacher login");
+  });
+
   it("sends a teacher to My classes after sign-in, and keeps teachers out of the staff home", () => {
     const landing = read("src/modules/academy-platform/landing.ts");
     expect(landing).toContain('role", "instructor"');
