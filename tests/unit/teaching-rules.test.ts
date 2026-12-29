@@ -82,15 +82,27 @@ describe("the teacher sign-in wiring", () => {
     expect(footer).toContain("Teacher login");
   });
 
-  it("gives both logins a band of their own at the top of the footer, as buttons, not as two plain list links", () => {
+  it("puts both logins at the very bottom of the footer, as buttons, not as two plain list links", () => {
     const footer = read("src/components/academy-site/footer.tsx");
     expect(footer).toContain("Student login");
     expect(footer).toContain('href="/login"');
-    // Each appears once, in the band, and the band comes before the link columns.
+    // Each appears once, after the link columns, in the last bar beside the copyright line.
     expect(footer.split("Student login").length - 1).toBe(1);
     expect(footer.split("Teacher login").length - 1).toBe(1);
-    expect(footer.indexOf("Student login")).toBeLessThan(footer.indexOf('aria-label="Courses"'));
+    expect(footer.indexOf("Student login")).toBeGreaterThan(footer.indexOf('aria-label="The academy"'));
+    expect(footer.indexOf("Student login")).toBeGreaterThan(footer.indexOf("All rights reserved."));
     expect(footer).toMatch(/min-h-11[^"]*bg-gold[^"]*">\s*<LoginIcon kind="student"/);
+    // The old banner above the link columns is gone.
+    expect(footer).not.toContain("Already learning or teaching with us?");
+  });
+
+  it("shows the contact email in the bar above the header, only when an email is set", () => {
+    const header = read("src/components/academy-site/header.tsx");
+    const strip = read("src/components/academy-site/login-strip.tsx");
+    expect(header).toContain("email={contact().email}");
+    expect(strip).toContain("email?: string | null");
+    expect(strip).toContain("{email && (");
+    expect(strip).toContain("href={`mailto:${email}`}");
   });
 
   it("puts Student login and Teacher login in a bar above the header, and Teacher login in the phone menu", () => {
