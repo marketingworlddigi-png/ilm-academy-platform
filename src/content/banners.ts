@@ -20,6 +20,8 @@ export type Photo = {
   licence: string;
   /** Commons file page: author, licence and original upload. */
   source: string;
+  /** Artwork drawn for this site: it has no Commons page, so it is left out of the credits lists and never offered as a course photo. */
+  own?: true;
 };
 
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
@@ -52,6 +54,8 @@ export const PHOTOS = {
   masjidAnNabawi: { slug: "masjid-an-nabawi", w: 1920, h: 1200, bg: "#666b76", pos: "49% 50%", win: "49% 50%", caption: msg("Al-Masjid an-Nabawi, Madinah"), author: "Wurzelgnohm", licence: "CC0", source: commons("MasjidNabawi.jpg") },
   wuduFountain: { slug: "wudu-fountain", w: 1920, h: 1280, bg: "#807d6b", pos: "50% 55%", win: "50% 55%", caption: msg("Ablution fountain with taps, Jerusalem"), author: "Mark A. Wilson", licence: "Public domain", source: commons("TM_washing.JPG") },
   mihrab: { slug: "mihrab-isfahan", w: 1920, h: 1280, bg: "#5f6a6d", pos: "50% 45%", win: "50% 45%", caption: msg("Tiled mihrab (prayer niche), Iran"), author: "The Metropolitan Museum of Art", licence: "CC0", source: commons("Mihrab_(Prayer_Niche)_MET_DP235035.jpg") },
+  prayerInCairo: { slug: "prayer-in-cairo-gerome", w: 1920, h: 1164, bg: "#897e5d", pos: "50% 50%", win: "42% 50%", caption: msg("Prayer in Cairo, painting by Jean-Léon Gérôme, 1865"), author: "Jean-Léon Gérôme", licence: "Public domain", source: commons("Prayer_in_Cairo_1865.jpg") },
+  arbaeenLettering: { slug: "arbaeen-lettering", w: 1920, h: 1280, bg: "#154f3a", pos: "50% 50%", win: "50% 50%", caption: msg("Arabic lettering drawn for this site"), author: "", licence: "Drawn for this site", source: "", own: true },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -67,7 +71,7 @@ export const CHILDREN_PHOTOS: readonly PhotoKey[] = ["childrenLesson", "children
  * courses). They are never picked at random as the backdrop of another page, so the Kaaba, the Prophet's Mosque, an ablution fountain or a
  * prayer niche does not turn up behind fees or privacy.
  */
-export const SUBJECT_PHOTOS: readonly PhotoKey[] = ["masjidAlHaram", "masjidAnNabawi", "wuduFountain", "mihrab"];
+export const SUBJECT_PHOTOS: readonly PhotoKey[] = ["masjidAlHaram", "masjidAnNabawi", "wuduFountain", "mihrab", "prayerInCairo", "arbaeenLettering"];
 
 export type SlideDef = {
   photo: PhotoKey;

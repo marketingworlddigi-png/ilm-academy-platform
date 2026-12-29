@@ -59,6 +59,8 @@ describe("photographs", () => {
   it("credits every photograph with a licence, and a name where the licence asks for one", () => {
     for (const [key, p] of Object.entries(PHOTOS)) {
       expect(p.licence, key).not.toBe("");
+      // Artwork drawn for the site has no Commons page; everything else must point to one.
+      if ("own" in p) { expect(p.source, key).toBe(""); continue; }
       expect(p.source, key).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       if (/^CC BY/.test(p.licence)) {
         expect(p.author, `${key} needs the photographer named`).not.toBe("");

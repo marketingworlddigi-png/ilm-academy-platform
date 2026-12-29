@@ -239,7 +239,7 @@ export const COURSES: Course[] = [
     next: ["salah", "essentials-of-islam"],
   },
   {
-    slug: "forty-hadith", group: "memorizing", name: "Forty Hadith", ar: "الحديث", kids: true, adults: true, sisters: true, newMuslims: false,
+    slug: "forty-hadith", group: "memorizing", name: "Forty Hadith", ar: "الأربعون", kids: true, adults: true, sisters: true, newMuslims: false,
     intent: "forty hadith course for kids",
     title: "Forty Hadith course",
     seoTitle: "Forty Hadith for Kids and Adults: Memorize with Meaning, Online",

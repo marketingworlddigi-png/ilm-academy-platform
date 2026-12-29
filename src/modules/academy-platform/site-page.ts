@@ -13,7 +13,7 @@ import { GROUP_PHOTO } from "@/content/academy/posters";
  */
 
 /** The photographs a course may wear. The children's photographs are kept for the home page and the enrol pages. */
-export const SITE_PHOTO_KEYS = (Object.keys(PHOTOS) as PhotoKey[]).filter((k) => !CHILDREN_PHOTOS.includes(k));
+export const SITE_PHOTO_KEYS = (Object.keys(PHOTOS) as PhotoKey[]).filter((k) => !CHILDREN_PHOTOS.includes(k) && !("own" in PHOTOS[k]));
 
 const GROUPS = GROUP_ORDER as [GroupId, ...GroupId[]];
 const text = (max: number) => z.string().trim().max(max);

@@ -14,7 +14,7 @@ const TONES: Tone[] = ["teal", "gold", "rose", "plum"];
 
 /** The credits for every photograph in PHOTOS, which is what the home page, the course posters and the page headers draw from. A new photograph goes into banners.ts and appears here. */
 export function AcademyPhotoCredits() {
-  const photos = (Object.keys(PHOTOS) as PhotoKey[]).map((key) => ({ key, p: PHOTOS[key] }));
+  const photos = (Object.keys(PHOTOS) as PhotoKey[]).filter((key) => !("own" in PHOTOS[key])).map((key) => ({ key, p: PHOTOS[key] }));
   return (
     <>
       <Top
@@ -37,7 +37,8 @@ export function AcademyPhotoCredits() {
             </p>
             <p className="mt-4 text-lg leading-[1.8] text-ink">
               The three drawings beside the photograph at the top of the home page were made for this site. They show a live lesson, one
-              lesson time in three time zones and a lesson note, and nobody in them is a real student or teacher.
+              lesson time in three time zones and a lesson note, and nobody in them is a real student or teacher. The Arabic lettering
+              on the Forty Hadith course was drawn for this site too.
             </p>
           </div>
           <Callout icon={<InfoIcon className="h-5 w-5" />} tone="gold" title="What we changed">

@@ -32,7 +32,7 @@ export default async function PhotoCreditsPage({ params }: PageProps<"/[locale]/
   if (!isLocale(locale)) notFound();
   if (isAcademyMode()) return <AcademyPhotoCredits />;
   const t = getT(locale);
-  const photos = Object.values(PHOTOS);
+  const photos = Object.values(PHOTOS).filter((p) => !("own" in p));
   return (
     <main>
       <JsonLd data={webPageLd({ locale, path: "/photo-credits", type: "WebPage", name: t("Photo credits: who took the pictures on Ilm Academy"), description: t("The photographer, licence and original Wikimedia Commons page for every photograph shown on Ilm Academy.") })} />

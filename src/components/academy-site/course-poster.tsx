@@ -22,7 +22,8 @@ function Poster({ c, eager }: { c: Course; eager: boolean }) {
   const tone = GROUP_TONE[c.group];
   return (
     <div aria-hidden="true" className="pthumb" style={{ "--p1": tone.mid, "--p2": tone.deep, "--k": titleSize(c.name.length), backgroundColor: photo.bg } as CSSProperties}>
-      <img src={`/images/banners/${photo.slug}-960.webp`} alt="" width={photo.w} height={photo.h} loading={eager ? "eager" : "lazy"} decoding="async" className="pthumb-photo" style={{ objectPosition: poster.pos }} />
+      {/* Artwork drawn for the site is lettering of its own, so the card, which draws the Arabic word itself, shows only the toned background. */}
+      {!("own" in photo) && <img src={`/images/banners/${photo.slug}-960.webp`} alt="" width={photo.w} height={photo.h} loading={eager ? "eager" : "lazy"} decoding="async" className="pthumb-photo" style={{ objectPosition: poster.pos }} />}
       <span className="pthumb-wash" />
       <span className="pthumb-lattice" />
       {c.ar && <span lang="ar" dir="rtl" className="pthumb-ar arabic-title">{c.ar}</span>}
