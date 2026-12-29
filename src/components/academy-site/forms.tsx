@@ -181,7 +181,7 @@ function AgeField({ many }: { many: boolean }) {
   );
 }
 
-function TrialInner({ defaultCourse, intent, again, courses, referral }: { defaultCourse?: string; intent: Intent; again: () => void; courses: CourseChoice[]; referral?: string }) {
+function TrialInner({ defaultCourse, intent, again, courses, referral, showReferral }: { defaultCourse?: string; intent: Intent; again: () => void; courses: CourseChoice[]; referral?: string; showReferral: boolean }) {
   const enrolling = intent === "enroll";
   const [state, run, pending] = useActionState(requestTrial, TRIAL_IDLE);
   const opened = useOpenedAt();
@@ -299,12 +299,14 @@ function TrialInner({ defaultCourse, intent, again, courses, referral }: { defau
         <textarea className={`${field} min-h-24 resize-y`} name="note" maxLength={400} rows={3} placeholder="A learning difficulty, a sibling who will join, a goal such as finishing the Quran by Ramadan" />
       </label>
 
-      <details className="rounded-xl border border-line bg-white/60 px-4 py-3" open={Boolean(referral)}>
-        <summary className="cursor-pointer text-[0.95rem] font-semibold text-primary-dark">Have a referral code?</summary>
-        <label className={`${label} mt-3 block`}>Referral code <span className="font-normal text-muted">(optional)</span>
-          <input className={`${field} uppercase tracking-widest`} dir="ltr" name="ref" maxLength={20} autoComplete="off" defaultValue={referral} placeholder="Given to you by a family who learns with us" />
-        </label>
-      </details>
+      {showReferral && (
+        <details className="rounded-xl border border-line bg-white/60 px-4 py-3" open={Boolean(referral)}>
+          <summary className="cursor-pointer text-[0.95rem] font-semibold text-primary-dark">Have a referral code?</summary>
+          <label className={`${label} mt-3 block`}>Referral code <span className="font-normal text-muted">(optional)</span>
+            <input className={`${field} uppercase tracking-widest`} dir="ltr" name="ref" maxLength={20} autoComplete="off" defaultValue={referral} placeholder="Given to you by a family who learns with us" />
+          </label>
+        </details>
+      )}
 
       <label className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-ink">
         <input type="checkbox" name="consent" value="yes" required className="mt-1 h-5 w-5 shrink-0 accent-primary" />
@@ -321,9 +323,9 @@ function TrialInner({ defaultCourse, intent, again, courses, referral }: { defau
 }
 
 /** The free-trial request, or (intent "enroll") the request to enroll. Remounts when the visitor chooses to send another. */
-export function TrialForm({ defaultCourse, intent = "trial", courses = COURSES, referral }: { defaultCourse?: string; intent?: Intent; courses?: CourseChoice[]; referral?: string }) {
+export function TrialForm({ defaultCourse, intent = "trial", courses = COURSES, referral, showReferral = true }: { defaultCourse?: string; intent?: Intent; courses?: CourseChoice[]; referral?: string; showReferral?: boolean }) {
   const [round, setRound] = useState(0);
-  return <TrialInner key={round} defaultCourse={defaultCourse} intent={intent} courses={courses} referral={referral} again={() => setRound((n) => n + 1)} />;
+  return <TrialInner key={round} defaultCourse={defaultCourse} intent={intent} courses={courses} referral={referral} showReferral={showReferral} again={() => setRound((n) => n + 1)} />;
 }
 
 function ContactInner({ again }: { again: () => void }) {

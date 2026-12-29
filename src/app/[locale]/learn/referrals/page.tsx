@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/t";
 import { fmtDate } from "@/lib/i18n/format";
 import { requireUser } from "@/lib/auth/session";
 import { Badge, Card, EmptyState } from "@/components/ui";
+import { ReferralShare } from "@/components/referral-share";
 import { getMyAcademies } from "@/modules/academy-platform/student";
 import { getMyCredits, getMyReferralCode, getMyReferrals, getReferralProgram, referralLink, type MyCredit, type MyReferral } from "@/modules/academy-platform/referrals";
 
@@ -67,6 +68,11 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
                 <p dir="ltr" className="mt-2 select-all text-3xl font-bold tracking-[0.2em] sm:text-4xl">{code}</p>
                 <h3 className="mt-5 text-sm font-bold uppercase tracking-wider text-primary">{t("Your link")}</h3>
                 <p dir="ltr" className="mt-2 select-all break-all rounded-lg bg-paper-2 px-3 py-2 text-sm">{link}</p>
+                <ReferralShare
+                  link={link}
+                  message={t("I study with {academy}. You can ask for a free trial class here:", { academy: a.name })}
+                  labels={{ whatsapp: t("Share on WhatsApp"), email: t("Send by email"), copy: t("Copy link"), copied: t("Link copied"), subject: t("A free trial class you may like") }}
+                />
                 <p className="mt-3 text-sm text-ink-soft">{t("Share the link, or give the code to the family. They can type it in the box on the free trial form.")}</p>
               </Card>
 

@@ -82,6 +82,17 @@ describe("the teacher sign-in wiring", () => {
     expect(footer).toContain("Teacher login");
   });
 
+  it("gives both logins a band of their own at the top of the footer, as buttons, not as two plain list links", () => {
+    const footer = read("src/components/academy-site/footer.tsx");
+    expect(footer).toContain("Student login");
+    expect(footer).toContain('href="/login"');
+    // Each appears once, in the band, and the band comes before the link columns.
+    expect(footer.split("Student login").length - 1).toBe(1);
+    expect(footer.split("Teacher login").length - 1).toBe(1);
+    expect(footer.indexOf("Student login")).toBeLessThan(footer.indexOf('aria-label="Courses"'));
+    expect(footer).toMatch(/min-h-11[^"]*bg-gold[^"]*">\s*<LoginIcon kind="student"/);
+  });
+
   it("puts Student login and Teacher login in a bar above the header, and Teacher login in the phone menu", () => {
     const strip = read("src/components/academy-site/login-strip.tsx");
     expect(strip).toContain("Student login");

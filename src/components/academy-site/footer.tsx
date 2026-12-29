@@ -7,6 +7,9 @@ import { AUDIENCES } from "@/content/academy/audiences";
 import { PLACES } from "@/content/academy/places";
 import { POLICIES } from "@/content/academy/policies";
 import { PHOTO_CREDITS_SHOWN } from "@/lib/site-routes";
+import { REFER_HREF } from "@/content/academy/refer";
+import { ReferralFooterLink } from "./referral-footer-link";
+import { LoginIcon } from "./login-icon";
 
 const POLICY_LABEL: Record<string, string> = { safeguarding: "Child safety", privacy: "Privacy", terms: "Terms", refunds: "Refunds" };
 const AUDIENCE_LABEL: Record<string, string> = { kids: "kids", adults: "adults", sisters: "sisters", "new-muslims": "new Muslims" };
@@ -22,6 +25,24 @@ export function AcademyFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="khatam relative overflow-hidden text-white">
+      <div className="relative border-b border-white/10 bg-white/[0.05]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-lg font-bold leading-snug">Already learning or teaching with us?</p>
+            <p className="mt-0.5 text-sm text-white/70">Go straight to your classes, fees and lessons.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
+            <Link href="/login" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-gold px-5 py-2.5 text-sm font-bold text-ink transition-shadow hover:shadow-[0_0_0_4px_rgba(245,166,35,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <LoginIcon kind="student" />
+              Student login
+            </Link>
+            <Link href="/login?next=%2Fmy-classes" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-white/55 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <LoginIcon kind="teacher" />
+              Teacher login
+            </Link>
+          </div>
+        </div>
+      </div>
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.25fr_1fr]">
         <div>
           <span className="flex items-center gap-2.5">
@@ -71,9 +92,8 @@ export function AcademyFooter() {
             <li><Link href="/about" className={a}>About us</Link></li>
             <li><Link href="/faq" className={a}>Questions and answers</Link></li>
             <li><Link href="/guides" className={a}>Guides</Link></li>
+            <ReferralFooterLink href={REFER_HREF} className={a} />
             <li><Link href="/contact" className={a}>Contact</Link></li>
-            <li><Link href="/login" className={a}>Student login</Link></li>
-            <li><Link href="/login?next=%2Fmy-classes" className={a}>Teacher login</Link></li>
           </ul>
         </nav>
       </div>

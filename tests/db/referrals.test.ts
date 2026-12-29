@@ -405,3 +405,60 @@ describe("a failure in the reward never stops a payment", () => {
     expect(await credits(fam6)).toEqual([]);
   });
 });
+
+// Migration 59: the public website asks whether the owner's program is on. Only the owner's own academy (is_house) counts, only while it is
+// active, and the percentage is never returned while the program is off.
+describe("what the public website may ask", () => {
+  const ask59 = async (user: string | null = null) => (await q(user, `select site_referral_program() r`))[0].r as { enabled: boolean; percent?: number };
+
+  it("says off when no academy is the owner's own, even if another academy has the program on", async () => {
+    await enable(true, 30);
+    expect(await ask59()).toEqual({ enabled: false });
+  });
+
+  it("anyone may ask, signed in or not, and gets the same answer", async () => {
+    await su(`update academies set is_house = true where id=$1`, [academy]);
+    const anon = await ask59();
+    expect(await ask59(bystander)).toEqual(anon);
+    expect(await ask59(owner)).toEqual(anon);
+  });
+
+  it("says on, with the owner's percentage, while the owner's academy has the program on", async () => {
+    await enable(true, 30);
+    expect(await ask59()).toEqual({ enabled: true, percent: 30 });
+    await enable(true, 15);
+    expect(await ask59()).toEqual({ enabled: true, percent: 15 });
+  });
+
+  it("says off and leaves out the percentage when the program is switched off", async () => {
+    await enable(false, 15);
+    const r = await ask59();
+    expect(r).toEqual({ enabled: false });
+    expect(Object.keys(r)).toEqual(["enabled"]);
+  });
+
+  it("says off when the owner has never saved settings", async () => {
+    await su(`delete from referral_settings where academy_id=$1`, [academy]);
+    expect(await ask59()).toEqual({ enabled: false });
+  });
+
+  it("says off while the owner's academy is not active, and when it is removed", async () => {
+    await enable(true, 20);
+    await su(`update academies set status='suspended' where id=$1`, [academy]);
+    expect(await ask59()).toEqual({ enabled: false });
+    await su(`update academies set status='active' where id=$1`, [academy]);
+    expect(await ask59()).toEqual({ enabled: true, percent: 20 });
+    await su(`update academies set deleted_at=now() where id=$1`, [academy]);
+    expect(await ask59()).toEqual({ enabled: false });
+    await su(`update academies set deleted_at=null where id=$1`, [academy]);
+  });
+
+  it("is callable by visitors and signed-in people only, and opens no table", async () => {
+    const g = await su(`select has_function_privilege('anon','public.site_referral_program()','execute') a, has_function_privilege('authenticated','public.site_referral_program()','execute') b`);
+    expect(g[0]).toEqual({ a: true, b: true });
+    for (const t of ["referral_settings", "referral_codes", "referrals", "referral_credits"]) {
+      expect(await msg(q(null, `select * from ${t}`))).toMatch(/permission denied/i);
+    }
+    await su(`update academies set is_house = false where id=$1`, [academy]);
+  });
+});

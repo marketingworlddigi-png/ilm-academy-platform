@@ -102,7 +102,7 @@ export function buildSitemapPaths(src: SitemapSource): SitemapEntry[] {
 }
 
 /** Every public page of the academy site, once. The platform sections are not here: they are switched off. */
-export function buildAcademySitemap(courses: { slug: string }[] = COURSES): SitemapEntry[] {
+export function buildAcademySitemap(courses: { slug: string }[] = COURSES, options: { referral?: boolean } = {}): SitemapEntry[] {
   const paths = [
     "/", "/courses", ...courses.map((c) => `/courses/${c.slug}`),
     ...AUDIENCES.map((a) => `/for/${a.slug}`),
@@ -110,6 +110,8 @@ export function buildAcademySitemap(courses: { slug: string }[] = COURSES): Site
     "/fees", "/free-trial", "/enroll", "/teachers", "/how-it-works", "/about", "/faq", "/contact",
     "/guides", ...ACADEMY_GUIDES.map((g) => `/guides/${g.slug}`),
     ...POLICIES.map((p) => `/${p.slug}`),
+    // The Refer a family page exists only while the owner has the program on; off, it answers "not found" and must not be listed.
+    ...(options.referral ? ["/refer-a-family"] : []),
   ];
   return paths.map((path) => ({ path, lastModified: UPDATED }));
 }

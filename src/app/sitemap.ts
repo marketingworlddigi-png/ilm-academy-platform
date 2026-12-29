@@ -3,6 +3,8 @@ import { absoluteUrl } from "@/lib/site";
 import { buildAcademySitemap, buildSitemapPaths, sitemapMode } from "@/lib/seo";
 import { createPublicClient } from "@/lib/supabase/public";
 import { siteCoursesForRoute } from "@/lib/site-courses-live";
+import { siteReferralForRoute } from "@/lib/site-referral-live";
+import { referralIsOn } from "@/modules/academy-platform/site-referral";
 
 export const revalidate = 3600;
 
@@ -11,7 +13,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The academy site lists its own pages and asks the database for nothing, but only after the owner has launched (ALLOW_INDEXING=1 with a
   // real site address, see site-mode.ts). The platform sections are listed only if the owner has switched on platform indexing; until then empty.
   const mode = sitemapMode();
-  if (mode === "academy") return buildAcademySitemap(await siteCoursesForRoute()).map((e) => ({ url: absoluteUrl(e.path), lastModified: e.lastModified }));
+  if (mode === "academy") {
+    const [courses, program] = await Promise.all([siteCoursesForRoute(), siteReferralForRoute()]);
+    return buildAcademySitemap(courses, { referral: referralIsOn(program) }).map((e) => ({ url: absoluteUrl(e.path), lastModified: e.lastModified }));
+  }
   if (mode === "none") return [];
   const db = createPublicClient();
   const [boards, levels, links, books, courses] = await Promise.all([

@@ -441,6 +441,15 @@ select
 - **If it is not run yet.** The website keeps working; the Referrals pages show a short "not available yet" note and the trial form's optional code field is ignored.
 - Paste file: `supabase/combined-migrations-58.sql`. Safe to run twice.
 
+### Migration 59: the public website can ask whether referrals are on
+
+- **What it adds.** One function, `site_referral_program()`, that anyone (signed in or not) may call. It answers `{"enabled": true, "percent": 20}` when the owner's own academy (the one marked `is_house`, while active) has the referral program on, and `{"enabled": false}` in every other case. No table, row or existing permission changes.
+- **Why.** The public "Refer a family" page, its footer link and the optional code box on the free trial form must show only while the owner has switched the program on. Visitors are not signed in and the referral tables are locked, so the website cannot read the setting directly.
+- **What it never shows.** The percentage is never returned while the program is off, and no code, name or count of any family is returned.
+- **Who may run it.** The owner, in the Supabase SQL editor.
+- **If it is not run yet.** The website keeps working: the "Refer a family" page and its footer link stay hidden, and the trial form's code box stays visible (the website cannot tell yet whether the program is off).
+- Paste file: `supabase/combined-migrations-59.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui";
 import { ENROLL_HREF, TRIAL_HREF, contact } from "@/content/academy/brand";
 import { COURSES } from "@/content/academy/courses";
 import { siteCourses } from "@/lib/site-courses-live";
+import { siteReferral } from "@/lib/site-referral-live";
+import { referralBoxHidden } from "@/modules/academy-platform/site-referral";
 import { ALL_FAQ, FAQ_GROUPS } from "@/content/academy/faq";
 import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TERMS, TERM_PLAN, TRIAL, money, price, termMonthly, termSaving, termTotal } from "@/content/academy/fees";
 import { COMPARE } from "@/content/academy/compare";
@@ -163,7 +165,8 @@ export const TRIAL_META = {
 };
 
 export async function FreeTrialPage({ course, referral }: { course?: string; referral?: string }) {
-  const courses = await siteCourses();
+  const [courses, program] = await Promise.all([siteCourses(), siteReferral()]);
+  const showReferral = !referralBoxHidden(program);
   const known = courses.some((c) => c.slug === course) ? course : undefined;
   return (
     <>
@@ -191,7 +194,7 @@ export async function FreeTrialPage({ course, referral }: { course?: string; ref
             <p className="mt-8 text-sm text-muted">Prefer to ask a question first? <Link className="font-semibold text-primary underline underline-offset-4" href="/contact">Write to us</Link>.</p>
           </div>
           <FormCard title="Tell us who is learning" lead="We reply with a lesson time in your time zone and the name of the teacher.">
-            <TrialForm defaultCourse={known} courses={courses} referral={referral} />
+            <TrialForm defaultCourse={known} courses={courses} referral={showReferral ? referral : undefined} showReferral={showReferral} />
           </FormCard>
         </div>
       </Section>
@@ -213,7 +216,8 @@ const ENROLL_STEPS = [
 ];
 
 export async function EnrollPage({ course, referral }: { course?: string; referral?: string }) {
-  const courses = await siteCourses();
+  const [courses, program] = await Promise.all([siteCourses(), siteReferral()]);
+  const showReferral = !referralBoxHidden(program);
   const known = courses.some((c) => c.slug === course) ? course : undefined;
   return (
     <>
@@ -243,7 +247,7 @@ export async function EnrollPage({ course, referral }: { course?: string; referr
             </p>
           </div>
           <FormCard title="Tell us who is enrolling" lead="We reply with a plan, the fee and the first class times.">
-            <TrialForm defaultCourse={known} intent="enroll" courses={courses} referral={referral} />
+            <TrialForm defaultCourse={known} intent="enroll" courses={courses} referral={showReferral ? referral : undefined} showReferral={showReferral} />
           </FormCard>
         </div>
       </Section>
