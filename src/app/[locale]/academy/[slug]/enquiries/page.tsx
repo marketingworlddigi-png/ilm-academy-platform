@@ -5,10 +5,11 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Empty, Page, PageHead, Panel, Pill, Stat } from "@/components/dash/ui";
 import { Icon } from "@/components/dash/icons";
-import { can, isHouseAcademy, requireScope } from "@/modules/academy-platform/data";
+import { can, getStudents, isHouseAcademy, requireScope } from "@/modules/academy-platform/data";
 import { getEnquiryInbox } from "@/modules/academy-platform/engagement";
 import { ENQUIRY_KINDS, ENQUIRY_KIND_LABEL, enquiryBody, enquiryKind, type EnquiryKind, type EnquiryRow } from "@/modules/academy-platform/engagement-labels";
 import { ago, currentTime, fmtDay, whatsappLink } from "@/modules/academy-platform/format";
+import { sameName } from "@/modules/academy-platform/student-add";
 import { deleteEnquiryStaff, handleEnquiry } from "../../../academy-engagement-actions";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,13 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
   }
 
   const now = currentTime();
+  // A request that already became a student says so, instead of offering the button again. It is matched on the email address AND the
+  // name, because one email can now carry several people (a family): only the person with this request's name is "this request".
+  const students = canAdd ? await getStudents(academy.id) : null;
+  const isStudent = (r: EnquiryRow) => {
+    const email = r.email?.trim().toLowerCase();
+    return !!email && (students ?? []).some((s) => s.status !== "removed" && (s.email ?? "").toLowerCase() === email && sameName(s.full_name, r.full_name));
+  };
   const allWaiting = rows.filter((r) => r.status === "new");
   const allDone = rows.filter((r) => r.status === "handled");
   const oldest = allWaiting.length ? allWaiting[0].created_at : null;
@@ -67,7 +75,9 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
         {wa && <a className={link} href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="size-4" />WhatsApp</a>}
         {r.phone && <a className={link} href={`tel:${phone}`}><span dir="ltr" className="tabular-nums">{r.phone}</span></a>}
         {r.email && <a className={link} href={`mailto:${r.email}`}><Icon name="mail" className="size-4" /><span dir="ltr">{r.email}</span></a>}
-        {canAdd && <Link className={link} href={p(`/students/new?request=${r.id}`)}><Icon name="plus" className="size-4" />Add as student</Link>}
+        {canAdd && (isStudent(r)
+          ? <Pill tone="ok">Already a student</Pill>
+          : <Link className={link} href={p(`/students/new?request=${r.id}`)}><Icon name="plus" className="size-4" />Add as student</Link>)}
       </div>
     );
   };
