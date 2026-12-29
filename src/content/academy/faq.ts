@@ -2,7 +2,7 @@
  * Questions families ask before booking. Each answer opens with the answer itself, in one or two sentences, because that is the
  * part search engines and AI assistants quote. Nothing here names a school of thought; that conversation happens when a family asks.
  */
-import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
+import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TERMS, TERM_REFUND } from "./fees";
 
 export type QA = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: QA[] };
@@ -41,7 +41,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
     id: "money", title: "Fees and payment",
     items: [
       { q: "How much do lessons cost?", a: "Fees depend on the number of lessons a week and whether the lesson is one-to-one or in a group. The Fees page lists every price in US dollars, British pounds, Canadian dollars, euros and Australian dollars." },
-      { q: "Is there a contract?", a: "No. Fees are monthly and you can stop at any time." },
+      { q: "Is there a contract?", a: "No. Fees are monthly and you can stop at any time. A child can also pay for six or twelve months at once at a lower price, and even then the lessons you paid for and did not take are refunded." },
+      { q: "Is there a discount for paying six months or a year at once?", a: `Yes, for children. Six months paid at once is ${TERMS[0].percentOff}% off the monthly price and twelve months is ${TERMS[1].percentOff}% off, which is about two months free. You pay once, the price stays the same for the whole term, and nothing renews on its own. We put the plan and the total in writing before you pay.` },
+      { q: "Can I get a refund on a six-month or yearly plan?", a: TERM_REFUND },
+      { q: "What happens when a six-month or yearly plan ends?", a: "Nothing renews on its own. We write to you a month before the term ends, and you can choose another term, go back to paying monthly, or stop." },
+      { q: "Can we pause lessons for Eid, travel or exams on a term plan?", a: `Yes. A six-month plan can be held for up to ${TERMS[0].pauseWeeks} weeks and a yearly plan for up to ${TERMS[1].pauseWeeks} weeks. The term is extended by the same time, so no lessons are lost.` },
       { q: "Is there a discount for brothers and sisters?", a: `Yes: ${SIBLING_DISCOUNT}% off each additional child who learns with us.` },
       { q: "What is the refund policy?", a: `${REFUND.lines[0]} ${REFUND.lines[1]} ${REFUND.lines[3]}` },
       { q: "How do I pay?", a: "We confirm the plan and the price in writing when you enquire. If you decide to carry on after the trial, we send the payment details by email. You can pay by Payoneer or by international bank transfer from your own bank. Write \"Tuition fee\" and the student's name on the payment, then send us the receipt and we confirm it. We do not take PayPal or card payments. You do not pay anything for the trial." },

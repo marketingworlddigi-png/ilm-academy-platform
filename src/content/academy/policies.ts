@@ -8,7 +8,7 @@
  * The owner approved the refund and cancellation wording on 2026-12-22 (one-week refund window, cancelled-lessons line). That is
  * the owner's approval of the terms, not a lawyer's review, so the lawyer reading above is still outstanding.
  */
-import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT } from "./fees";
+import { GROUP_MAX, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TERM_REFUND } from "./fees";
 
 export type Block = { h: string; p?: string; list?: string[] };
 export type Policy = {
@@ -154,6 +154,7 @@ export const POLICIES: Policy[] = [
       },
       { h: `Within ${REFUND.window} of your first payment`, p: REFUND.lines[0] },
       { h: "After the first week", p: REFUND.lines[1] },
+      { h: "Six-month and yearly plans", p: TERM_REFUND },
       { h: "Lessons cancelled", p: REFUND.lines[2] },
       { h: "Where the law gives you longer", p: REFUND.lines[3] },
       {

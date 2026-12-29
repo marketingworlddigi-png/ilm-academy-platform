@@ -23,6 +23,10 @@ export const BANNERS: readonly Entry[] = [
 
   // Photo captions
   ["Ulugh Beg Madrasa, Samarkand", "الغ بیگ مدرسہ، سمرقند", "مدرسة أولوغ بيك، سمرقند"],
+  ["Masjid al-Haram, Makkah", "مسجد الحرام، مکہ مکرمہ", "المسجد الحرام، مكة المكرمة"],
+  ["Al-Masjid an-Nabawi, Madinah", "مسجد نبوی، مدینہ منورہ", "المسجد النبوي، المدينة المنورة"],
+  ["Ablution fountain with taps, Jerusalem", "نلکوں والا وضو کا فوارہ، بیت المقدس", "نافورة وضوء بصنابير، القدس"],
+  ["Tiled mihrab (prayer niche), Iran", "کاشی کاری والا محراب (نماز کا طاق)، ایران", "محراب مزخرف بالقاشاني (تجويف الصلاة)، إيران"],
   ["Qur'an manuscript from Iran, 1697", "ایران کا قرآنی مخطوطہ، 1697ء", "مخطوطة قرآنية من إيران، 1697م"],
   ["Wazir Khan Mosque, Lahore", "مسجد وزیر خان، لاہور", "مسجد وزير خان، لاهور"],
   ["A tafsir manuscript, 1700", "تفسیر کا ایک مخطوطہ، 1700ء", "مخطوطة تفسير، 1700م"],

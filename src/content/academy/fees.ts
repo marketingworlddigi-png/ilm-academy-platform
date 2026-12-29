@@ -68,6 +68,53 @@ export const LESSON_MINUTES = 30;
 /** A longer lesson, for a course that needs more time or when a family asks. The standard stays 30 minutes on every card and tag; a longer lesson is priced in proportion. */
 export const LONGER_LESSON_MINUTES = 45;
 
+/**
+ * Six-month and yearly plans for children. DRAFT figures like everything in this file; the owner confirms or changes them here.
+ * A family pays for the whole term in one payment and the monthly price drops. Comparable academies take roughly 4 to 10 percent off a
+ * six-month term and 10 to 20 percent off a year (checked 2026-12-29), so 10 and 17 sit in the middle; 17 percent is "pay for ten months,
+ * learn for twelve". Nothing renews on its own, and a stopped term is refunded at the price paid, so the discount is never taken back.
+ */
+export const TERMS = [
+  { id: "six", months: 6, percentOff: 10, pauseWeeks: 2 },
+  { id: "year", months: 12, percentOff: 17, pauseWeeks: 4 },
+] as const;
+export type Term = (typeof TERMS)[number];
+export type TermId = Term["id"];
+
+/** The whole term in one payment, worked out from the plain monthly price and rounded to a whole unit like every other price. */
+export function termTotal(monthly: number, t: Term): number {
+  return Math.round((monthly * t.months * (100 - t.percentOff)) / 100);
+}
+/** What one month of the term works out to. */
+export function termMonthly(monthly: number, t: Term): number {
+  return Math.round(termTotal(monthly, t) / t.months);
+}
+/** Money kept against paying month by month. */
+export function termSaving(monthly: number, t: Term): number {
+  return monthly * t.months - termTotal(monthly, t);
+}
+
+/** How a stopped term is refunded. The refund page and the questions read this line so they cannot disagree. */
+export const TERM_REFUND =
+  "If you stop part-way through a six-month or yearly plan, the lessons you paid for and did not take are refunded at the price you paid, not at the monthly price, so there is no catch in choosing a longer plan. The first-week refund covers the whole payment.";
+
+export const TERM_PLAN = {
+  eyebrow: "For children",
+  title: "Six-month and yearly plans",
+  lead: "A child who reads every week gets further than one who stops and starts. If your child will be learning for a while, you can pay for six months or a year at once and pay less for each month.",
+  lines: [
+    "The same teacher for the whole term, as long as your lesson times stay the same.",
+    "A goal for the term written down with you before the first lesson, and a short talk with a parent every three months about how it is going.",
+    "A written report at the end of the term: what was learned, what is still shaky and what to work on next.",
+    "The monthly price stays the same for the whole term, even if our fees change.",
+    `Lessons can be put on hold for Eid, travel or exams: up to ${TERMS[0].pauseWeeks} weeks on a six-month plan and ${TERMS[1].pauseWeeks} on a yearly plan. The term is extended by the same time.`,
+    "Nothing renews on its own. We write to you a month before the term ends and you choose what comes next.",
+    TERM_REFUND,
+  ],
+  start: "Start with the free trial. If it goes well, tell us you would like a term plan when we confirm your price, and we put the plan and the total in writing before you pay.",
+  open: "Open to any child, in any course, one-to-one or in a group. Brothers and sisters still get the sibling discount.",
+};
+
 export const TRIAL = {
   minutes: 30,
   lines: [
@@ -105,6 +152,7 @@ export const INCLUDED = [
 export const FEE_NOTES = [
   `Prices are per student, per month, for ${LESSON_MINUTES}-minute lessons. Where a course needs more time, or you ask for it, a lesson can run to ${LONGER_LESSON_MINUTES} minutes, priced the same way in proportion.`,
   `Brothers and sisters learning together get ${SIBLING_DISCOUNT}% off each additional child.`,
+  `Children can also pay for six or twelve months at once and pay ${TERMS[0].percentOff}% or ${TERMS[1].percentOff}% less each month.`,
   "Fees are shown in US dollars, British pounds, Canadian dollars, euros and Australian dollars. Families in other countries are quoted in their own currency when they enquire. There is no setup fee and no contract.",
   "Anyone who enquires is quoted in writing before they pay anything.",
 ];

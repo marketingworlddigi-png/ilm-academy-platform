@@ -5,7 +5,7 @@ import { BRAND_NAME, UPDATED_LABEL, TRIAL_HREF, ENROLL_HREF } from "@/content/ac
 import { AUDIENCES } from "@/content/academy/audiences";
 import { COURSES, GROUPS, GROUP_ORDER, whoText, type Course } from "@/content/academy/courses";
 import { ALL_FAQ } from "@/content/academy/faq";
-import { CURRENCIES, DAYS, GROUP_MAX, INCLUDED, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TRIAL, money, price } from "@/content/academy/fees";
+import { CURRENCIES, DAYS, GROUP_MAX, INCLUDED, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TERMS, TERM_REFUND, TRIAL, money, price } from "@/content/academy/fees";
 import { GUIDES } from "@/content/academy/guides";
 import { PLACES } from "@/content/academy/places";
 import { ABOUT, HOW, POLICIES, TEACHERS } from "@/content/academy/policies";
@@ -64,6 +64,7 @@ export function buildAcademyLlmsFullTxt(courses: Course[] = COURSES): string {
   out.push("Included:", "");
   for (const i of INCLUDED) out.push(`- ${i}`);
   out.push("", `Free trial: ${TRIAL.lines.join(" ")}`, "", `Refunds: ${REFUND.lines.join(" ")}`, "");
+  out.push(`Six-month and yearly plans for children (${url("/fees")}#term-plans): paying ${TERMS[0].months} months at once is ${TERMS[0].percentOff}% off the monthly price and paying ${TERMS[1].months} months at once is ${TERMS[1].percentOff}% off. The price stays the same for the term and nothing renews on its own. ${TERM_REFUND}`, "");
 
   out.push("## Teachers", "", TEACHERS.lead, "");
   for (const c of TEACHERS.choose) out.push(`- ${c.h}: ${c.p}`);

@@ -11,7 +11,7 @@ import type { Course } from "@/content/academy/courses";
 import { siteCourses } from "@/lib/site-courses-live";
 import { HOME_FAQ } from "@/content/academy/faq";
 import { HERO_LINES } from "@/content/academy/hero-copy";
-import { SIBLING_DISCOUNT, money, price } from "@/content/academy/fees";
+import { LESSON_MINUTES, SIBLING_DISCOUNT, money, price } from "@/content/academy/fees";
 import { PLACES } from "@/content/academy/places";
 import { HOW, TEACHERS } from "@/content/academy/policies";
 import { SHELF_TABS, tabsFor } from "@/content/academy/posters";
@@ -344,22 +344,51 @@ function Questions() {
 function Book({ courses }: { courses: Course[] }) {
   const ph = PHOTOS.badshahiArch;
   return (
-    <section id="book" className="khatam relative isolate overflow-hidden text-white" aria-labelledby="book-title">
+    <section id="book" className="khatam relative isolate overflow-clip text-white" aria-labelledby="book-title">
       <img src={`/images/banners/${ph.slug}-1920.webp`} srcSet={`/images/banners/${ph.slug}-960.webp 960w, /images/banners/${ph.slug}-1920.webp ${ph.w}w`} sizes="100vw"
         width={ph.w} height={ph.h} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" style={{ objectPosition: ph.pos }} />
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(4,26,34,0.9),rgba(4,26,34,0.55))]" />
       <Wrap className="grid gap-10 py-16 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <div>
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">Free trial class</p>
           <h2 id="book-title" className="mt-2 text-4xl leading-tight text-white sm:text-5xl">Book your free trial</h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-white/75">
             Tell us who is learning and when you are free. We reply with a lesson time in your time zone and the name of the teacher.
           </p>
-          <ul className="mt-6 space-y-2 text-white/85">
-            <li>One 30-minute lesson, one-to-one</li>
-            <li>No card, and nothing renews afterwards</li>
-            <li>A written plan after the lesson</li>
+          <ul className="mt-6 space-y-2.5 text-white/90">
+            {[`One ${LESSON_MINUTES}-minute lesson, one-to-one`, "No card, and nothing renews afterwards", "A written plan after the lesson"].map((t) => (
+              <li key={t} className="flex items-start gap-3">
+                <span aria-hidden="true" className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold text-ink"><CheckIcon className="h-3.5 w-3.5" /></span>
+                {t}
+              </li>
+            ))}
           </ul>
+          <div className="mt-8 hidden rounded-2xl border border-white/15 bg-white/[0.06] p-6 lg:block">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">After you send the form</h3>
+            <ol className="mt-4 space-y-4">
+              {[
+                ["Within one working day", "We write back with a lesson time in your time zone and the name of the teacher. If the time does not suit you, we offer another."],
+                ["On the day", `The lesson is ${LESSON_MINUTES} minutes on video. The teacher listens to the student and explains how lessons work.`],
+                ["Afterwards", "You get a short written plan with the course, the lessons a week and the price. You decide, and we do not ask for card details."],
+              ].map(([h, p], i) => (
+                <li key={h} className="flex gap-4">
+                  <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/60 font-display text-base text-gold">{i + 1}</span>
+                  <p className="leading-relaxed text-white/80"><strong className="block font-semibold text-white">{h}</strong>{p}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="mt-5 hidden rounded-2xl border border-white/15 bg-white/[0.06] p-6 lg:block">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">What you need for the lesson</h3>
+            <ul className="mt-3 space-y-2 text-white/80">
+              {HOW.needs.map((n) => (
+                <li key={n} className="flex items-start gap-3">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                  {n}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="rounded-2xl bg-paper p-5 text-ink shadow-xl sm:p-8">
           <TrialForm courses={courses} />

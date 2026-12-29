@@ -6,7 +6,7 @@ import { ENROLL_HREF, TRIAL_HREF, contact } from "@/content/academy/brand";
 import { COURSES } from "@/content/academy/courses";
 import { siteCourses } from "@/lib/site-courses-live";
 import { ALL_FAQ, FAQ_GROUPS } from "@/content/academy/faq";
-import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TRIAL, money, price } from "@/content/academy/fees";
+import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TERMS, TERM_PLAN, TRIAL, money, price, termMonthly, termSaving, termTotal } from "@/content/academy/fees";
 import { ABOUT, CONTACT, HOW, POLICIES, TEACHERS, type Policy } from "@/content/academy/policies";
 import { academyFaqLd, academyPageLd } from "@/lib/academy-schema";
 import { Callout, Card, ChecklistPanel, ExampleWeek, FeatureCard, FormCard, IconChip, MinusList, PhotoBand, PhotoFrame, Rail, TickList, TileLink, TocNav } from "../blocks";
@@ -26,6 +26,8 @@ export function FeesPage() {
   const small = money(price("group", "core", 2, "USD"), "USD");
   const oneToOne = money(price("one", "core", 2, "USD"), "USD");
   const advanced = COURSES.filter((c) => c.advanced).map((c) => c.name);
+  // One worked example, in US dollars, for a child on three one-to-one lessons a week. Every figure comes from the same functions as the table above.
+  const eg = price("one", "core", 3, "USD");
   return (
     <>
       <Top
@@ -44,6 +46,47 @@ export function FeesPage() {
           <Link href={TRIAL_HREF} className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark sm:ms-3">
             Or start with a free trial class <ArrowIcon className="h-4 w-4" />
           </Link>
+        </div>
+      </Section>
+
+      <Section id="term-plans" className="acad-cool scroll-mt-24">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <div>
+            <SectionHead eyebrow={TERM_PLAN.eyebrow} title={TERM_PLAN.title} lead={TERM_PLAN.lead} />
+            <div className="mt-8 overflow-hidden rounded-2xl bg-white ring-1 ring-line shadow-[0_24px_50px_-34px_rgba(8,50,63,.5)]">
+              <p className="bg-primary-dark px-5 py-3 text-sm leading-snug text-white/85">
+                Example: three one-to-one lessons a week, at {money(eg, "USD")} a month on the monthly plan. The same sums work for any plan in the table.
+              </p>
+              <dl className="divide-y divide-line">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
+                  <dt className="font-semibold text-ink">Monthly</dt>
+                  <dd className="font-display text-2xl text-primary-dark">{money(eg, "USD")} <span className="font-sans text-sm font-medium text-muted">a month</span></dd>
+                </div>
+                {TERMS.map((t) => (
+                  <div key={t.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-gold/[0.12] px-5 py-4">
+                    <dt className="font-semibold text-ink">
+                      {t.months} months <span className="ms-1 rounded-full bg-primary-dark px-2.5 py-0.5 align-middle text-xs font-semibold text-gold">{t.percentOff}% off</span>
+                    </dt>
+                    <dd className="text-right">
+                      <span className="font-display text-2xl text-primary-dark">{money(termTotal(eg, t), "USD")}</span>
+                      <span className="block text-sm text-muted">once, about {money(termMonthly(eg, t), "USD")} a month, {money(termSaving(eg, t), "USD")} kept</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-xl text-primary-dark sm:text-2xl">What a term plan adds</h3>
+            <TickList className="mt-5" items={TERM_PLAN.lines} />
+            <p className="mt-6 leading-relaxed text-ink">{TERM_PLAN.open}</p>
+            <p className="mt-3 leading-relaxed text-muted">{TERM_PLAN.start}</p>
+            <p className="mt-6">
+              <Link href={TRIAL_HREF} className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4 hover:text-primary-dark">
+                Book the free trial first <ArrowIcon className="h-4 w-4" />
+              </Link>
+            </p>
+          </div>
         </div>
       </Section>
 
