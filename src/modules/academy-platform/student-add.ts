@@ -92,6 +92,49 @@ export const studentRow = (f: AddStudentFields): ImportRow & { gender?: string }
   name: f.name, email: f.email, phone: f.phone, ...(f.gender ? { gender: f.gender } : {}),
 });
 
+/**
+ * What the Edit student page sends. "managed" is true for a family learner the academy created: only those can have a name, a relation
+ * and a family email changed here. A student with their own account keeps their own name and sign-in email, so the page does not send them.
+ */
+export type EditStudentFields = { managed: boolean; name: string; family_email: string; relation: FamilyRelation | ""; phone: string; gender: StudentGender };
+
+/** Reads the Edit student form. Lengths are capped like the add form. */
+export function readEditStudent(fd: FormData): EditStudentFields {
+  return {
+    managed: fd.get("managed") === "1",
+    name: clean(fd.get("name"), 200),
+    family_email: clean(fd.get("family_email"), 300),
+    relation: asRelation(clean(fd.get("relation"), 10)),
+    phone: clean(fd.get("phone"), 60),
+    gender: asGender(clean(fd.get("gender"), 10)),
+  };
+}
+
+/** The first thing wrong with an edit, in plain words, or null when it can be sent. The database checks the same rules again. */
+export function checkEdit(f: EditStudentFields): string | null {
+  if (f.managed) {
+    if (f.name === "") return "Write the student's name.";
+    if (f.name.length < 2 || f.name.length > 120) return "The name must be 2 to 120 characters.";
+    if (f.family_email === "") return "Write the family's email address.";
+    if (!EMAIL.test(f.family_email) || f.family_email.length > 254) return "That email address does not look right.";
+    if (f.relation === "") return "Choose how this person is related to the email address.";
+  }
+  if (f.phone !== "" && !PHONE.test(f.phone)) return "That phone number does not look right. Use digits, and a + at the start for the country code.";
+  return null;
+}
+
+/**
+ * The arguments for the database function. Phone and brother or sister are always sent (empty clears them); the name, relation and family
+ * email only for a family learner, because the database refuses them for anyone who signs in with their own account.
+ */
+export const editArgs = (f: EditStudentFields) => ({
+  p_phone: f.phone,
+  p_gender: f.gender,
+  p_name: f.managed ? f.name : null,
+  p_relation: f.managed ? f.relation : null,
+  p_family_email: f.managed ? f.family_email : null,
+});
+
 export type AddOutcome = { joined: number; waiting: number; skipped: number; problems?: { reason: string }[] };
 
 /** What the database said about the one student: where to go next and what to tell the person. */

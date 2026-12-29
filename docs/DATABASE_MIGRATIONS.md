@@ -467,6 +467,21 @@ select to_regclass('public.family_learners') is not null as table_exists,
 ```
 - Paste file: `supabase/combined-migrations-60.sql`. Safe to run twice.
 
+### Migration 61: edit a student's details
+- **What it adds.** One function, `update_student_details(academy, student, name, phone, gender, relation, family_email)`. The new **Edit student** page (three dots at the end of a row on the Students list) calls it. No table changes.
+- **Who may use it.** The owner, platform admins and helpers with the students permission; anyone else is refused (42501). A student that is not in this academy is "not found".
+- **What it may change.** For every student: the phone or WhatsApp number and brother or sister, both kept per academy on the membership (empty clears them). For a family student the academy added (migration 60): also the name, how they are related and the family's email address. The family email is checked like the Add form: at most 12 people on one address, and the same name cannot appear twice on the same address.
+- **What it refuses.** A student who signed up with their own account keeps their own name and sign-in email, which belong to them across every academy: the function refuses to change them and the page shows them read-only.
+- **Audit.** A `student.edited` row lists which fields changed (names only, never the values) and is written only when something actually changed.
+- **If it is not run yet.** The Students list, the tags, Suspend, Reinstate and Remove all keep working. Saving on the Edit page says it needs this update first.
+- Check that it ran:
+```sql
+select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname = 'update_student_details') as function_exists;
+-- true
+```
+- Paste file: `supabase/combined-migrations-61.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

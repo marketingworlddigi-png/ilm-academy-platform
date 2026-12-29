@@ -41,17 +41,6 @@ export async function setStudentStatus(fd: FormData) {
     status === "active" ? "Student reinstated." : status === "suspended" ? "Student suspended. They cannot open your courses until you reinstate them." : "Student removed from your academy.");
 }
 
-/** Brother or sister, kept by the academy. The same button clears it: it posts an empty value when the chosen one is pressed again. */
-export async function setStudentGender(fd: FormData) {
-  const { l, supabase, academyId, base } = await ctx(fd);
-  const user = idSchema.safeParse(fd.get("user_id"));
-  const gender = String(fd.get("gender") ?? "");
-  if (!user.success || !["male", "female", ""].includes(gender)) return finish(l, `${base}/students`, "error", NOT_FOUND_OR_DENIED);
-  const { error } = await supabase.rpc("set_student_gender", { p_academy: academyId, p_user: user.data, p_gender: gender });
-  if (error) return finish(l, `${base}/students`, "error", platformErrorMessage(error));
-  return finish(l, `${base}/students`, "notice", gender === "male" ? "Marked as a brother." : gender === "female" ? "Marked as a sister." : "Brother or sister cleared.");
-}
-
 // ------------------------------------------------------------------ admissions
 
 export async function decideAdmission(fd: FormData) {

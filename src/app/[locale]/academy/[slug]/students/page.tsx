@@ -10,12 +10,15 @@ import { ago, fmtDay, initials, whatsappLink } from "@/modules/academy-platform/
 import { STUDENT_STATUS_LABEL } from "@/modules/academy-platform/schemas";
 import { familyBadge } from "@/modules/academy-platform/student-add";
 import type { StudentRow } from "@/modules/academy-platform/types";
-import { setStudentGender, setStudentStatus } from "../../../academy-platform-actions";
+import { setStudentStatus } from "../../../academy-platform-actions";
+import { RowMenu } from "./student-menu";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Students", robots: { index: false, follow: false } };
 
 const TONE: Record<string, Tone> = { active: "ok", pending: "gold", suspended: "warn", removed: "neutral" };
+// One choice in the three-dots menu. The colour is added by each choice, so Remove can be red.
+const ITEM = "flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-start text-[0.9rem] font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
 const FILTERS = [["all", "Everyone"], ["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"]] as const;
 
 function matches(s: StudentRow, q: string) {
@@ -48,7 +51,6 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
   const male = live.filter((s) => s.gender === "male").length;
   const female = live.filter((s) => s.gender === "female").length;
   const unset = live.length - male - female;
-  const chip = (on: boolean) => `rounded-full border px-2.5 py-0.5 text-[0.78rem] font-semibold transition-colors ${on ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`;
   const rows = students.filter((s) => (filter === "all" ? s.status !== "removed" : s.status === filter) && matches(s, q));
   const listHref = (status: string, search: string) => {
     const u = new URLSearchParams({ ...(search ? { q: search } : {}), ...(status !== "all" ? { status } : {}) }).toString();
@@ -77,7 +79,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
 
       {unset > 0 && (
         <p className="mt-3 text-[0.88rem] text-ink-soft">
-          {unset === 1 ? "1 student has" : `${unset} students have`} no brother or sister set, so they are not in either card. Press Brother or Sister under a name to set it.
+          {unset === 1 ? "1 student has" : `${unset} students have`} no brother or sister set, so they are not in either card. Open the three dots at the end of a row, choose Edit student, and pick Brother or Sister.
         </p>
       )}
 
@@ -103,7 +105,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_15.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
+        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_5.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
           <span>Student</span><span>Courses</span><span>Lessons done</span><span>Last active</span><span className="text-end">Actions</span>
         </div>
         {rows.length === 0 ? (
@@ -115,7 +117,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
             {rows.map((s) => {
               const wa = whatsappLink(s.phone);
               return (
-                <li key={s.user_id} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_15.5rem] md:items-center">
+                <li key={s.user_id} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_5.5rem] md:items-center">
                   <div className="flex min-w-0 items-center gap-3">
                     <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dff0f3] font-display text-[1.05rem] text-primary-dark">{initials(s.full_name ?? s.email)}</span>
                     <span className="min-w-0">
@@ -123,13 +125,9 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                         <span className="truncate font-semibold">{s.full_name ?? "Unnamed student"}</span>
                         <Pill tone={TONE[s.status] ?? "neutral"}>{STUDENT_STATUS_LABEL[s.status] ?? s.status}</Pill>
                         {s.family && <Pill tone="gold">{familyBadge(s.family.relation)}</Pill>}
+                        {s.gender && <Pill tone="info">{s.gender === "male" ? "Brother" : "Sister"}</Pill>}
                       </span>
                       <span className="block truncate text-[0.82rem] text-ink-soft">{s.email ?? "No email"} · Joined {fmtDay(s.joined_at)}</span>
-                      <form action={setStudentGender} className="mt-1.5 flex items-center gap-1.5" aria-label={`Brother or sister for ${s.full_name ?? "this student"}`}>
-                        <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="user_id" value={s.user_id} />
-                        <button className={chip(s.gender === "male")} type="submit" name="gender" value={s.gender === "male" ? "" : "male"} aria-pressed={s.gender === "male"}>Brother</button>
-                        <button className={chip(s.gender === "female")} type="submit" name="gender" value={s.gender === "female" ? "" : "female"} aria-pressed={s.gender === "female"}>Sister</button>
-                      </form>
                     </span>
                   </div>
                   <p className="text-[0.9rem] md:block"><span className="text-ink-soft md:hidden">Courses: </span>{s.course_count}</p>
@@ -137,15 +135,18 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                   <p className="text-[0.9rem] text-ink-soft"><span className="md:hidden">Last active: </span>{s.last_active ? ago(s.last_active) : "Not yet"}</p>
                   <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                     {wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Message ${s.full_name ?? "student"} on WhatsApp`} className="grid h-9 w-9 place-items-center rounded-lg border border-line text-primary hover:bg-paper-2"><Icon name="whatsapp" className="h-4 w-4" /></a>}
-                    <form action={setStudentStatus} className="contents">
-                      <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="user_id" value={s.user_id} />
-                      {s.status === "active" || s.status === "pending" ? (
-                        <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem] whitespace-nowrap" type="submit" name="status" value="suspended">Suspend</button>
-                      ) : (
-                        <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem] whitespace-nowrap" type="submit" name="status" value="active">Reinstate</button>
-                      )}
-                      {s.status !== "removed" && <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem] whitespace-nowrap text-danger" type="submit" name="status" value="removed">Remove</button>}
-                    </form>
+                    <RowMenu label={`Options for ${s.full_name ?? "this student"}`}>
+                      <Link role="menuitem" className={`${ITEM} text-ink`} href={p(`/students/${s.user_id}/edit`)}>Edit student</Link>
+                      <form action={setStudentStatus} className="contents">
+                        <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="user_id" value={s.user_id} />
+                        {s.status === "active" || s.status === "pending" ? (
+                          <button role="menuitem" className={`${ITEM} text-ink`} type="submit" name="status" value="suspended">Suspend</button>
+                        ) : (
+                          <button role="menuitem" className={`${ITEM} text-ink`} type="submit" name="status" value="active">Reinstate</button>
+                        )}
+                        {s.status !== "removed" && <button role="menuitem" className={`${ITEM} text-danger`} type="submit" name="status" value="removed">Remove</button>}
+                      </form>
+                    </RowMenu>
                   </div>
                 </li>
               );

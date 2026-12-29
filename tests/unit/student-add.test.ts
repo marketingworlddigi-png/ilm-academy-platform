@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  addedMessage, asGender, asRelation, checkStudent, familyAddedMessage, familyBadge, FAMILY_RELATIONS, needsChoice, NO_FIELDS, readAddStudent, readDecision, sameName, studentRow,
-  type AddStudentFields,
+  addedMessage, asGender, asRelation, checkEdit, checkStudent, editArgs, familyAddedMessage, familyBadge, FAMILY_RELATIONS, needsChoice, NO_FIELDS, readAddStudent,
+  readDecision, readEditStudent, sameName, studentRow, type AddStudentFields, type EditStudentFields,
 } from "@/modules/academy-platform/student-add";
 
 const ok: AddStudentFields = { ...NO_FIELDS, name: "Ayesha Khan", email: "ayesha@example.com", phone: "+44 7700 900123" };
@@ -129,5 +129,52 @@ describe("two people on one email address", () => {
     expect(m).toContain("Aziz Khan has been added as a separate student on family@example.com");
     expect(m).toContain("enrolled in Tajweed");
     expect(familyAddedMessage({ ...ok, name: "Aziz Khan" }, null)).not.toContain("enrolled in");
+  });
+});
+
+describe("editing a student", () => {
+  const family: EditStudentFields = { managed: true, name: "Safiya Khan", family_email: "family@example.com", relation: "child", phone: "", gender: "female" };
+  const own: EditStudentFields = { managed: false, name: "", family_email: "", relation: "", phone: "+44 7700 900123", gender: "male" };
+
+  it("reads the form, trims it and caps long text", () => {
+    expect(readEditStudent(form({ managed: "1", name: "  Safiya Khan ", family_email: " family@example.com ", relation: "child", phone: " 0300 1234567 ", gender: "female" })))
+      .toEqual({ managed: true, name: "Safiya Khan", family_email: "family@example.com", relation: "child", phone: "0300 1234567", gender: "female" });
+    const long = readEditStudent(form({ name: "x".repeat(5000), family_email: "y".repeat(5000), phone: "1".repeat(5000) }));
+    expect([long.name.length, long.family_email.length, long.phone.length]).toEqual([200, 300, 60]);
+  });
+  it("treats a form without the family marker as a student with their own account", () => {
+    expect(readEditStudent(form({ name: "Someone", phone: "0300 1234567" })).managed).toBe(false);
+    expect(readEditStudent(form({ managed: "yes" })).managed).toBe(false);
+  });
+  it("lets only brother or sister through, and one of the five relations", () => {
+    const f = readEditStudent(form({ managed: "1", gender: "both", relation: "cousin" }));
+    expect(f.gender).toBe("");
+    expect(f.relation).toBe("");
+  });
+  it("accepts a correct edit for either kind of student", () => {
+    expect(checkEdit(family)).toBeNull();
+    expect(checkEdit(own)).toBeNull();
+    expect(checkEdit({ ...own, phone: "", gender: "" })).toBeNull();
+  });
+  it("asks a family learner for a name, a family email and a relation", () => {
+    expect(checkEdit({ ...family, name: "" })).toMatch(/name/i);
+    expect(checkEdit({ ...family, name: "A" })).toMatch(/2 to 120/);
+    expect(checkEdit({ ...family, family_email: "" })).toMatch(/email/i);
+    expect(checkEdit({ ...family, family_email: "not-an-email" })).toMatch(/does not look right/);
+    expect(checkEdit({ ...family, relation: "" })).toMatch(/related/i);
+  });
+  it("does not ask a student with their own account for a name or email", () => {
+    expect(checkEdit({ ...own, name: "", family_email: "", relation: "" })).toBeNull();
+  });
+  it("rejects a phone number that is not one, for anybody", () => {
+    expect(checkEdit({ ...own, phone: "call me" })).toMatch(/phone/i);
+    expect(checkEdit({ ...family, phone: "12" })).toMatch(/phone/i);
+  });
+  it("always sends the phone and brother or sister, and the family details only for a family learner", () => {
+    expect(editArgs(own)).toEqual({ p_phone: "+44 7700 900123", p_gender: "male", p_name: null, p_relation: null, p_family_email: null });
+    expect(editArgs(family)).toEqual({ p_phone: "", p_gender: "female", p_name: "Safiya Khan", p_relation: "child", p_family_email: "family@example.com" });
+  });
+  it("does not send a name for a student with their own account even when the form carried one", () => {
+    expect(editArgs({ ...own, name: "Someone Else", family_email: "x@example.com", relation: "child" })).toMatchObject({ p_name: null, p_relation: null, p_family_email: null });
   });
 });

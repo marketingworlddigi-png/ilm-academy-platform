@@ -7,7 +7,8 @@ import { idSchema } from "@/modules/catalog/schemas";
 import { isMissingMigration, platformErrorMessage } from "@/modules/academy-platform/errors";
 import { parseStudentCsv, type ImportState } from "@/modules/academy-platform/student-csv";
 import {
-  addedMessage, checkStudent, familyAddedMessage, needsChoice, readAddStudent, readDecision, studentRow, type AddStudentState, type SharedPerson,
+  addedMessage, checkEdit, checkStudent, editArgs, familyAddedMessage, needsChoice, readAddStudent, readDecision, readEditStudent, studentRow,
+  type AddStudentState, type SharedPerson,
 } from "@/modules/academy-platform/student-add";
 import { finish, localeOf } from "./admin/action-utils";
 
@@ -166,4 +167,32 @@ export async function addStudent(_prev: AddStudentState, fd: FormData): Promise<
   for (const tail of ["/students", "/students/import", "/enquiries"]) revalidatePath(routePath(l, `/academy/${found.slug}${tail}`));
   // Someone on the waiting list is shown on the import page, so that is where to look for them.
   return finish(l, `/academy/${found.slug}/${result.waiting ? "students/import" : "students"}`, "notice", message);
+}
+
+const EDIT_NOTICE =
+  "Saving changes to a student needs a database update (migration 61) that has not been run yet. Ask the platform team to run it. Suspending and removing students still work.";
+
+/**
+ * Saves the Edit student page. The phone and brother or sister can change for anyone; the name, relation and family email only for a family
+ * learner the academy added. The database checks who is asking (the students permission) and refuses the rest, so this only reads the form,
+ * says what is wrong in plain words before anything is sent, and brings the person back to the right page.
+ */
+export async function updateStudentDetails(fd: FormData) {
+  const l = localeOf(fd);
+  const { supabase } = await requireUser(l);
+  const academy = idSchema.safeParse(fd.get("academy_id"));
+  const student = idSchema.safeParse(fd.get("user_id"));
+  const { data: found } = academy.success ? await supabase.from("academies").select("slug").eq("id", academy.data).maybeSingle() : { data: null };
+  if (!academy.success || !student.success || !found?.slug) return finish(l, "/academy", "error", NOT_FOUND_OR_DENIED);
+
+  const editPath = `/academy/${found.slug}/students/${student.data}/edit`;
+  const fields = readEditStudent(fd);
+  const problem = checkEdit(fields);
+  if (problem) return finish(l, editPath, "error", problem);
+
+  const { error } = await supabase.rpc("update_student_details", { p_academy: academy.data, p_user: student.data, ...editArgs(fields) });
+  if (error) return finish(l, editPath, "error", isMissingMigration(error) ? EDIT_NOTICE : platformErrorMessage(error));
+
+  revalidatePath(routePath(l, `/academy/${found.slug}/students`));
+  return finish(l, `/academy/${found.slug}/students`, "notice", "Student details saved.");
 }
