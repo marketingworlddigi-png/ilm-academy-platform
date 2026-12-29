@@ -73,6 +73,7 @@ export function AcademyFooter() {
             <li><Link href="/guides" className={a}>Guides</Link></li>
             <li><Link href="/contact" className={a}>Contact</Link></li>
             <li><Link href="/login" className={a}>Student login</Link></li>
+            <li><Link href="/login?next=%2Fmy-classes" className={a}>Teacher login</Link></li>
           </ul>
         </nav>
       </div>

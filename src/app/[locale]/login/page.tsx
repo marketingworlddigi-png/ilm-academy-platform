@@ -17,8 +17,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/login">): Promise<Metadata> {
   const { locale } = await params;
   const t = getT(isLocale(locale) ? locale : "en-pk");
-  const academy = (await searchParams).as === "academy" && !isAcademyMode();
-  return { title: academy ? t("Academy login") : t("Student login"), robots: { index: false, follow: false } };
+  const sp = await searchParams;
+  const academy = sp.as === "academy" && !isAcademyMode();
+  const teacher = isAcademyMode() && typeof sp.next === "string" && sp.next.startsWith("/my-classes");
+  return { title: teacher ? "Teacher login" : academy ? t("Academy login") : t("Student login"), robots: { index: false, follow: false } };
 }
 
 export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {
@@ -40,19 +42,24 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   const query = (extra: string) => [next ? `next=${encodeURIComponent(next)}` : "", extra].filter(Boolean).join("&");
   const studentHref = `${href(locale, "/login")}${query("") ? `?${query("")}` : ""}`;
   const academyHref = `${href(locale, "/login")}?${query("as=academy")}`;
+  // The teacher's front door is the same sign-in with its own words: the footer's "Teacher login" link and the pages of My classes send
+  // a signed-out teacher here with next=/my-classes. Plain English, like the dashboard: the academy's site is English only.
+  const teacher = !platform && !!next && next.startsWith("/my-classes");
   return (
     <AuthShell
-      eyebrow={academy ? t("Academy login") : t("Student login")} native={platform ? (academy ? "ادارے کا لاگ اِن" : "طالب علم لاگ اِن") : undefined}
-      title={academy ? rich(t("Welcome back to *your academy.*"), "gold-shimmer pe-2") : rich(t("Welcome back to *your lessons.*"), "gold-shimmer pe-2")}
-      lead={academy ? t("Your students, admissions and courses are waiting.") : t("Pick up exactly where you stopped.")}
-      points={academy
+      eyebrow={teacher ? "Teacher login" : academy ? t("Academy login") : t("Student login")} native={platform ? (academy ? "ادارے کا لاگ اِن" : "طالب علم لاگ اِن") : undefined}
+      title={teacher ? rich("Your classes, *ready to teach.*", "gold-shimmer pe-2") : academy ? rich(t("Welcome back to *your academy.*"), "gold-shimmer pe-2") : rich(t("Welcome back to *your lessons.*"), "gold-shimmer pe-2")}
+      lead={teacher ? "See your classes, join them, and take attendance." : academy ? t("Your students, admissions and courses are waiting.") : t("Pick up exactly where you stopped.")}
+      points={teacher
+        ? ["Your classes and the link to join each one.", "The students in each of your batches.", "Attendance for each class, saved in a minute."]
+        : academy
         ? [t("Manage courses, students, teachers and announcements from one screen."), t("Take admissions with a guided form and a WhatsApp check."), t("A page and link of your own to share with students and parents.")]
         : [t("Your place in every lesson is saved."), t("Take the lesson quizzes and see your results."), t("Ask the teacher a question and keep private notes beside each lesson."), t("Receive a certificate of completion for each finished course.")]}
-      note={academy ? t("Students pay your academy directly. You pay only a monthly plan for the software.") : t("The guides, the glossary and the course overview never need an account.")}
+      note={teacher ? "Teachers are invited by their academy. If you have not had an invitation, ask the academy to send one to your email address." : academy ? t("Students pay your academy directly. You pay only a monthly plan for the software.") : t("The guides, the glossary and the course overview never need an account.")}
     >
       {platform && <AuthModeSwitch label={t("Choose how you are signing in")} mode={academy ? "academy" : "student"} studentHref={studentHref} academyHref={academyHref} t={t} />}
       <h2 className="font-display text-3xl font-semibold">{t("Sign in")}</h2>
-      <p className="mt-2 text-sm text-ink-soft">{academy ? t("Use the email and password you registered your academy with. You go straight to your academy dashboard.") : t("Use the email and password you registered with.")}</p>
+      <p className="mt-2 text-sm text-ink-soft">{teacher ? "Use the email and password you set when you accepted your invitation." : academy ? t("Use the email and password you registered your academy with. You go straight to your academy dashboard.") : t("Use the email and password you registered with.")}</p>
       {notice && <p role="status" className="mt-5 rounded-lg border border-line bg-paper-2 p-3 text-sm">{t(notice)}</p>}
       {error && <p role="alert" className="mt-5 rounded-lg border border-danger/40 p-3 text-sm text-danger">{t(error)}</p>}
       <form action={login} className="mt-6 space-y-4">
@@ -65,7 +72,9 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
       </form>
       <p className="mt-4 text-sm"><Link className="text-ink-soft underline" href={href(locale, "/forgot-password")}>{t("Forgot your password?")}</Link></p>
       <div className="mt-8 border-t border-line pt-6 text-sm text-ink-soft">
-        {academy ? (
+        {teacher ? (
+          <p>Not a teacher? <Link className="font-semibold text-brand underline" href={href(locale, "/login")}>Go to the student login</Link></p>
+        ) : academy ? (
           <p>{t("Not registered yet?")} <Link className="font-semibold text-brand underline" href={`${signupUrl(locale, next)}${next ? "&" : "?"}as=academy`}>{t("Register your academy")}</Link></p>
         ) : (
           <>

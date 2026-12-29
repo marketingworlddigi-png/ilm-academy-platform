@@ -29,7 +29,7 @@ export const PLATFORM_ONLY_SEGMENTS: readonly string[] = [
 
 /** Private or functional areas: reachable for the people who use them, never indexed, never linked from the public pages. */
 export const PRIVATE_SEGMENTS: readonly string[] = [
-  "account", "admin", "academy", "learn", "parent", "login", "signup", "forgot-password", "reset-password", "invite",
+  "account", "admin", "academy", "learn", "my-classes", "parent", "login", "signup", "forgot-password", "reset-password", "invite",
   "certificates", "receipt", "print", "checkout", "pay", "apply",
 ];
 
