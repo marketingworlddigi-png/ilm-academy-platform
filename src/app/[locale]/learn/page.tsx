@@ -11,6 +11,7 @@ import { getMyHifz } from "@/modules/academy-platform/hifz";
 import { getMyRecitations } from "@/modules/academy-platform/recitation";
 import { getMyLibrary } from "@/modules/academy-platform/library";
 import { getMyReviewState } from "@/modules/academy-platform/engagement";
+import { getReferralProgram } from "@/modules/academy-platform/referrals";
 import { getUnreadCount } from "@/modules/notifications/data";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +52,8 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
   const hasLibrary = (await Promise.all(academies.map((a) => getMyLibrary(a.id)))).some((rows) => !!rows && rows.length > 0);
   // The review link shows once the database has reviews and the student belongs to an academy; the page itself explains when they may write.
   const hasReview = (await Promise.all(academies.map((a) => getMyReviewState(a.id)))).some((r) => r?.state);
+  // The referral link shows only while an academy has switched referrals on (migration 58), so no student is sent to an empty page.
+  const hasReferral = (await Promise.all(academies.map((a) => getReferralProgram(a.id)))).some((p) => p?.enabled === true);
   const lastRow = last?.[0];
   const resume = lastRow ? mine.find((c) => c.id === lastRow.course_id) : undefined;
   const { data: lessonRow } = resume && lastRow ? await supabase.from("lessons").select("title").eq("id", lastRow.lesson_id).maybeSingle() : { data: null };
@@ -96,6 +99,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
               {hasRecitation && <Button href={href(locale, "/learn/recitations")} variant="outline">{t("My recitations")}</Button>}
               {hasLibrary && <Button href={href(locale, "/learn/library")} variant="outline">{t("My library")}</Button>}
               {hasReview && <Button href={href(locale, "/learn/review")} variant="outline">{t("Review my academy")}</Button>}
+              {hasReferral && <Button href={href(locale, "/learn/referrals")} variant="outline">{t("Refer a family")}</Button>}
             </div>
           </Card>
         )}

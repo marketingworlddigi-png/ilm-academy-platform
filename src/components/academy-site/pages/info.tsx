@@ -162,7 +162,7 @@ export const TRIAL_META = {
   description: "Book one free 30-minute Quran lesson with a live teacher. Choose a male or female teacher, a time in your time zone and a course. No card, no obligation.",
 };
 
-export async function FreeTrialPage({ course }: { course?: string }) {
+export async function FreeTrialPage({ course, referral }: { course?: string; referral?: string }) {
   const courses = await siteCourses();
   const known = courses.some((c) => c.slug === course) ? course : undefined;
   return (
@@ -191,7 +191,7 @@ export async function FreeTrialPage({ course }: { course?: string }) {
             <p className="mt-8 text-sm text-muted">Prefer to ask a question first? <Link className="font-semibold text-primary underline underline-offset-4" href="/contact">Write to us</Link>.</p>
           </div>
           <FormCard title="Tell us who is learning" lead="We reply with a lesson time in your time zone and the name of the teacher.">
-            <TrialForm defaultCourse={known} courses={courses} />
+            <TrialForm defaultCourse={known} courses={courses} referral={referral} />
           </FormCard>
         </div>
       </Section>
@@ -212,7 +212,7 @@ const ENROLL_STEPS = [
   { h: "Classes begin", p: "Your teacher meets the student on video at the agreed time, and the same slot is kept each week." },
 ];
 
-export async function EnrollPage({ course }: { course?: string }) {
+export async function EnrollPage({ course, referral }: { course?: string; referral?: string }) {
   const courses = await siteCourses();
   const known = courses.some((c) => c.slug === course) ? course : undefined;
   return (
@@ -243,7 +243,7 @@ export async function EnrollPage({ course }: { course?: string }) {
             </p>
           </div>
           <FormCard title="Tell us who is enrolling" lead="We reply with a plan, the fee and the first class times.">
-            <TrialForm defaultCourse={known} intent="enroll" courses={courses} />
+            <TrialForm defaultCourse={known} intent="enroll" courses={courses} referral={referral} />
           </FormCard>
         </div>
       </Section>

@@ -10,6 +10,7 @@ import { isAcademyMode } from "@/lib/site-mode";
 import { siteCoursesForRoute } from "@/lib/site-courses-live";
 import { EMAIL_MESSAGE, NAME_MESSAGE, checkAges, checkEmail, checkLearnerName, checkName } from "@/lib/form-checks";
 import { PHONE_MESSAGE, checkPhone } from "@/lib/phone-countries";
+import { cleanReferralCode } from "@/modules/academy-platform/referral-code";
 import {
   DAY_OPTS, FORMATS, GENDERS, INTENTS, LEARNER_GENDERS, LEARNER_NAME_MISSING, LEVELS, TIME_OPTS, TRIAL_NOT_READY, WHO, ZONE_VALUES, ZONES, labelOf,
   type Intent, type TrialState,
@@ -82,13 +83,16 @@ function parse<T>(schema: z.ZodType<T>, raw: unknown): Parsed<T> {
   return r.success ? { ok: true, data: r.data } : { ok: false, message: r.error.issues[0]?.message ?? FAILED };
 }
 
-async function save(d: { name: string; email: string; phone: string | null; message: string }, sent: string): Promise<TrialState> {
+async function save(d: { name: string; email: string; phone: string | null; message: string; ref?: string }, sent: string): Promise<TrialState> {
   const slug = process.env.HOUSE_ACADEMY_SLUG?.trim();
   if (!slug || !/^[a-z0-9-]{2,60}$/.test(slug)) return { status: "error", message: TRIAL_NOT_READY };
   const supabase = await createClient();
-  const { data: enquiryId, error } = await supabase.rpc("submit_enquiry", {
-    p_slug: slug, p_name: d.name, p_phone: d.phone, p_email: d.email, p_message: d.message, p_course: null,
-  });
+  const args = { p_slug: slug, p_name: d.name, p_phone: d.phone, p_email: d.email, p_message: d.message, p_course: null };
+  // A referral code never stops a request: the database ignores a code it cannot use and still saves the request. Until migration 58
+  // is run the referral version does not exist, so the ordinary one is used and the code is simply not recorded.
+  let { data: saved, error } = await supabase.rpc("submit_enquiry_with_referral", { ...args, p_ref: d.ref ?? null });
+  if (error && isMissingMigration(error)) ({ data: saved, error } = await supabase.rpc("submit_enquiry", args));
+  const enquiryId = saved && typeof saved === "object" && "id" in saved ? (saved as { id: unknown }).id : saved;
   if (!error) {
     // Two emails go out after the answer is sent back, so the visitor does not wait for the email provider: one to the academy's staff
     // and the visitor's own confirmation (queued by the database, migration 55). Both are sent from here, straight away: the
@@ -162,7 +166,8 @@ export async function requestTrial(_prev: TrialState, fd: FormData): Promise<Tri
     `Times: ${d.times.length ? d.times.map((t) => labelOf(TIME_OPTS, t)).join("; ") : "Any"}`,
     ...(d.note ? [`Note: ${d.note}`] : []),
   ];
-  return save({ name: d.name, email: d.email, phone: d.phone, message: lines.join("\n").slice(0, 1000) }, d.intent === "enroll" ? SENT_ENROLL : SENT_TRIAL);
+  const ref = cleanReferralCode(String(fd.get("ref") ?? ""));
+  return save({ name: d.name, email: d.email, phone: d.phone, message: lines.join("\n").slice(0, 1000), ref }, d.intent === "enroll" ? SENT_ENROLL : SENT_TRIAL);
 }
 
 export async function sendContact(_prev: TrialState, fd: FormData): Promise<TrialState> {

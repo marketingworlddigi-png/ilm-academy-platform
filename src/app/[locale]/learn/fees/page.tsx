@@ -15,8 +15,9 @@ import { feeCurrency, getFeeSettings, getMyFees, getMyPayments, studentMethodsSh
 import { currentTime, dayKey } from "@/modules/academy-platform/format";
 import { getMyAcademies } from "@/modules/academy-platform/student";
 import { FEE_STATE_BADGE, FEE_STATE_MSG, METHOD_MSG, PAY_STATUS_BADGE, PAY_STATUS_MSG } from "@/modules/academy-platform/student-labels";
+import { getMyCredits } from "@/modules/academy-platform/referrals";
 import { getMyIntentHints, getOnlineStatus } from "@/modules/payments/online";
-import { redeemCoupon, submitFeePayment } from "../../student-fee-actions";
+import { redeemCoupon, submitFeePayment, useReferralCredit } from "../../student-fee-actions";
 import { startOnlinePayment } from "../../student-online-pay-actions";
 
 export const dynamic = "force-dynamic";
@@ -61,10 +62,12 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
 
   const academies = await getMyAcademies(user.id);
   const books = (await Promise.all(academies.map(async (a) => {
-    const [fees, payments, settings, codes, online, hints] = await Promise.all([
-      getMyFees(a.id), getMyPayments(a.id, user.id), getFeeSettings(a.id), getCouponsOpen(a.id), getOnlineStatus(a.id), getMyIntentHints(a.id, user.id),
+    const [fees, payments, settings, codes, online, hints, myCredits] = await Promise.all([
+      getMyFees(a.id), getMyPayments(a.id, user.id), getFeeSettings(a.id), getCouponsOpen(a.id), getOnlineStatus(a.id), getMyIntentHints(a.id, user.id), getMyCredits(a.id),
     ]);
-    return { a, fees: fees ?? [], payments, instructions: settings?.payment_instructions ?? null, codes, online, hints };
+    // Referral credits (migration 58) that can still be spent. Null before that update, and nothing to show then.
+    const credits = (myCredits ?? []).filter((c) => c.state === "available");
+    return { a, fees: fees ?? [], payments, instructions: settings?.payment_instructions ?? null, codes, online, hints, credits };
   }))).filter((b) => b.fees.length > 0 || b.payments.length > 0);
 
   // What the student still owes, one total for each currency (a student in two academies can owe in two currencies).
@@ -98,7 +101,7 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                 : t("You owe nothing right now.")}
             </p>
 
-            {books.map(({ a, fees, payments, instructions, codes, online, hints }) => {
+            {books.map(({ a, fees, payments, instructions, codes, online, hints, credits }) => {
               const open = fees.some((f) => f.balance_paisa - f.pending_paisa > 0);
               return (
                 <section key={a.id} aria-labelledby={`h-${a.id}`} className="space-y-4">
@@ -114,6 +117,15 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                     </Card>
                   )}
 
+                  {credits.length > 0 && (
+                    <Card className="border-gold/40 p-4 sm:p-5">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{t("Your referral credit")}</h3>
+                      <p className="mt-2 text-[0.95rem]">
+                        {t.n(credits.length, "You have {n} referral credit. Open a fee below that has no discount and no payment yet, and choose Use a referral credit.", "You have {n} referral credits. Open a fee below that has no discount and no payment yet, and choose Use a referral credit.")}
+                      </p>
+                    </Card>
+                  )}
+
                   <Card as="section" className="divide-y divide-line">
                     {fees.length === 0 ? <p className="p-5 text-sm text-ink-soft">{t("No fees yet")}</p> : (
                       <ul className="divide-y divide-line">
@@ -123,6 +135,8 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                           const canPay = f.balance_paisa - f.pending_paisa > 0;
                           // A code goes on a whole fee at once, so it is offered on the first instalment, before anything has been paid or discounted.
                           const canCode = codes && f.installment_no === 1 && f.state !== "paid" && f.discount_paisa === 0 && f.paid_paisa === 0 && f.pending_paisa === 0;
+                          // A referral credit goes on one instalment that is still untouched: no discount, nothing paid, nothing waiting.
+                          const canCredit = credits.length > 0 && f.state !== "paid" && f.discount_paisa === 0 && f.paid_paisa === 0 && f.pending_paisa === 0;
                           return (
                             <li key={f.fee_id} className="p-4 sm:p-5">
                               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -151,6 +165,23 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                                       <button className="btn btn-primary" type="submit">{t("Apply code")}</button>
                                     </div>
                                     <p className="text-sm text-ink-soft">{f.installment_of > 1 ? t("The discount is taken off every instalment of this fee. A code can only be added before you send a payment.") : t("The discount is taken off this fee. A code can only be added before you send a payment.")}</p>
+                                  </form>
+                                </details>
+                              )}
+                              {canCredit && (
+                                <details className="mt-3 rounded-xl border border-line">
+                                  <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-primary">{t("Use a referral credit")}</summary>
+                                  <form action={useReferralCredit} className="space-y-2 border-t border-line p-4">
+                                    <input type="hidden" name="locale" value={locale} />
+                                    <input type="hidden" name="fee_id" value={f.fee_id} />
+                                    <label className="label" htmlFor={`rc-${f.fee_id}`}>{t("Choose a credit")}</label>
+                                    <div className="flex flex-col gap-2 sm:flex-row">
+                                      <select className="field min-w-0 flex-1" id={`rc-${f.fee_id}`} name="credit_id" required defaultValue={credits[0].credit_id}>
+                                        {credits.map((c) => <option key={c.credit_id} value={c.credit_id}>{t("{percent}% off, use before {date}", { percent: c.percent, date: day(c.expires_at) })}</option>)}
+                                      </select>
+                                      <button className="btn btn-primary" type="submit">{t("Use credit")}</button>
+                                    </div>
+                                    <p className="text-sm text-ink-soft">{t("The credit comes off this fee only. Add it before you send a payment. A fee that already has a discount cannot take a credit.")}</p>
                                   </form>
                                 </details>
                               )}

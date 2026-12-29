@@ -61,3 +61,18 @@ export async function redeemCoupon(fd: FormData) {
   if (error) return finish(l, HERE, "error", platformErrorMessage(error));
   return finish(l, HERE, "notice", msg("Your discount code was applied. The new amounts are shown below."));
 }
+
+// A student spends a referral credit (migration 58) on one fee. The database checks that the credit and the fee are theirs, that the credit has
+// not been used or expired, and that the fee has no discount and no payment sent yet; it refuses with a reason otherwise.
+export async function useReferralCredit(fd: FormData) {
+  const l = localeOf(fd);
+  const { supabase, user } = await getSessionUser();
+  if (!user) redirect(loginUrl(l, href(l, HERE)));
+  const fee = idSchema.safeParse(fd.get("fee_id"));
+  if (!fee.success) return finish(l, HERE, "error", msg("Fee not found"));
+  const credit = idSchema.safeParse(fd.get("credit_id"));
+  if (!credit.success) return finish(l, HERE, "error", msg("Choose the credit you want to use"));
+  const { error } = await supabase.rpc("use_referral_credit", { p_fee: fee.data, p_credit: credit.data });
+  if (error) return finish(l, HERE, "error", platformErrorMessage(error));
+  return finish(l, HERE, "notice", msg("Your referral credit was applied. The new amount is shown below."));
+}
