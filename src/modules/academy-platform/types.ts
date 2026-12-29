@@ -34,6 +34,8 @@ export type CourseStat = {
 export type StudentRow = {
   user_id: string; full_name: string | null; email: string | null; gender: string | null; country: string | null; phone: string | null;
   status: "pending" | "active" | "suspended" | "removed"; joined_at: string; course_count: number; lessons_done: number; last_active: string | null;
+  /** Set for someone the academy added on a family's shared email address; `email` is then that family's address, not a login. */
+  family?: { relation: string } | null;
 };
 
 export type ActivityRow = { happened_at: string; kind: string; academy_id: string; academy_name: string; summary: string };

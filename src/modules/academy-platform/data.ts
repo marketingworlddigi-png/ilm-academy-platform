@@ -119,7 +119,22 @@ export async function call<T>(fn: string, args: Record<string, unknown>): Promis
 export const getOverview = cache((academyId: string) => call<AcademyOverview>("academy_overview", { p_academy: academyId }));
 export const getBilling = cache((academyId: string) => call<Billing>("academy_billing", { p_academy: academyId }));
 export const getCourseStats = cache((academyId: string) => call<CourseStat[]>("academy_course_stats", { p_academy: academyId }));
-export const getStudents = cache((academyId: string) => call<StudentRow[]>("academy_students", { p_academy: academyId }));
+/**
+ * The academy's students. Someone added on a family's shared email address has a managed record with a placeholder login address, so the
+ * list swaps in the family's real address and marks the relation. Before the family-learners update the second call returns nothing and the
+ * list is exactly what the database gave.
+ */
+export const getStudents = cache(async (academyId: string): Promise<StudentRow[] | null> => {
+  const rows = await call<StudentRow[]>("academy_students", { p_academy: academyId });
+  if (!rows) return rows;
+  const family = await call<{ learner_id: string; owner_email: string; relation: string }[]>("academy_family_learners", { p_academy: academyId });
+  if (!family?.length) return rows;
+  const byId = new Map(family.map((f) => [f.learner_id, f]));
+  return rows.map((s) => {
+    const f = byId.get(s.user_id);
+    return f ? { ...s, email: f.owner_email, family: { relation: f.relation } } : s;
+  });
+});
 export const getActivity = cache((academyId: string | null, limit: number = 40) => call<ActivityRow[]>("academy_activity", { p_academy: academyId, p_limit: limit }));
 
 /** The academy's courses for pickers (a batch's course, an announcement's audience). Helpers see published courses; teachers and admins see drafts too. */

@@ -2,11 +2,17 @@
 
 import { useActionState } from "react";
 import { addStudent } from "../../../../student-import-actions";
-import { NO_FIELDS, type AddStudentFields, type AddStudentState } from "@/modules/academy-platform/student-add";
+import { FAMILY_RELATIONS, NO_FIELDS, type AddStudentFields, type AddStudentState, type SharedPerson } from "@/modules/academy-platform/student-add";
 
 type Option = { id: string; label: string };
 
 const idle: AddStudentState = { status: "idle" };
+
+/** Who is on an email address already, in a line a person can read: "Noman (the account holder), Aisha (their child)". */
+const whoIs = (p: SharedPerson) => {
+  const rel = p.relation === "self" ? "account holder" : (FAMILY_RELATIONS.find((r) => r.value === p.relation)?.label ?? "family member").replace(/^Their /, "their ");
+  return `${p.name?.trim() || "Name not set"} (${rel}${p.state === "waiting" ? ", on the waiting list" : p.state === "suspended" ? ", suspended" : ""})`;
+};
 
 /** One student, typed by hand. A mistake brings the form back with everything still filled in; success moves on to the students list. */
 export function AddStudentForm({ locale, academyId, initial, courses, batches, request }: {
@@ -15,8 +21,10 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
   request: { id: string; waiting: boolean } | null;
 }) {
   const [state, action, pending] = useActionState(addStudent, idle);
-  // After an error the typed values come back, so the form (which React clears after every send) is filled in again from them.
-  const v = state.status === "error" ? state.fields : { ...NO_FIELDS, ...initial };
+  // After an error, or a question about the email address, the typed values come back, so the form (which React clears after every send)
+  // is filled in again from them.
+  const v = state.status === "idle" ? { ...NO_FIELDS, ...initial } : state.fields;
+  const choosing = state.status === "choose" ? state : null;
 
   return (
     <form action={action} className="space-y-5" aria-busy={pending}>
@@ -77,10 +85,37 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
         </label>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Adding..." : "Add student"}</button>
-        <p className="text-[0.82rem] text-ink-soft">With an account, they join straight away. Without one, they join the first time they sign in with that email.</p>
-      </div>
+      {choosing ? (
+        <div className="space-y-4 rounded-2xl border border-gold/60 bg-gold/10 p-4 sm:p-5" role="group" aria-labelledby="add-choose-title">
+          <div>
+            <h3 id="add-choose-title" className="font-semibold text-ink">This email address is already used in your academy</h3>
+            <p className="mt-1 text-[0.92rem] text-ink-soft">
+              On this address: {choosing.sharing.map(whoIs).join("; ")}. You typed <strong className="font-semibold text-ink">{v.name}</strong>, who is not on that list.
+              Is this the same person, or someone else who shares the email address, such as a child or a husband or wife?
+            </p>
+          </div>
+          <div className="max-w-sm">
+            <label className="label" htmlFor="add-relation">If it is someone else, how are they related?</label>
+            <select id="add-relation" name="relation" className="field" defaultValue="" required>
+              <option value="" disabled>Choose one</option>
+              {FAMILY_RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+            </select>
+            <p className="mt-1.5 text-[0.82rem] text-ink-soft">Related to the person who owns the email address. They become their own student, with their own classes, attendance and fees.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="btn btn-primary" type="submit" name="decision" value="different" disabled={pending}>
+              {pending ? "Adding..." : `Add ${v.name.split(" ")[0] || "them"} as a different person`}
+            </button>
+            <button className="btn btn-ghost" type="submit" name="decision" value="same" formNoValidate disabled={pending}>It is the same person</button>
+          </div>
+          <p className="text-[0.82rem] text-ink-soft">&ldquo;The same person&rdquo; adds the course and batch to the student already on this address. Their name stays as it is.</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Adding..." : "Add student"}</button>
+          <p className="text-[0.82rem] text-ink-soft">With an account, they join straight away. Without one, they join the first time they sign in with that email. If the address is already used here, you are asked whether this is a different person.</p>
+        </div>
+      )}
 
       <div role="status" aria-live="polite">
         {state.status === "error" && (

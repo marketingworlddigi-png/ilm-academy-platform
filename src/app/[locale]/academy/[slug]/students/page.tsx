@@ -8,6 +8,7 @@ import { Empty, Page, PageHead, Pill, Stat, type Tone } from "@/components/dash/
 import { getStudents, requireScope } from "@/modules/academy-platform/data";
 import { ago, fmtDay, initials, whatsappLink } from "@/modules/academy-platform/format";
 import { STUDENT_STATUS_LABEL } from "@/modules/academy-platform/schemas";
+import { familyBadge } from "@/modules/academy-platform/student-add";
 import type { StudentRow } from "@/modules/academy-platform/types";
 import { setStudentGender, setStudentStatus } from "../../../academy-platform-actions";
 
@@ -121,6 +122,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="truncate font-semibold">{s.full_name ?? "Unnamed student"}</span>
                         <Pill tone={TONE[s.status] ?? "neutral"}>{STUDENT_STATUS_LABEL[s.status] ?? s.status}</Pill>
+                        {s.family && <Pill tone="gold">{familyBadge(s.family.relation)}</Pill>}
                       </span>
                       <span className="block truncate text-[0.82rem] text-ink-soft">{s.email ?? "No email"} · Joined {fmtDay(s.joined_at)}</span>
                       <form action={setStudentGender} className="mt-1.5 flex items-center gap-1.5" aria-label={`Brother or sister for ${s.full_name ?? "this student"}`}>

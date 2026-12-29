@@ -450,6 +450,23 @@ select
 - **If it is not run yet.** The website keeps working: the "Refer a family" page and its footer link stay hidden, and the trial form's code box stays visible (the website cannot tell yet whether the program is off).
 - Paste file: `supabase/combined-migrations-59.sql`. Safe to run twice.
 
+### Migration 60: several students on one email address (a family)
+
+- **What it adds.** A table `family_learners` (one row per family member added this way: whose email it is and how they are related) and four functions: `add_family_learner(...)` (staff with the students permission add a child, husband or wife, parent, brother or sister, or another family member as their own student), `students_sharing_email(academy, email)` (tells the Add a student form who already uses an email), `academy_family_learners(academy)` (lets the Students list show each person's relation and the family email) and a new version of `notify_users(...)` (mail meant for a family learner goes to the family's email, with the learner's first name in front of the subject). An internal helper `create_managed_learner(...)` is locked to the database itself.
+- **Why.** A student is one sign-in account found by its email. Adding a second person on an email that already belonged to a student touched the first person's account, created nobody, and the dashboard still said the person had joined. Now the form asks "the same person, or someone else on this email?" and a different person becomes a separate student with their own enrolments, batches, attendance, fees and report cards.
+- **What a family learner is.** A managed record: no password, no usable email of its own (the placeholder address ends in `.invalid` and can never receive mail) and blocked from signing in. The family's own account is unchanged. At most 12 per email in one academy; the same name twice on one email is refused. Each addition is written to the audit log.
+- **What it does not do yet.** A family member cannot sign in, and the family account has no "who is learning?" switch. The academy runs their classes and fees; the family receives the emails.
+- **Who may run it.** The owner, in the Supabase SQL editor. Nothing is deleted or changed in existing rows.
+- **If it is not run yet.** Adding a student on a new email works as before. On an email already in use the form says family students need this update first, and the Students list is unchanged.
+- Check that it ran:
+```sql
+select to_regclass('public.family_learners') is not null as table_exists,
+       (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname = 'public' and p.proname in ('add_family_learner','students_sharing_email','academy_family_learners')) as functions;
+-- true | 3
+```
+- Paste file: `supabase/combined-migrations-60.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

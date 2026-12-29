@@ -91,7 +91,9 @@ describe("the teacher sign-in wiring", () => {
     expect(footer.split("Teacher login").length - 1).toBe(1);
     expect(footer.indexOf("Student login")).toBeGreaterThan(footer.indexOf('aria-label="The academy"'));
     expect(footer.indexOf("Student login")).toBeGreaterThan(footer.indexOf("All rights reserved."));
-    expect(footer).toMatch(/min-h-11[^"]*bg-gold[^"]*">\s*<LoginIcon kind="student"/);
+    // Small pills like the ones in the top bar, so they sit level with the copyright text rather than towering over it.
+    expect(footer).toMatch(/min-h-8[^"]*rounded-full[^"]*bg-gold[^"]*">\s*<LoginIcon kind="student"/);
+    expect(footer).not.toMatch(/min-h-11[^"]*">\s*<LoginIcon/);
     // The old banner above the link columns is gone.
     expect(footer).not.toContain("Already learning or teaching with us?");
   });
@@ -109,8 +111,11 @@ describe("the teacher sign-in wiring", () => {
     const strip = read("src/components/academy-site/login-strip.tsx");
     expect(strip).toContain("Student login");
     expect(strip).toContain("Teacher login");
-    expect(strip).toContain("Student area");
-    expect(strip).toContain("Teacher area");
+    // A signed-in person sees only the doors that are theirs, decided by lib/auth/areas.ts (see auth-areas.test.ts).
+    expect(strip).toContain("areasFor(roles ?? NO_ROLES)");
+    expect(strip).toContain("useRoles()");
+    expect(read("src/lib/auth/areas.ts")).toContain('label: "Student area"');
+    expect(read("src/lib/auth/areas.ts")).toContain('label: "Teacher area"');
 
     const header = read("src/components/academy-site/header.tsx");
     expect(header).toContain('TEACHER_LOGIN_HREF = "/login?next=%2Fmy-classes"');
@@ -125,9 +130,13 @@ describe("the teacher sign-in wiring", () => {
 
   it("sends a teacher to My classes after sign-in, and keeps teachers out of the staff home", () => {
     const landing = read("src/modules/academy-platform/landing.ts");
-    expect(landing).toContain('role", "instructor"');
-    expect(landing).toContain('href(locale, "/my-classes")');
-    expect(landing).toMatch(/home === href\(locale, "\/account"\) \|\| home === href\(locale, "\/my-classes"\) \? null : home/);
+    expect(landing).toContain("landingFor(await loadRoles(supabase, userId), locale)");
+    expect(landing).toContain("staffLandingFor(await loadRoles(supabase, userId), locale)");
+    const areas = read("src/lib/auth/areas.ts");
+    expect(areas).toContain('role === "instructor"');
+    expect(areas).toContain('href(locale, "/my-classes")');
+    // Only the admin console and an academy dashboard count as the staff home, so a teacher or a student is never sent there.
+    expect(areas).toContain('a.key === "admin" || a.key === "dashboard"');
   });
 
   it("shows teacher wording on the sign-in page only for My classes, with no student registration link", () => {

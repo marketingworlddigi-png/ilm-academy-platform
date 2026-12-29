@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { requireUser } from "@/lib/auth/session";
+import { elsewhereFor, loadRoles } from "@/lib/auth/areas";
+import { isAcademyMode } from "@/lib/site-mode";
 import { Arrow } from "@/lib/i18n/rich";
 import { Button, Card, EmptyState, ProgressBar } from "@/components/ui";
 import { getMyAcademies } from "@/modules/academy-platform/student";
@@ -44,6 +46,12 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
   }));
 
   const [academies, unread] = await Promise.all([getMyAcademies(user.id), getUnreadCount()]);
+  // On the academy's site this page is the students' own. A teacher, or the person who runs the academy, who has no classes or courses
+  // here as a student belongs on their own page, not on an empty "Continue learning" screen.
+  if (isAcademyMode() && mine.length === 0 && academies.length === 0) {
+    const elsewhere = elsewhereFor(await loadRoles(supabase, user.id), locale);
+    if (elsewhere) redirect(elsewhere);
+  }
   // The Hifz diary link only appears for a student whose teacher has written in it, so other students are not shown an empty page.
   const hasHifz = (await Promise.all(academies.map((a) => getMyHifz(a.id)))).some((rows) => rows.length > 0);
   // Recitation shows once the database has it (even with no recordings yet), so a student can send the first one.

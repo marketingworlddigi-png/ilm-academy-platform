@@ -54,14 +54,14 @@ export default async function AddStudentPage({ params, searchParams }: PageProps
   if (learnerNames.length > 0) {
     hints.push(several
       ? `The request names these children: ${learnerNames.join(", ")}. The first one is filled in above. Add each child as their own student.`
-      : `The name above is the learner's own. The email and phone are from ${request?.full_name ?? "the person who asked"}, who made the request. The student signs in with the email, so change it if the learner has one of their own.`);
+      : `The name above is the learner's own. The email and phone are from ${request?.full_name ?? "the person who asked"}, who made the request. The student signs in with the email, so change it if the learner has one of their own. If the learner shares that email with someone already here, keep it: the form will ask, and you can add them as their own student on it.`);
   } else if (details?.learner && !/^myself/i.test(details.learner)) hints.push(`The request is for: ${details.learner}. If the student is that person, change the name above, and use an email address they can sign in with.`);
   if (details?.course) hints.push(wanted ? `The course is chosen from what they asked for (${wanted.title}). Change it if you plan something different.` : `They asked about ${details.course}, but no course here has that name. Pick one below, or leave it empty.`);
 
   return (
     <Page narrow>
       <PageHead kicker="Students" title="Add a student"
-        intro="Add one student by hand. If they already have an account they join your academy straight away. If they do not, they wait on a list and join the first time they sign in with this email address."
+        intro="Add one student by hand. If they already have an account they join your academy straight away. If they do not, they wait on a list and join the first time they sign in with this email address. Two people can share one email address, such as a parent and a child: if the address is already used here, you will be asked whether this is a different person."
         actions={<Link className="btn btn-ghost" href={back}>Back to students</Link>} />
       <Flash error={error} notice={notice} />
 

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/[locale]/actions";
+import { areasFor, NO_ROLES, type Area } from "@/lib/auth/areas";
+import { useRoles } from "./use-roles";
 
 // The academy header's menus. Everything is one client component because the panels (courses, more, account, phone menu) share one
 // rule: at most one is open, and a click outside, the Escape key or a click on any link inside closes it.
@@ -20,7 +22,6 @@ export type NavData = {
   loginHref: string;
   /** The sign-in page for teachers: the same page, returning to My classes. */
   teacherLoginHref: string;
-  accountHref: string;
   profileHref: string;
   /** The language the sign-out form reports, so the server sends the student back to this site's home page. */
   locale: string;
@@ -46,13 +47,25 @@ const rowNeutral = `${rowBase} hover:bg-surface hover:text-primary`;
 const rowDanger = `${rowBase} hover:bg-danger/10 hover:text-danger`;
 const tile = "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-primary transition-colors group-hover/row:border-transparent group-hover/row:bg-white";
 
-function AccountIcon({ kind }: { kind: "learning" | "account" | "signout" }) {
+function AccountIcon({ kind }: { kind: "learning" | "teaching" | "dashboard" | "account" | "signout" }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[1.1rem] w-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       {kind === "learning" ? (
         <>
           <path d="M12 6.5C10.3 5 7.6 4.4 4 4.6V18c3.6-.2 6.3.4 8 1.9 1.7-1.5 4.4-2.1 8-1.9V4.6c-3.6-.2-6.3.4-8 1.9Z" />
           <path d="M12 6.5v13.4" />
+        </>
+      ) : kind === "teaching" ? (
+        <>
+          <rect x="3" y="4" width="18" height="12" rx="1.6" />
+          <path d="M8 20h8M12 16v4" />
+        </>
+      ) : kind === "dashboard" ? (
+        <>
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" />
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" />
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" />
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.4" />
         </>
       ) : kind === "account" ? (
         <>
@@ -68,6 +81,9 @@ function AccountIcon({ kind }: { kind: "learning" | "account" | "signout" }) {
     </svg>
   );
 }
+
+/** The picture beside a front door in the account menu. */
+const menuIcon = (a: Area): "learning" | "teaching" | "dashboard" => (a.key === "teacher" ? "teaching" : a.key === "student" || a.key === "any" ? "learning" : "dashboard");
 
 /** The signed-in card at the top of both menus: a round initial, the name and, when it adds something, the email. */
 function WhoCard({ who, compact = false }: { who: Who; compact?: boolean }) {
@@ -155,6 +171,10 @@ export function AcademyNav({ data }: { data: NavData }) {
     return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
   }, []);
 
+  // The menu lists only the doors that are this person's own (a student, a teacher, the person who runs the academy, the owner).
+  const { roles } = useRoles();
+  const areas = areasFor(roles ?? NO_ROLES);
+
   // Only chooses between "Student login" and the avatar menu; every protected page still checks the session on the server.
   useEffect(() => {
     const supabase = createClient();
@@ -212,7 +232,9 @@ export function AcademyNav({ data }: { data: NavData }) {
               <div id="menu-account" onClick={closeOnLink} className="menu-in absolute end-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-5rem))] overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_18px_40px_-18px_rgba(8,50,63,0.45)]">
                 <WhoCard who={who} />
                 <div className="p-1.5">
-                  <Link href={data.accountHref} className={rowNeutral}><span className={tile}><AccountIcon kind="learning" /></span>My learning</Link>
+                  {areas.map((a) => (
+                    <Link key={a.key} href={a.href} className={rowNeutral}><span className={tile}><AccountIcon kind={menuIcon(a)} /></span>{a.menu}</Link>
+                  ))}
                   <Link href={data.profileHref} className={rowNeutral}><span className={tile}><AccountIcon kind="account" /></span>Account</Link>
                 </div>
                 {signOutForm("border-t border-line p-1.5", <button type="submit" className={rowDanger}><span className={tile}><AccountIcon kind="signout" /></span>Sign out</button>)}
@@ -307,7 +329,9 @@ export function AcademyNav({ data }: { data: NavData }) {
               {who ? (
                 <>
                   <li className="py-3"><WhoCard who={who} compact /></li>
-                  <li><Link href={data.accountHref} className="flex items-center gap-3 py-3 text-lg font-semibold text-primary-dark"><span className={tile}><AccountIcon kind="learning" /></span>My learning</Link></li>
+                  {areas.map((a) => (
+                    <li key={a.key}><Link href={a.href} className="flex items-center gap-3 py-3 text-lg font-semibold text-primary-dark"><span className={tile}><AccountIcon kind={menuIcon(a)} /></span>{a.menu}</Link></li>
+                  ))}
                   <li><Link href={data.profileHref} className="flex items-center gap-3 py-3 text-[1.02rem] text-ink"><span className={tile}><AccountIcon kind="account" /></span>Account</Link></li>
                   <li>{signOutForm("", <button type="submit" className="flex w-full items-center gap-3 py-3 text-start text-[1.02rem] text-danger"><span className={tile}><AccountIcon kind="signout" /></span>Sign out</button>)}</li>
                 </>

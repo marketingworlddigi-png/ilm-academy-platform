@@ -36,7 +36,6 @@ export function academyNavData(courses: Course[] = COURSES): NavData {
     enrollHref: ENROLL_HREF,
     loginHref: "/login",
     teacherLoginHref: TEACHER_LOGIN_HREF,
-    accountHref: "/learn",
     profileHref: "/account",
     locale: defaultLocale,
   };
@@ -47,7 +46,7 @@ export async function AcademyHeader() {
   return (
     <>
       {/* Before the sticky header, so it is the first thing on the page and scrolls away while the header stays. */}
-      <LoginStrip studentHref="/login" teacherHref={TEACHER_LOGIN_HREF} studentAreaHref="/learn" teacherAreaHref="/my-classes" email={contact().email} />
+      <LoginStrip studentHref="/login" teacherHref={TEACHER_LOGIN_HREF} email={contact().email} />
       <header className="sticky top-0 z-40 border-b border-line bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/85">
         <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-5">
           <Link href="/" aria-label={`${BRAND_NAME}, home`} className="shrink-0">

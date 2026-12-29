@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { addedMessage, asGender, checkStudent, NO_FIELDS, readAddStudent, studentRow, type AddStudentFields } from "@/modules/academy-platform/student-add";
+import {
+  addedMessage, asGender, asRelation, checkStudent, familyAddedMessage, familyBadge, FAMILY_RELATIONS, needsChoice, NO_FIELDS, readAddStudent, readDecision, sameName, studentRow,
+  type AddStudentFields,
+} from "@/modules/academy-platform/student-add";
 
 const ok: AddStudentFields = { ...NO_FIELDS, name: "Ayesha Khan", email: "ayesha@example.com", phone: "+44 7700 900123" };
 const form = (o: Record<string, string>) => { const fd = new FormData(); for (const [k, v] of Object.entries(o)) fd.set(k, v); return fd; };
@@ -88,5 +91,43 @@ describe("what the person is told afterwards", () => {
   });
   it("never claims success when nothing was added", () => {
     expect(addedMessage({ joined: 0, waiting: 0, skipped: 0 }, ok, null)).toEqual({ ok: false, message: "No student was added." });
+  });
+});
+
+describe("two people on one email address", () => {
+  it("treats letter case and extra spaces as the same name", () => {
+    expect(sameName("Noman Khan", "  noman   KHAN ")).toBe(true);
+    expect(sameName("Noman Khan", "Aziz Khan")).toBe(false);
+    expect(sameName(null, "")).toBe(true);
+  });
+  it("asks who this is only when the email is used and nobody on it has the typed name", () => {
+    const sharing = [{ name: "Noman Khan", relation: "self", state: "active" }];
+    expect(needsChoice("Aziz Khan", sharing)).toBe(true);
+    expect(needsChoice("noman khan", sharing)).toBe(false);
+    expect(needsChoice("Aziz Khan", [])).toBe(false);
+  });
+  it("keeps only the five known relations", () => {
+    for (const r of FAMILY_RELATIONS) expect(asRelation(r.value)).toBe(r.value);
+    expect(asRelation("cousin")).toBe("");
+    expect(asRelation(undefined)).toBe("");
+    expect(FAMILY_RELATIONS.map((r) => r.value)).toEqual(["child", "spouse", "parent", "sibling", "other"]);
+  });
+  it("reads the answer to the question, and ignores anything it did not offer", () => {
+    expect(readDecision(form({ decision: "different", relation: "child" }))).toEqual({ decision: "different", relation: "child" });
+    expect(readDecision(form({ decision: "same" }))).toEqual({ decision: "same", relation: "" });
+    expect(readDecision(form({ decision: "maybe", relation: "uncle" }))).toEqual({ decision: "", relation: "" });
+    expect(readDecision(form({}))).toEqual({ decision: "", relation: "" });
+  });
+  it("labels a family learner on the Students list", () => {
+    expect(familyBadge("child")).toBe("Family · Child");
+    expect(familyBadge("spouse")).toBe("Family · Husband or wife");
+    expect(familyBadge("nonsense")).toBe("Family · Family member");
+    expect(familyBadge(null)).toBe("Family · Family member");
+  });
+  it("tells the academy the person was added separately, on which email, and in which course", () => {
+    const m = familyAddedMessage({ ...ok, name: "Aziz Khan", email: "Family@Example.com" }, "Tajweed");
+    expect(m).toContain("Aziz Khan has been added as a separate student on family@example.com");
+    expect(m).toContain("enrolled in Tajweed");
+    expect(familyAddedMessage({ ...ok, name: "Aziz Khan" }, null)).not.toContain("enrolled in");
   });
 });

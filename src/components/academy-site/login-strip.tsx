@@ -1,40 +1,33 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { areasFor, NO_ROLES, type Area } from "@/lib/auth/areas";
 import { LoginIcon } from "./login-icon";
+import { useRoles } from "./use-roles";
 
 // The thin bar above the header with the two front doors: one for students and parents, one for teachers.
 // It sits before the sticky header, so it is the first thing on every page and scrolls away as the page does.
-// Signed out (or not checked yet) it says "login"; signed in it says "area" and points at the same two places.
-// Only the words change, so the bar never changes height. Every page behind these links still checks the session on the server.
+// Signed out (or not checked yet) it says "login". Signed in it shows only the doors that are that person's own: a student sees the
+// Student area, a teacher the Teacher area, someone who runs the academy its dashboard (and the owner the admin console), and a person
+// who is several of these sees each. The bar keeps one row, so it never changes height. Every page behind these links still checks
+// the session on the server.
 
 export type LoginStripProps = {
   studentHref: string;
   teacherHref: string;
-  studentAreaHref: string;
-  teacherAreaHref: string;
   /** The academy's contact email, when one is set. Left out of the bar when it is not. */
   email?: string | null;
 };
 
 const pill =
-  "inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/35 px-3 py-0.5 text-[0.8rem] font-semibold text-white transition-colors " +
+  "inline-flex min-h-8 flex-1 items-center sm:flex-none justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/35 px-3 py-0.5 text-[0.8rem] font-semibold text-white transition-colors " +
   "hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
-export function LoginStrip({ studentHref, teacherHref, studentAreaHref, teacherAreaHref, email }: LoginStripProps) {
-  // undefined: not checked yet, so the server-rendered "login" words stay. null: signed out. true: signed in.
-  const [signedIn, setSignedIn] = useState<boolean | undefined>(undefined);
+const iconFor = (a: Area) => (a.key === "teacher" ? "teacher" : a.key === "student" || a.key === "any" ? "student" : "staff");
 
-  useEffect(() => {
-    const supabase = createClient();
-    let alive = true;
-    supabase.auth.getSession().then(({ data }) => { if (alive) setSignedIn(Boolean(data.session)); }, () => { if (alive) setSignedIn(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
-    return () => { alive = false; sub.subscription.unsubscribe(); };
-  }, []);
-
-  const on = signedIn === true;
+export function LoginStrip({ studentHref, teacherHref, email }: LoginStripProps) {
+  // signedIn undefined: not checked yet, so the server-rendered "login" words stay. roles null: signed in, still being read.
+  const { signedIn, roles } = useRoles();
+  const areas = signedIn === true ? areasFor(roles ?? NO_ROLES) : null;
   return (
     <nav aria-label="Sign in" className="bg-primary-dark text-white">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-5 py-1 sm:flex-row sm:justify-between sm:gap-4">
@@ -53,15 +46,26 @@ export function LoginStrip({ studentHref, teacherHref, studentAreaHref, teacherA
           )}
           <p className="hidden lg:block">Already learning or teaching with us? Go straight to your classes.</p>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2">
-          <Link href={on ? studentAreaHref : studentHref} className={pill}>
-            <LoginIcon kind="student" size={15} />
-            {on ? "Student area" : "Student login"}
-          </Link>
-          <Link href={on ? teacherAreaHref : teacherHref} className={pill}>
-            <LoginIcon kind="teacher" size={15} />
-            {on ? "Teacher area" : "Teacher login"}
-          </Link>
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
+          {areas ? (
+            areas.map((a) => (
+              <Link key={a.key} href={a.href} className={pill}>
+                <LoginIcon kind={iconFor(a)} size={15} />
+                {a.label}
+              </Link>
+            ))
+          ) : (
+            <>
+              <Link href={studentHref} className={pill}>
+                <LoginIcon kind="student" size={15} />
+                Student login
+              </Link>
+              <Link href={teacherHref} className={pill}>
+                <LoginIcon kind="teacher" size={15} />
+                Teacher login
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

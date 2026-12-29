@@ -81,21 +81,21 @@ export function AcademyFooter() {
       </div>
 
       <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-6 text-sm text-white/60 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-4 text-sm text-white/60 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <p>&copy; {year} {BRAND_NAME}. All rights reserved.</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-1">
               {POLICIES.map((p) => <li key={p.slug}><Link href={`/${p.slug}`} className="transition-colors hover:text-gold">{POLICY_LABEL[p.slug] ?? p.title}</Link></li>)}
               {PHOTO_CREDITS_SHOWN && <li><Link href="/photo-credits" className="transition-colors hover:text-gold">Photo credits</Link></li>}
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
-            <Link href="/login" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-gold px-5 py-2.5 text-sm font-bold text-ink transition-shadow hover:shadow-[0_0_0_4px_rgba(245,166,35,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-              <LoginIcon kind="student" />
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <Link href="/login" className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-3.5 py-0.5 text-[0.8rem] font-bold text-ink transition-shadow hover:shadow-[0_0_0_3px_rgba(245,166,35,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <LoginIcon kind="student" size={15} />
               Student login
             </Link>
-            <Link href="/login?next=%2Fmy-classes" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-white/55 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-              <LoginIcon kind="teacher" />
+            <Link href="/login?next=%2Fmy-classes" className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/45 px-3.5 py-0.5 text-[0.8rem] font-semibold text-white transition-colors hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              <LoginIcon kind="teacher" size={15} />
               Teacher login
             </Link>
           </div>

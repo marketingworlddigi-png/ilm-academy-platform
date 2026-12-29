@@ -98,19 +98,42 @@ export function termSaving(monthly: number, t: Term): number {
 export const TERM_REFUND =
   "If you stop part-way through a six-month or yearly plan, the lessons you paid for and did not take are refunded at the price you paid, not at the monthly price, so there is no catch in choosing a longer plan. The first-week refund covers the whole payment.";
 
+/** What a term plan adds, in three groups. `icon` names the picture the fees page draws beside the heading. */
+const TERM_GROUPS = [
+  {
+    h: "Steady progress",
+    icon: "target",
+    lines: [
+      "The same teacher for the whole term, as long as your lesson times stay the same.",
+      "A goal for the term written down with you before the first lesson, and a short talk with a parent every three months about how it is going.",
+      "A written report at the end of the term: what was learned, what is still shaky and what to work on next.",
+    ],
+  },
+  {
+    h: "Room for real life",
+    icon: "calendar",
+    lines: [
+      `Lessons can be put on hold for Eid, travel or exams: up to ${TERMS[0].pauseWeeks} weeks on a six-month plan and ${TERMS[1].pauseWeeks} on a yearly plan. The term is extended by the same time.`,
+      "Nothing renews on its own. We write to you a month before the term ends and you choose what comes next.",
+    ],
+  },
+  {
+    h: "A fair price",
+    icon: "coin",
+    lines: [
+      "The monthly price stays the same for the whole term, even if our fees change.",
+      TERM_REFUND,
+    ],
+  },
+] as const;
+
 export const TERM_PLAN = {
   eyebrow: "For children",
   title: "Six-month and yearly plans",
   lead: "A child who reads every week gets further than one who stops and starts. If your child will be learning for a while, you can pay for six months or a year at once and pay less for each month.",
-  lines: [
-    "The same teacher for the whole term, as long as your lesson times stay the same.",
-    "A goal for the term written down with you before the first lesson, and a short talk with a parent every three months about how it is going.",
-    "A written report at the end of the term: what was learned, what is still shaky and what to work on next.",
-    "The monthly price stays the same for the whole term, even if our fees change.",
-    `Lessons can be put on hold for Eid, travel or exams: up to ${TERMS[0].pauseWeeks} weeks on a six-month plan and ${TERMS[1].pauseWeeks} on a yearly plan. The term is extended by the same time.`,
-    "Nothing renews on its own. We write to you a month before the term ends and you choose what comes next.",
-    TERM_REFUND,
-  ],
+  groups: TERM_GROUPS,
+  /** The same lines in one list, for anything that wants them flat. */
+  lines: TERM_GROUPS.flatMap((g) => g.lines) as string[],
   start: "Start with the free trial. If it goes well, tell us you would like a term plan when we confirm your price, and we put the plan and the total in writing before you pay.",
   open: "Open to any child, in any course, one-to-one or in a group. Brothers and sisters still get the sibling discount.",
 };

@@ -9,8 +9,32 @@ export type StudentGender = "" | "male" | "female";
 
 export type AddStudentFields = { name: string; email: string; phone: string; gender: StudentGender; course_id: string; batch_id: string };
 
-/** What the form shows after it was sent. On an error the typed values come back so nobody has to type them again. */
-export type AddStudentState = { status: "idle" } | { status: "error"; message: string; fields: AddStudentFields };
+/** How a second person is related to the owner of an email address that is already used. "self" is the account holder. */
+export type FamilyRelation = "child" | "spouse" | "parent" | "sibling" | "other";
+
+export const FAMILY_RELATIONS: { value: FamilyRelation; label: string; short: string }[] = [
+  { value: "child", label: "Their child", short: "Child" },
+  { value: "spouse", label: "Their husband or wife", short: "Husband or wife" },
+  { value: "parent", label: "Their parent", short: "Parent" },
+  { value: "sibling", label: "Their brother or sister", short: "Brother or sister" },
+  { value: "other", label: "Another family member", short: "Family member" },
+];
+
+/** The small badge on the Students list for someone who shares a family's email address. */
+export const familyBadge = (relation: string | null | undefined): string =>
+  `Family · ${FAMILY_RELATIONS.find((r) => r.value === relation)?.short ?? "Family member"}`;
+
+/** Who the academy already has on an email address, as the database lists them. */
+export type SharedPerson = { name: string | null; relation: string; state: string };
+
+/**
+ * What the form shows after it was sent. On an error the typed values come back so nobody has to type them again. "choose" means the
+ * email address already belongs to someone here under another name: the form asks whether this is the same person or someone else.
+ */
+export type AddStudentState =
+  | { status: "idle" }
+  | { status: "error"; message: string; fields: AddStudentFields }
+  | { status: "choose"; fields: AddStudentFields; sharing: SharedPerson[]; message?: string };
 
 export const NO_FIELDS: AddStudentFields = { name: "", email: "", phone: "", gender: "", course_id: "", batch_id: "" };
 
@@ -34,6 +58,24 @@ export function readAddStudent(fd: FormData): AddStudentFields {
     batch_id: clean(fd.get("batch_id"), 60),
   };
 }
+
+/** Anything but one of the five relations is treated as "not chosen", so a hand-edited form cannot store a sixth. */
+export const asRelation = (v: unknown): FamilyRelation | "" =>
+  FAMILY_RELATIONS.some((r) => r.value === v) ? (v as FamilyRelation) : "";
+
+/** The answer to "same person, or someone else on this email?". Empty until the form has asked. */
+export function readDecision(fd: FormData): { decision: "" | "same" | "different"; relation: FamilyRelation | "" } {
+  const d = clean(fd.get("decision"), 10);
+  return { decision: d === "same" || d === "different" ? d : "", relation: asRelation(clean(fd.get("relation"), 10)) };
+}
+
+/** Letter case and extra spaces do not make a different person. */
+export const sameName = (a: string | null | undefined, b: string | null | undefined): boolean =>
+  (a ?? "").trim().replace(/\s+/g, " ").toLowerCase() === (b ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+
+/** True when the email is already used here and nobody on it has the typed name: the academy has to say who this is. */
+export const needsChoice = (name: string, sharing: SharedPerson[]): boolean =>
+  sharing.length > 0 && !sharing.some((p) => sameName(p.name, name));
 
 /** The first thing wrong with the details, in plain words, or null when they can be sent. */
 export function checkStudent(f: AddStudentFields): string | null {
@@ -67,4 +109,9 @@ export function addedMessage(
     };
   }
   return { ok: false, message: "No student was added." };
+}
+
+/** What is said after a second person was added on an email address that already had someone. */
+export function familyAddedMessage(f: AddStudentFields, courseTitle: string | null): string {
+  return `${f.name} has been added as a separate student on ${f.email.toLowerCase()}${courseTitle ? `, enrolled in ${courseTitle}` : ""}. Their classes, attendance, fees and report cards are kept apart from everyone else on that address, and emails about them go to that address.`;
 }

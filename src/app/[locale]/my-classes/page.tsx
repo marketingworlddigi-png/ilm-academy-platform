@@ -4,9 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { intlTag } from "@/lib/i18n/format";
 import { getSessionUser } from "@/lib/auth/session";
+import { areasFor, loadRoles } from "@/lib/auth/areas";
 import { loginUrl } from "@/lib/auth/return-path";
 import { Flash, flashFrom } from "@/components/admin/ui";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { ClassTimetable } from "@/components/class-timetable";
 import { LocalWhen } from "@/components/local-when";
 import { BATCH_LABEL } from "@/modules/academy-platform/classroom";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "My classes", robots: { index: false,
 export default async function TeacherClassesPage({ params, searchParams }: PageProps<"/[locale]/my-classes">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { user } = await getSessionUser();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect(loginUrl(locale, href(locale, "/my-classes")));
   const { error, notice } = flashFrom(await searchParams);
   const tag = intlTag(locale);
@@ -28,6 +29,8 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
 
   const academies = await getTeachingAcademies(user.id);
   const batches = academies.length ? await getMyTeaching(user.id, academies) : [];
+  // Someone who is not a teacher (a student who used "Teacher login", an academy administrator) is told so and shown their own page.
+  const ownArea = academies.length === 0 ? areasFor(await loadRoles(supabase, user.id), locale)[0] : null;
   const several = academies.length > 1;
 
   const toMark = batches
@@ -58,8 +61,12 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
         <Flash error={error} notice={notice} />
 
         {academies.length === 0 ? (
-          <EmptyState title="This account is not set up as a teacher yet">
-            The academy adds a teacher by sending an invitation to their email address. Once you have accepted it and signed in with that same address, your classes appear here.
+          <EmptyState
+            title="This account is not set up as a teacher yet"
+            action={ownArea ? <Button href={ownArea.href}>{ownArea.key === "any" ? "Go to my area" : `Open my ${ownArea.label.toLowerCase()}`}</Button> : undefined}
+          >
+            This page is for teachers. The academy adds a teacher by sending an invitation to their email address; once you have accepted it and signed in with that same address, your classes appear here.
+            {user.email ? <> You are signed in as <strong><bdi>{user.email}</bdi></strong>.</> : null}
           </EmptyState>
         ) : batches.length === 0 ? (
           <EmptyState title="No batch has been given to you yet">

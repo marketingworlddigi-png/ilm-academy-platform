@@ -4,9 +4,11 @@ import { routePath } from "@/lib/i18n/config";
 import { requireUser } from "@/lib/auth/session";
 import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { idSchema } from "@/modules/catalog/schemas";
-import { platformErrorMessage } from "@/modules/academy-platform/errors";
+import { isMissingMigration, platformErrorMessage } from "@/modules/academy-platform/errors";
 import { parseStudentCsv, type ImportState } from "@/modules/academy-platform/student-csv";
-import { addedMessage, checkStudent, readAddStudent, studentRow, type AddStudentState } from "@/modules/academy-platform/student-add";
+import {
+  addedMessage, checkStudent, familyAddedMessage, needsChoice, readAddStudent, readDecision, studentRow, type AddStudentState, type SharedPerson,
+} from "@/modules/academy-platform/student-add";
 import { finish, localeOf } from "./admin/action-utils";
 
 // Adding students from a spreadsheet. The database does the real checking and the permission test (the students scope); this reads the
@@ -86,10 +88,15 @@ export async function cancelPreregistration(fd: FormData) {
   return finish(l, path, "notice", "Taken off the waiting list.");
 }
 
+const FAMILY_NOTICE =
+  "Adding a second person on an email address needs a database update (migration 60) that has not been run yet. Ask the platform team to run it, or give this person their own email address.";
+
 /**
  * Adds one student by hand, from the "Add a student" page. It goes through the same database function as the spreadsheet import (one line),
  * so the rules are the same: someone with an account joins at once, someone without one waits and joins when they first sign in with that
- * email. When the person came from a request, that request can be marked as answered in the same step.
+ * email. When the email address already belongs to someone else here, the form first asks whether this is the same person or a different
+ * one (a child, a husband or wife, a parent); a different person becomes their own student on that address. When the person came from a
+ * request, that request can be marked as answered in the same step.
  */
 export async function addStudent(_prev: AddStudentState, fd: FormData): Promise<AddStudentState> {
   const l = localeOf(fd);
@@ -105,20 +112,45 @@ export async function addStudent(_prev: AddStudentState, fd: FormData): Promise<
   if (batch && !batch.success) return fail("Choose one of your batches from the list.");
   const problem = checkStudent(fields);
   if (problem) return fail(problem);
+  const courseId = course?.success ? course.data : null;
+  const batchId = batch?.success ? batch.data : null;
+  const { decision, relation } = readDecision(fd);
 
-  const { data, error } = await supabase.rpc("import_students", {
-    p_academy: academy.data, p_rows: [studentRow(fields)], p_course: course?.success ? course.data : null, p_batch: batch?.success ? batch.data : null,
-  });
-  if (error) return fail(platformErrorMessage(error));
+  // One email address can belong to several people (a parent and their children, a husband and wife). When the address is already used
+  // here under another name, this is a second person, not a second visit by the first one, so the form asks before anything is written.
+  // If the database has not been updated yet the question is skipped and the form works the way it always did.
+  if (decision === "") {
+    const { data: shared, error: sharedError } = await supabase.rpc("students_sharing_email", { p_academy: academy.data, p_email: fields.email });
+    if (!sharedError) {
+      const sharing: SharedPerson[] = ((shared ?? []) as { learner_name: string | null; learner_relation: string; learner_state: string }[])
+        .map((p) => ({ name: p.learner_name, relation: p.learner_relation, state: p.learner_state }));
+      if (needsChoice(fields.name, sharing)) return { status: "choose", fields, sharing };
+    }
+  }
 
-  const r = (data ?? {}) as { joined?: number; waiting?: number; skipped?: number; problems?: { reason: string }[] };
   let courseTitle: string | null = null;
-  if (course?.success) {
-    const { data: c } = await supabase.from("courses").select("title").eq("id", course.data).maybeSingle();
+  if (courseId) {
+    const { data: c } = await supabase.from("courses").select("title").eq("id", courseId).maybeSingle();
     courseTitle = c?.title ?? null;
   }
-  const result = addedMessage({ joined: r.joined ?? 0, waiting: r.waiting ?? 0, skipped: r.skipped ?? 0, problems: r.problems }, fields, courseTitle);
-  if (!result.ok) return fail(result.message);
+
+  let result: { ok: true; waiting: boolean; message: string };
+  if (decision === "different") {
+    if (relation === "") return fail("Choose how this person is related to the email address.");
+    const { error: familyError } = await supabase.rpc("add_family_learner", {
+      p_academy: academy.data, p_email: fields.email, p_name: fields.name, p_phone: fields.phone || null, p_gender: fields.gender || null,
+      p_relation: relation, p_course: courseId, p_batch: batchId,
+    });
+    if (familyError) return fail(isMissingMigration(familyError) ? FAMILY_NOTICE : platformErrorMessage(familyError));
+    result = { ok: true, waiting: false, message: familyAddedMessage(fields, courseTitle) };
+  } else {
+    const { data, error } = await supabase.rpc("import_students", { p_academy: academy.data, p_rows: [studentRow(fields)], p_course: courseId, p_batch: batchId });
+    if (error) return fail(platformErrorMessage(error));
+    const r = (data ?? {}) as { joined?: number; waiting?: number; skipped?: number; problems?: { reason: string }[] };
+    const said = addedMessage({ joined: r.joined ?? 0, waiting: r.waiting ?? 0, skipped: r.skipped ?? 0, problems: r.problems }, fields, courseTitle);
+    if (!said.ok) return fail(said.message);
+    result = said;
+  }
 
   // Came from a request: mark it as answered if the person asked for that. A helper without the admissions permission cannot, and
   // that must not undo the student that was just added, so it only changes the wording of the notice.

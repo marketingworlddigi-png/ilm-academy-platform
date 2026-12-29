@@ -11,7 +11,7 @@ import { Icon } from "@/components/dash/icons";
 import { Page, PageHead, Panel, Pill, Stat, type Tone } from "@/components/dash/ui";
 import { getCourseStats, isHouseAcademy, requireAcademy } from "@/modules/academy-platform/data";
 import { isAcademyMode } from "@/lib/site-mode";
-import { courseViewHref, isSiteCourse, showsOnWebsite } from "@/modules/academy-platform/site-courses";
+import { courseViewHref, houseSharePaths, isSiteCourse, showsOnWebsite } from "@/modules/academy-platform/site-courses";
 import { faqToText, parseSitePage, SITE_PHOTO_KEYS } from "@/modules/academy-platform/site-page";
 import { AUDIENCE_LABEL, AUDIENCE_ORDER, GROUPS, GROUP_ORDER } from "@/content/academy/courses";
 import { LESSON_MINUTES } from "@/content/academy/fees";
@@ -67,7 +67,9 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
   );
 
   const publicUrl = absoluteUrl(href(locale, `/courses/${academy.slug}/${c.slug}`));
-  const applyUrl = absoluteUrl(href(locale, `/apply/${academy.slug}?course=${c.slug}`));
+  // On the academy website the owner's own academy takes students through the public enroll form (/apply/{slug} is switched off there).
+  const houseApply = houseSharePaths(locale, isHouseAcademy(academy.slug));
+  const applyUrl = absoluteUrl(houseApply ? `${houseApply.apply}?course=${c.slug}` : href(locale, `/apply/${academy.slug}?course=${c.slug}`));
   // The owner's own academy: a course the website describes is linked to its page on the website, published or not.
   const siteView = courseViewHref(locale, academy.slug, c.slug, { house: isHouseAcademy(academy.slug), published: c.status === "published" });
   const onWebsite = !!siteView && isHouseAcademy(academy.slug) && isAcademyMode() && showsOnWebsite(c.slug, c.status === "published");

@@ -6,7 +6,8 @@ import { absoluteUrl } from "@/lib/site";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Icon } from "@/components/dash/icons";
 import { Empty, Facts, Page, PageHead, Panel, Pill, type Tone } from "@/components/dash/ui";
-import { getAdmissions, requireScope } from "@/modules/academy-platform/data";
+import { getAdmissions, isHouseAcademy, requireScope } from "@/modules/academy-platform/data";
+import { houseSharePaths } from "@/modules/academy-platform/site-courses";
 import { admissionFacts } from "@/modules/academy-platform/admission-view";
 import { ADMISSION_LABEL, ago, fmtDay, initials, whatsappLink } from "@/modules/academy-platform/format";
 import { decideAdmission } from "../../../academy-platform-actions";
@@ -38,13 +39,16 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
 
   const count = (f: string) => all.filter((a) => (f === "open" ? a.status === "new" || a.status === "contacted" : f === "all" ? true : a.status === f)).length;
   const rows = all.filter((a) => (filter === "open" ? a.status === "new" || a.status === "contacted" : filter === "all" ? true : a.status === filter));
-  const link = absoluteUrl(href(locale, `/apply/${academy.slug}`));
+  // On the academy website the owner's own academy takes students through the public enroll form; /apply/{slug} is switched off there.
+  const own = houseSharePaths(locale, isHouseAcademy(academy.slug));
+  const applyPath = own ? own.apply : href(locale, `/apply/${academy.slug}`);
+  const link = absoluteUrl(applyPath);
 
   return (
     <Page>
       <PageHead kicker="Admissions" title="Applications"
         intro="Students who ask to join a course by admission. Reply on WhatsApp, then approve to give them access, or decline."
-        actions={<Link className="btn btn-ghost" href={href(locale, `/apply/${academy.slug}`)}><Icon name="external" className="h-4 w-4" /> Open the application form</Link>} />
+        actions={<Link className="btn btn-ghost" href={applyPath}><Icon name="external" className="h-4 w-4" /> {own ? "Open the enroll form" : "Open the application form"}</Link>} />
       <Flash error={error} notice={notice} />
 
       <nav aria-label="Filter applications" className="mt-5 flex flex-wrap gap-2">
@@ -131,7 +135,7 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
         })}
       </div>
 
-      <Panel className="mt-8" title="Your application link" hint="Anyone can open it. They sign in, answer a few questions and you receive the application here.">
+      <Panel className="mt-8" title={own ? "Your enroll link" : "Your application link"} hint={own ? "Anyone can open it, no sign-in needed. They send the enroll form and it arrives under Requests, where you reply and add them as a student." : "Anyone can open it. They sign in, answer a few questions and you receive the application here."}>
         <p className="break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.85rem] font-medium" dir="ltr">{link}</p>
       </Panel>
     </Page>
