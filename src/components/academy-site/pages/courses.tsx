@@ -7,10 +7,10 @@ import { COURSES, GROUPS, GROUP_ORDER, courseBySlug, whoText, type Course, type 
 import { LESSON_MINUTES, LONGER_LESSON_MINUTES, money, price } from "@/content/academy/fees";
 import { GROUP_TONE, cardLine, pagePhoto } from "@/content/academy/posters";
 import { academyCourseLd, academyCourseListLd, academyPageLd } from "@/lib/academy-schema";
-import { AUDIENCE_TONE, AudienceTags, Card, CoursePhoto, FactStrip, FeatureCard, GROUP_ACCENT, IconChip, PhotoFrame, TONE, TickList } from "../blocks";
+import { AUDIENCE_TONE, AudienceTags, Card, CoursePhoto, FactStrip, FeatureCard, GROUP_ACCENT, IconChip, PhotoFrame, Rail, TONE, TickList } from "../blocks";
 import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Wrap } from "../bits";
 import { CourseArt } from "../course-art";
-import { ArrowIcon, BookIcon, ClockIcon, CoinIcon, HeartIcon, LayersIcon, PeopleIcon, RepeatIcon, TargetIcon, VideoIcon, ChatIcon } from "../icons";
+import { ArrowIcon, BookIcon, CalendarIcon, ClockIcon, CoinIcon, HeartIcon, LayersIcon, PeopleIcon, RepeatIcon, TargetIcon, VideoIcon, ChatIcon } from "../icons";
 
 // The courses hub and one page per course. Each course page answers one search, and says what a lesson is like and how long it takes.
 
@@ -132,6 +132,7 @@ export function CoursePage({ course: c }: { course: Course }) {
     { icon: <PeopleIcon className="h-5 w-5" />, tone: "teal" as const, label: "For", value: whoText(c.who) },
     { icon: <ClockIcon className="h-5 w-5" />, tone: "gold" as const, label: "Lesson", value: `${LESSON_MINUTES} minutes, up to ${LONGER_LESSON_MINUTES} on request` },
     { icon: <LayersIcon className="h-5 w-5" />, tone: "plum" as const, label: "Level", value: c.level },
+    { icon: <CalendarIcon className="h-5 w-5" />, tone: "teal" as const, label: "Usually takes", value: c.typical },
     { icon: <CoinIcon className="h-5 w-5" />, tone: "rose" as const, label: "Fees", value: `From ${group} a month in a group, ${one} one-to-one` },
   ].filter((f) => f.value);
   const both = c.suits.length > 0 && c.work.length > 0;
@@ -174,6 +175,21 @@ export function CoursePage({ course: c }: { course: Course }) {
                 <TickList tone="light" className="mt-6" items={c.work} />
               </div>
             )}
+          </div>
+        </Section>
+      )}
+
+      {c.steps && c.steps.items.length > 0 && (
+        <Section className="acad-cool">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionHead eyebrow={c.steps.eyebrow} title={c.steps.title} lead={c.steps.lead} />
+              <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+                The teacher sets the pace after the free trial and can change the order when a student needs it. Not sure whether one-to-one, a group or another way suits the student?{" "}
+                <Link href="/how-it-works#ways-to-learn" className="font-semibold text-primary-dark underline underline-offset-4">See how the ways to learn compare</Link>.
+              </p>
+            </div>
+            <Rail steps={c.steps.items} />
           </div>
         </Section>
       )}

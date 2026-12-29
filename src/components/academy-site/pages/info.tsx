@@ -7,10 +7,12 @@ import { COURSES } from "@/content/academy/courses";
 import { siteCourses } from "@/lib/site-courses-live";
 import { ALL_FAQ, FAQ_GROUPS } from "@/content/academy/faq";
 import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TERMS, TERM_PLAN, TRIAL, money, price, termMonthly, termSaving, termTotal } from "@/content/academy/fees";
+import { COMPARE } from "@/content/academy/compare";
 import { ABOUT, CONTACT, HOW, POLICIES, TEACHERS, type Policy } from "@/content/academy/policies";
 import { academyFaqLd, academyPageLd } from "@/lib/academy-schema";
 import { Callout, Card, ChecklistPanel, ExampleWeek, FeatureCard, FormCard, IconChip, MinusList, PhotoBand, PhotoFrame, Rail, TickList, TileLink, TocNav } from "../blocks";
 import { ContactLines, EnrollLink, FaqList, Section, SectionHead, TrialBand, Top } from "../bits";
+import { CompareTable } from "../compare-table";
 import { FeeTable } from "../fee-table";
 import { ContactForm, TrialForm } from "../forms";
 import { ArrowIcon, BookIcon, CalendarIcon, ChatIcon, CheckIcon, ClockIcon, CoinIcon, InfoIcon, LockIcon, MailIcon, PeopleIcon, RepeatIcon, ShieldIcon, SwapIcon, UserIcon } from "../icons";
@@ -326,6 +328,13 @@ export function HowPage() {
             </p>
           </div>
         </div>
+      </Section>
+      <Section id="ways-to-learn" className="acad-cool scroll-mt-24">
+        <SectionHead eyebrow={COMPARE.eyebrow} title={COMPARE.title} lead={COMPARE.lead} />
+        <div className="mt-10">
+          <CompareTable />
+        </div>
+        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">{COMPARE.foot}</p>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/how-it-works", name: "How online Quran classes work", description: HOW.description })} />

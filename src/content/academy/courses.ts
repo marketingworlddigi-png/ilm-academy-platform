@@ -35,6 +35,9 @@ export function whoText(who: readonly Audience[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/** The order a course usually runs in, shown as numbered steps on its page. The teacher can change the order after hearing the student. */
+export type CourseSteps = { eyebrow: string; title: string; lead: string; items: { h: string; p: string }[] };
+
 export type Course = {
   slug: string;
   group: GroupId;
@@ -64,6 +67,13 @@ export type Course = {
    * and its page then simply leaves that part out instead of showing something invented.
    */
   poster?: { photo: PhotoKey; pos: string; line: string };
+  /**
+   * A short, scannable version of `time` for the strip at the top of the page: a typical range, never a promise. Optional, so a
+   * course added in the dashboard simply leaves it out.
+   */
+  typical?: string;
+  /** The usual order of the lessons, for the few courses where the order is part of what the student wants to know. Optional. */
+  steps?: CourseSteps;
   /** Priced in the advanced band on the fees page. */
   advanced?: boolean;
   kids?: boolean;
@@ -95,6 +105,18 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher shares the page on screen and the student reads a line. Every wrong sound gets stopped and repeated on the spot, usually three or four times, until the mouth has it. The last few minutes go to the next small step, and the student leaves with one page to read aloud at home, to a parent if there is one. Children often do best with two shorter lessons than one long one, and the teacher will say so after the trial class.",
     time: "A typical range is three to six months with three or four lessons a week. A child who reads Urdu or English easily tends to be faster, and a student who practices between lessons is faster than any of them. Nobody is moved on to the next page until the current one is clean.",
+    typical: "3 to 6 months",
+    steps: {
+      eyebrow: "The usual order", title: "From the first letter to a full page",
+      lead: "Each step is finished before the next begins, so nothing is built on a sound that is still wrong.",
+      items: [
+        { h: "The letters", p: "The 28 letters, one at a time, each sound made in the right place in the mouth." },
+        { h: "Short and long vowels", p: "Short vowels first, then the long ones." },
+        { h: "Sukoon, tanween and shaddah", p: "The signs that change how a letter is read." },
+        { h: "Joining into words", p: "Letters joined into words, then a full line read without stopping to spell it out." },
+        { h: "A clean page", p: "The same page read aloud until the teacher has nothing left to correct. After that the student is ready for Quran reading." },
+      ],
+    },
     faq: [
       { q: "My child is 4. Is that too young?", a: "Some four-year-olds manage a few letters, but most are ready at five or six. The trial class will show quickly whether to start now or wait a few months. There is no pressure either way." },
       { q: "Do I need to know Arabic to sit in and help?", a: "No. The teacher tells you what to listen for, and you do not need to read Arabic yourself to hear that your child is repeating the same sound three times." },
@@ -128,6 +150,18 @@ export const COURSES: Course[] = [
     ],
     lesson: "The student reads, the teacher listens and marks the mistakes. After the reading, the two go back over the places that went wrong, slowly. Most lessons end with the next section chosen and a line or two to practice. For a child, a parent in the room for the first few weeks helps more than any app.",
     time: "Completing the whole Quran in nazra usually takes between one and two years at three or four lessons a week, but that varies a great deal with the age of the student and how much they read between lessons. Many families set a goal, such as one juz a month, and the teacher paces to it.",
+    typical: "1 to 2 years for the whole Quran",
+    steps: {
+      eyebrow: "The usual order", title: "What a stretch of lessons looks like",
+      lead: "The routine is the same from the first lesson to the last, and only the place in the Quran moves on.",
+      items: [
+        { h: "Choose where to begin", p: "At the start of the Quran, or at the short surahs near the end if the student prefers." },
+        { h: "Read a section aloud", p: "The student reads and the teacher listens, marking each mistake as it happens." },
+        { h: "Go back over the mistakes", p: "The places that went wrong are read again, slowly, until they come out right." },
+        { h: "Rules when they are needed", p: "A first look at tajweed, introduced only when a mistake shows the need for one." },
+        { h: "Finish a juz, then the next", p: "Each lesson ends with the next section chosen and a line or two to practice at home." },
+      ],
+    },
     faq: [
       { q: "Do we need to finish Noorani Qaida first?", a: "A student needs to read the letters and short vowels comfortably. If you are not sure, book the trial class and the teacher will check by listening to a few lines." },
       { q: "Can an adult start here and skip the basics?", a: "If you can already sound out Arabic, yes. Most adults find that a month of careful reading shows exactly which sounds need work." },
@@ -161,6 +195,18 @@ export const COURSES: Course[] = [
     ],
     lesson: "A rule is explained briefly with two or three examples from the Quran, and then the student recites a passage and the teacher stops at every place the rule applies. Students often find the rules easier to remember once they have heard them corrected in their own voice. A lesson usually covers one rule and returns to the previous ones in passing.",
     time: "A first pass through the main rules usually takes between four and eight months, depending on how often the student has lessons and how much they recite between them. The rules are understood quickly. Making them automatic takes much longer, and the teacher will say honestly where a student stands.",
+    typical: "4 to 8 months for the main rules",
+    steps: {
+      eyebrow: "The usual order", title: "The order the rules are taught in",
+      lead: "The order follows the mouth, because each rule depends on the one before it. Every lesson returns to earlier rules in passing.",
+      items: [
+        { h: "Makharij", p: "The points in the mouth and throat where each letter is made." },
+        { h: "Sifat", p: "The qualities that separate letters which sound close." },
+        { h: "Noon sakinah and meem sakinah", p: "The rules students meet most often in the Quran." },
+        { h: "Madd", p: "The lengthening of vowels, and its different lengths." },
+        { h: "Stopping and starting", p: "Where to stop and where to begin again, with the signs in the text that mark them." },
+      ],
+    },
     faq: [
       { q: "Do I have to learn the Arabic terms?", a: "You will hear them, since they are the names of the rules, but the teacher explains each one in English first. Most students pick up the terms without trying." },
       { q: "Can I take Tajweed alongside Hifz?", a: "Yes, and it is a good idea. Many hifz students take one tajweed lesson a week so the memorized portion stays correct." },
@@ -194,6 +240,17 @@ export const COURSES: Course[] = [
     ],
     lesson: "The student recites the new lesson, then the recent one, then a section of the old portion, all from memory, while the teacher follows in the text. Mistakes are marked in the order they happen. Between lessons the student is expected to repeat the new lines many times, aloud, and to revise every day without a lesson. A lesson cannot replace that.",
     time: "Pace varies more here than anywhere else, so any figure from a school should be treated carefully. Some students complete the whole Quran in two to three years, others take five or more, and some choose a smaller goal. The teacher sets a daily target after the trial and reviews it every month with the family.",
+    typical: "2 to 3 years or longer",
+    steps: {
+      eyebrow: "Inside a lesson", title: "The three parts of every hifz lesson",
+      lead: "Memorizing is a cycle, not a line. Each lesson holds the new portion, the recent one and the old one, in that order.",
+      items: [
+        { h: "Sabaq, the new lesson", p: "A few lines to a page, repeated aloud many times between lessons." },
+        { h: "Sabqi, the recent lessons", p: "The lessons of the last several days, said from memory." },
+        { h: "Manzil, the older portion", p: "Revised in a cycle so that nothing goes stale." },
+        { h: "A weekly check", p: "The whole portion learned so far is heard once a week." },
+      ],
+    },
     faq: [
       { q: "How much time does my child need at home?", a: "Plan on an hour or more a day for a student on the full course, split across the morning and the evening. Younger children can start with less. The teacher will give a number you can keep up." },
       { q: "Is online hifz as good as a hifz school?", a: "It is different. A school gives a full day of structure. Online suits a family that wants hifz alongside regular school, and it works when someone at home makes sure the daily revision happens." },
@@ -227,6 +284,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "A lesson adds two or three duas. The teacher says each phrase, the student repeats it, and the teacher explains what it means and when it is said. A few minutes go to the ones learned last time. Parents are encouraged to say the new dua with the child at the right moment during the week, because a dua said at the right time is the one that stays.",
     time: "A set of around twenty common duas takes most students two to three months with a lesson or two a week. It can run alongside a Quran reading course as a lighter second lesson.",
+    typical: "2 to 3 months",
     faq: [
       { q: "Where do the duas come from?", a: "They are the supplications reported from the Prophet, peace be upon him, in the authentic collections. The teacher gives the source on request." },
       { q: "Can my child take this with Noorani Qaida?", a: "Yes. Many families add one short duas lesson a week to a reading course." },
@@ -260,6 +318,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "Each lesson takes one hadith. The teacher reads it, the student repeats it, and the meaning is talked through in English. Then the earlier ones are said from memory. The student leaves with a single hadith to practice, which is usually enough, since short and clear sticks.",
     time: "Forty hadith at one a week takes about nine months. At two a week it is closer to four or five. The teacher sets the pace after seeing how quickly the student memorizes.",
+    typical: "4 to 9 months, by weekly pace",
     faq: [
       { q: "Is this a hadith science course?", a: "No. It is a memorization and understanding course for a fixed set of short hadith, not a study of the chains of narration." },
       { q: "Does the student have to memorize the Arabic?", a: "That is the aim, a few words at a time. A student who finds it heavy can learn the meaning first and memorize the Arabic over a longer stretch. The teacher adjusts the pace." },
@@ -293,6 +352,18 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher and the student read a few verses together. The teacher explains word by word where it matters, then gives the meaning as the scholars gave it, and the student asks questions. There is no test. The aim is that the student can open the Quran afterwards and follow a page they could not follow before.",
     time: "This is an open-ended course. Students commonly choose a short surah or a juz to begin with and continue from there. A juz usually takes between two and four months at one lesson a week, but the pace depends on the questions asked, which is as it should be.",
+    typical: "2 to 4 months a juz",
+    steps: {
+      eyebrow: "Inside a lesson", title: "How a passage is taken",
+      lead: "Each passage follows the same order, so the student always knows where the lesson is going.",
+      items: [
+        { h: "Read the passage", p: "A few verses in Arabic, then the translation read slowly." },
+        { h: "Why it was revealed", p: "The reason for revelation, where there is one." },
+        { h: "What the scholars said", p: "The classical explanation, put in plain English." },
+        { h: "Words with more than one meaning", p: "And why the translation chose one of them." },
+        { h: "What does this ask of me", p: "A short discussion at the end of the lesson." },
+      ],
+    },
     faq: [
       { q: "Do I need to know Arabic?", a: "No. The Arabic is read, and the teacher draws attention to a word when it matters, but the lesson is in English." },
       { q: "Which commentaries are used?", a: "The teacher will tell you which ones they use and why when you book a trial. Families who have a preference are welcome to say so." },
@@ -326,6 +397,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "Every lesson starts with a handful of words, shown in verses the student already knows. Then the teacher takes a passage and the student works out what it says, with help. Grammar appears when a verse needs it, so the rules arrive with a reason.",
     time: "Students usually notice that they follow common phrases within two to three months of weekly lessons. A broader understanding of the shorter surahs takes about a year. The course does not make anyone fluent in Arabic. The next course does that.",
+    typical: "2 to 3 months for common phrases",
     faq: [
       { q: "Is this the same as learning Arabic?", a: "It is a smaller, targeted part of it. If you want to speak and write Arabic as well, the Arabic Language course is the one to take." },
       { q: "Will I be able to understand the Quran when I finish?", a: "You will recognize many of the words and common phrases, and follow the meaning of the shorter surahs with a translation beside you. You will not read the whole Quran without help, and no honest course promises that." },
@@ -359,6 +431,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "Beginners spend the first lessons on sounds and script. After that, a lesson moves between a short new topic, speaking practice and a reading or writing task. The teacher uses English to explain a point and Arabic for everything else, as soon as the student can follow it.",
     time: "Language learning is slow and the honest answer depends on how often the student practices. Many adults reach a comfortable basic level in a year with two or three lessons a week and some daily work between. Children usually need longer and enjoy it more with games.",
+    typical: "About a year to a basic level",
     faq: [
       { q: "Which dialect do you teach?", a: "Modern Standard Arabic. It is understood across the Arab world, but it is not what people speak at home. If you want a particular dialect, tell us at the trial and we will say whether we can offer it." },
       { q: "Can children take this course?", a: "From about age 8, if the child reads English comfortably. A younger child usually does better learning to read the Quran first and starting Arabic later." },
@@ -392,6 +465,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher tells one part of the story at a time, in order, with the Quranic verses and hadith that bear on it. The student is asked questions, and is expected to ask them. The lesson ends with one thing taken from the events that the student can apply that week.",
     time: "Covering the whole seerah properly takes about eight to twelve months at one lesson a week. Many students prefer to take it in two halves: Makkah first, then Madinah.",
+    typical: "8 to 12 months",
     faq: [
       { q: "Can adults learn it in a small group?", a: "Yes. A small group of adults works well for this course, as discussion is part of the lesson. Ask about group times at the trial." },
       { q: "Is it a lecture or a conversation?", a: "A conversation. The teacher tells the part of the story for the lesson, then asks questions and takes the student's. A student who prefers to listen can do that too." },
@@ -425,6 +499,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher explains one part, shows it, and then the student does it on camera while the teacher watches. For a child, a parent can stand nearby. Words are learned a few lines at a time and practiced during the real prayers of the week. A lesson ends with a short revision of the earlier parts.",
     time: "Most students learn the full prayer in four to eight weeks with two lessons a week. Learning it well takes longer, because the recitation is practiced in the actual prayers and not only in the lesson.",
+    typical: "4 to 8 weeks",
     faq: [
       { q: "Does the teacher need to see me pray?", a: "Yes, that is the main method: the student prays on camera and the teacher corrects what needs it. A parent can sit in, and a girl or woman can ask for a female teacher. A student who feels shy can start with the steps and the words and pray on camera when ready." },
       { q: "Do you teach the words of the prayer in Arabic?", a: "Yes, one part at a time, with the meaning in English. A student who cannot read Arabic yet learns by listening and repeating, and can take Noorani Qaida alongside." },
@@ -458,6 +533,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher goes through one topic with examples from real life, such as a long drive or a school day. The student repeats it back in their own words, and the teacher answers questions on cases the family has run into. This is a course where questions are the lesson.",
     time: "A month of weekly lessons covers the course. Families often follow it with the Learn to Pray course.",
+    typical: "About a month",
     faq: [
       { q: "Is this course for girls and women too?", a: "Yes. Sisters can request a female teacher, and the lesson covers the rulings that apply to women specifically." },
       { q: "How long does the course take?", a: "About a month of weekly lessons. A family that needs it quickly, for example before a trip, can ask for two lessons a week." },
@@ -491,6 +567,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "A lesson takes one topic. The teacher states it, gives the verses and hadith, and takes questions, including the difficult ones. Students are encouraged to bring the hardest question they have. A short summary closes every lesson.",
     time: "The course runs for about four to six weeks at one lesson a week. It can continue as a longer discussion class if the group wants it.",
+    typical: "4 to 6 weeks",
     faq: [
       { q: "Do you take hard questions from teenagers?", a: "Yes, and the teacher would rather hear them in a lesson than leave them to the internet. If an answer needs a scholar, the teacher says so." },
       { q: "Can an adult who is new to Islam take it?", a: "Yes. It is pitched at teenagers but works for an adult beginner. If you are not sure where to start, Islam for New Muslims is the gentler first course." },
@@ -524,6 +601,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "Lessons are conversation, a story, a few questions and a small thing to try during the week. Younger children are asked to draw or retell instead of write. The teacher keeps a note of what each child has covered so no topic is repeated.",
     time: "Four months at one or two lessons a week. Many students carry on with a reading or memorization course afterwards.",
+    typical: "About 4 months",
     faq: [
       { q: "How is this different from the Islamic Beliefs course?", a: "Essentials is broad and meant for younger students or beginners. Islamic Beliefs goes deeper into one area and is for older students and adults." },
       { q: "Can a child who has not started to read the Quran take it?", a: "Yes. The course is taught in English and needs no Arabic reading. It fits next to Noorani Qaida for a child who is learning to read." },
@@ -557,6 +635,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The first lesson is mostly listening. The teacher asks what you want to know and what is worrying you, and plans from there. After that, each lesson takes one thing, such as the prayer, a pillar or a question you brought, and goes slowly. Nothing is rushed, and there is no pressure to change anything before you are ready.",
     time: "There is no set length. Most people take a lesson a week for two or three months, then add a reading course if they want to learn Arabic. You choose when to carry on and when to pause.",
+    typical: "No set length",
     faq: [
       { q: "Can I request a teacher of the same gender?", a: "Yes. Tell us at the trial and we will arrange it." },
       { q: "Do I have to be Muslim already?", a: "No. If you are still finding out, you are welcome to ask questions in the trial class." },
@@ -589,6 +668,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher tells a short account from the life of the Prophet, peace be upon him, or from the companions, then asks the child what they would do in a similar situation. Each lesson ends with something small to try that week, and the next lesson starts with how it went.",
     time: "The course takes around three months at a lesson a week. It combines well with Essentials of Islam.",
+    typical: "About 3 months",
     faq: [
       { q: "Is the course religious or cultural?", a: "It is built on the Quran and hadith. Where families differ by culture, the teacher keeps to what the sources say and leaves custom to the family." },
       { q: "Can a parent sit in?", a: "Yes, in any lesson. Some parents join a few so the manners are practiced at home too." },
@@ -622,6 +702,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "The teacher begins with one topic and the evidence for it. Then the time is open. This is a course where a student can ask what she has never been able to ask, and where the teacher will say plainly when an answer needs a scholar.",
     time: "The course runs for about two to three months at a lesson a week, and many students continue in an open class after that.",
+    typical: "2 to 3 months",
     faq: [
       { q: "Is the teacher always a woman?", a: "Yes, in this course. We are open to groups of women and to private lessons." },
       { q: "Can a mother and daughter take it together?", a: "Yes, if the daughter is 15 or over. The teacher will say beforehand which lessons suit a younger student." },
@@ -655,6 +736,7 @@ export const COURSES: Course[] = [
     ],
     lesson: "Each lesson takes one stage of Umrah. The teacher explains the steps and the duas, and shows the route on a diagram. Students bring their own situation, such as traveling with elderly parents, and the lesson goes through what applies.",
     time: "Most people take four lessons over a month before they travel. A single lesson is possible if time is short, and the teacher will say what it can cover.",
+    typical: "4 lessons over a month",
     faq: [
       { q: "Does the course cover Hajj?", a: "Not yet. It is on our list for later. For Hajj you should also speak to your travel group's scholar." },
       { q: "Can I take it if I am leaving soon?", a: "Yes. A single lesson is possible if time is short, and the teacher will say what it can cover. Tell us your travel date when you book the trial." },

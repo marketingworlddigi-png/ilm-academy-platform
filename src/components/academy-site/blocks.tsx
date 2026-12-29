@@ -63,15 +63,15 @@ export function FeatureCard({ icon, tone = "teal", title, children, className = 
 
 /** A row of short facts in white cards, laid over the lower edge of the page header. */
 /** A strip with fewer facts than four fills the row instead of leaving a gap (a course added in the dashboard may leave some blank). */
-const FACT_COLS: Record<number, string> = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
+const FACT_COLS: Record<number, string> = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-2 xl:grid-cols-5" };
 
 export function FactStrip({ facts }: { facts: { icon: ReactNode; tone: Tone; label: string; value: ReactNode }[] }) {
   return (
     <section aria-label="At a glance" className="relative z-10 -mt-8 sm:-mt-10">
       <div className="mx-auto max-w-6xl px-5 pb-10 sm:pb-14">
-        <dl className={`grid gap-3.5 sm:grid-cols-2 lg:gap-5 ${FACT_COLS[Math.min(Math.max(facts.length, 1), 4)]}`}>
+        <dl className={`grid gap-3.5 sm:grid-cols-2 lg:gap-5 ${FACT_COLS[Math.min(Math.max(facts.length, 1), 5)]}`}>
           {facts.map((f) => (
-            <div key={f.label} className={`relative flex items-start gap-3.5 overflow-hidden rounded-2xl bg-white p-4 pt-5 ring-1 ring-line sm:p-5 sm:pt-6 ${SHADOW}`}>
+            <div key={f.label} className={`relative flex items-start gap-3.5 overflow-hidden rounded-2xl bg-white p-4 pt-5 ring-1 ring-line sm:p-5 sm:pt-6 ${SHADOW} ${facts.length === 5 ? "sm:max-xl:last:col-span-2" : ""}`}>
               <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${TONE[f.tone].bar}`} />
               <IconChip tone={f.tone} size="sm">{f.icon}</IconChip>
               <div className="min-w-0">
