@@ -138,8 +138,14 @@ describe("the content is complete", () => {
   it("has 18 courses with unique slugs and a real answer, FAQ and next step on each", () => {
     expect(COURSES.length).toBe(18);
     expect(new Set(COURSES.map((c) => c.slug)).size).toBe(COURSES.length);
-    expect(COURSES.filter((c) => c.faq.length < 2).map((c) => c.slug)).toEqual([]);
+    expect(COURSES.filter((c) => c.faq.length < 5).map((c) => c.slug)).toEqual([]);
     for (const c of COURSES) {
+      // Same limits the dashboard form enforces on a course added there, and no question asked twice on one page.
+      for (const f of c.faq) {
+        expect(f.q.length, `${c.slug}: ${f.q}`).toBeLessThanOrEqual(160);
+        expect(f.a.length, `${c.slug}: ${f.q}`).toBeLessThanOrEqual(600);
+      }
+      expect(new Set(c.faq.map((f) => f.q.toLowerCase())).size, `${c.slug} repeats a question`).toBe(c.faq.length);
       expect(c.answer.length, c.slug).toBeGreaterThan(60);
       expect(c.next.length, c.slug).toBeGreaterThanOrEqual(1);
       for (const n of c.next) expect(COURSES.some((x) => x.slug === n), `${c.slug} -> ${n}`).toBe(true);

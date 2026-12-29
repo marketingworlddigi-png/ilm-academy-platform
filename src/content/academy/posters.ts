@@ -25,7 +25,7 @@ export const POSTERS: Record<string, { photo: PhotoKey; pos: string; line: strin
   tafsir: { photo: "tafsir", pos: "40% 52%", line: "What the verses mean and why they were revealed, read with a teacher from the classical commentaries." },
   "arabic-for-the-quran": { photo: "wazirKhan", pos: "50% 60%", line: "The Arabic that appears most often in the Quran, so a student knows what they are reciting." },
   "arabic-language": { photo: "bukhara", pos: "72% 55%", line: "Modern Standard Arabic: reading, writing, listening and speaking with a live teacher." },
-  seerah: { photo: "badshahiArch", pos: "52% 42%", line: "The life of the Prophet, peace be upon him, told in order from the early sources." },
+  seerah: { photo: "masjidAnNabawi", pos: "49% 50%", line: "The life of the Prophet, peace be upon him, told in order from the early sources." },
   salah: { photo: "badshahiEvening", pos: "50% 34%", line: "The five daily prayers step by step, with the teacher watching the student pray on camera." },
   taharah: { photo: "ulughBeg", pos: "30% 60%", line: "Wudu, ghusl and tayammum: what makes each necessary and how to do it correctly." },
   "islamic-beliefs": { photo: "badshahiArch", pos: "50% 70%", line: "The six articles of faith in plain terms, with the verses and hadith they rest on." },
