@@ -50,6 +50,8 @@ export const PHOTOS = {
   sherDor: { slug: "samarkand-sher-dor", w: 1920, h: 1372, bg: "#9eabba", pos: "55% 45%", win: "55% 42%", caption: msg("Sher-Dor Madrasa, Samarkand"), author: "Bgag", licence: "CC0", source: commons("Sher-Dor_Madrasa_02.jpg") },
   masjidAlHaram: { slug: "masjid-al-haram", w: 1920, h: 1200, bg: "#585753", pos: "50% 55%", win: "50% 55%", caption: msg("Masjid al-Haram, Makkah"), author: "Bjelica", licence: "CC0", source: commons("Kaaba_at_night_in_2024.jpg") },
   masjidAnNabawi: { slug: "masjid-an-nabawi", w: 1920, h: 1200, bg: "#666b76", pos: "49% 50%", win: "49% 50%", caption: msg("Al-Masjid an-Nabawi, Madinah"), author: "Wurzelgnohm", licence: "CC0", source: commons("MasjidNabawi.jpg") },
+  wuduFountain: { slug: "wudu-fountain", w: 1920, h: 1280, bg: "#807d6b", pos: "50% 55%", win: "50% 55%", caption: msg("Ablution fountain with taps, Jerusalem"), author: "Mark A. Wilson", licence: "Public domain", source: commons("TM_washing.JPG") },
+  mihrab: { slug: "mihrab-isfahan", w: 1920, h: 1280, bg: "#5f6a6d", pos: "50% 45%", win: "50% 45%", caption: msg("Tiled mihrab (prayer niche), Iran"), author: "The Metropolitan Museum of Art", licence: "CC0", source: commons("Mihrab_(Prayer_Niche)_MET_DP235035.jpg") },
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -61,10 +63,11 @@ export type PhotoKey = keyof typeof PHOTOS;
 export const CHILDREN_PHOTOS: readonly PhotoKey[] = ["childrenLesson", "childrenClass", "girlOnline"];
 
 /**
- * Photographs that belong to one subject and are used only where that subject is the point (the Umrah Rulings and Seerah courses). They are
- * never picked at random as the backdrop of another page, so the Kaaba or the Prophet's Mosque does not turn up behind fees or privacy.
+ * Photographs that belong to one subject and are used only where that subject is the point (the Umrah Rulings, Seerah, Taharah and Salah
+ * courses). They are never picked at random as the backdrop of another page, so the Kaaba, the Prophet's Mosque, an ablution fountain or a
+ * prayer niche does not turn up behind fees or privacy.
  */
-export const SUBJECT_PHOTOS: readonly PhotoKey[] = ["masjidAlHaram", "masjidAnNabawi"];
+export const SUBJECT_PHOTOS: readonly PhotoKey[] = ["masjidAlHaram", "masjidAnNabawi", "wuduFountain", "mihrab"];
 
 export type SlideDef = {
   photo: PhotoKey;
