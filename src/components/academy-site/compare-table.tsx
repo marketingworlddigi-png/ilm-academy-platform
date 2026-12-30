@@ -18,13 +18,13 @@ export function CompareTable() {
         <caption className="sr-only">{COMPARE.caption}</caption>
         <thead className="hidden md:table-header-group">
           <tr>
-            <th scope="col" className="bg-primary-dark px-4 py-3.5 text-sm font-semibold text-white/80">
-              <span className="sr-only">What it is like</span>
+            <th scope="col" className="border-s-4 border-gold bg-primary-dark px-5 py-4 align-bottom font-display text-xl font-normal text-gold">
+              Compare by
             </th>
             {COMPARE.options.map((o, i) => (
-              <th key={o.name} scope="col" className={`px-4 py-3.5 align-bottom font-semibold leading-snug ${HEAD[i]}`}>
+              <th key={o.name} scope="col" className={`px-5 py-4 align-bottom text-lg font-semibold leading-snug ${HEAD[i]}`}>
                 {o.name}
-                <span className="mt-0.5 block text-xs font-normal opacity-80">{o.note}</span>
+                <span className="mt-1 block text-sm font-normal opacity-85">{o.note}</span>
               </th>
             ))}
           </tr>
@@ -32,14 +32,14 @@ export function CompareTable() {
         <tbody className="block md:table-row-group">
           {COMPARE.rows.map((r) => (
             <tr key={r.label} className="block border-t border-line first:border-t-0 md:table-row">
-              <th scope="row" className="block bg-surface px-4 py-3 font-display text-lg leading-snug text-primary-dark md:table-cell md:w-44 md:align-top md:text-base">
+              <th scope="row" className="block border-s-4 border-gold/70 bg-surface px-5 py-4 font-display text-xl font-normal leading-snug text-primary-dark md:table-cell md:w-56 md:align-top md:text-[1.35rem]">
                 {r.label}
               </th>
               {r.cells.map((cell, i) => (
                 <td
                   key={COMPARE.options[i].name}
                   data-label={COMPARE.options[i].name}
-                  className={`block px-4 py-2.5 text-[0.95rem] leading-relaxed text-ink before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:tracking-[0.14em] before:text-gold-deep before:content-[attr(data-label)] md:table-cell md:py-4 md:align-top md:before:hidden ${CELL[i]}`}
+                  className={`block px-5 py-3 text-base leading-relaxed text-ink before:mb-0.5 before:block before:text-xs before:font-semibold before:uppercase before:tracking-[0.14em] before:text-gold-deep before:content-[attr(data-label)] md:table-cell md:py-5 md:align-top md:before:hidden ${CELL[i]}`}
                 >
                   {cell}
                 </td>

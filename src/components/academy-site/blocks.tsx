@@ -306,7 +306,7 @@ export function TocNav({ title = "On this page", items }: { title?: string; item
 }
 
 /** An example week, shown so a family can picture the rhythm. It is labelled as an example because it is not a real student. */
-const WEEK: { day: string; what: string; note: string; lesson?: boolean }[] = [
+export const WEEK: { day: string; what: string; note: string; lesson?: boolean }[] = [
   { day: "Mon", what: "Lesson", note: "30 minutes with the teacher", lesson: true },
   { day: "Tue", what: "Practice", note: "Read the page aloud, ten minutes" },
   { day: "Wed", what: "Lesson", note: "30 minutes, and a written note after", lesson: true },

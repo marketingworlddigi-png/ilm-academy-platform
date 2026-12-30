@@ -5,10 +5,11 @@ import { AUDIENCES, type Audience } from "@/content/academy/audiences";
 import { TRIAL_HREF } from "@/content/academy/brand";
 import { COURSES, whoText } from "@/content/academy/courses";
 import { LESSON_MINUTES, money, price } from "@/content/academy/fees";
-import { PLACES, type Place } from "@/content/academy/places";
+import { PLACES, PLACES_FAQ, type Place } from "@/content/academy/places";
 import { academyPageLd } from "@/lib/academy-schema";
 import { AUDIENCE_TONE, COUNTRY, Callout, Card, CoursePhoto, FactStrip, FeatureCard, IconChip, Pill, Rail, TONE, TickList, TileLink, type Tone } from "../blocks";
 import { EnrollLink, FaqList, Section, SectionHead, TrialBand, Top, Wrap } from "../bits";
+import { FitList, PlaceIntro, PlaceStart, PlacesGlance, SameLessonTable } from "../places-parts";
 import { ArrowIcon, ClockIcon, CoinIcon, GlobeIcon, InfoIcon, LockIcon, ShieldIcon, SmileIcon, SproutIcon, TargetIcon, UserIcon } from "../icons";
 
 // Pages written for one kind of searcher: a parent of a child, an adult beginner, a sister, a new Muslim, and a family in a particular country.
@@ -158,6 +159,11 @@ export function PlacesIndex() {
         </Wrap>
       </section>
 
+      <Section className="!pt-4 sm:!pt-6">
+        <SectionHead eyebrow="At a glance" title="The five countries side by side" lead="Where the clocks change, which currency the fees are shown in and which privacy law applies. Open a country for its time zones, its school year and its questions." />
+        <div className="mt-8"><PlacesGlance /></div>
+      </Section>
+
       <Section className="acad-warm !py-12 sm:!py-16">
         <SectionHead eyebrow="The same in every country" title="What stays the same wherever you live" />
         <ul className="mt-8 grid gap-5 sm:grid-cols-3">
@@ -165,6 +171,15 @@ export function PlacesIndex() {
           <li><FeatureCard icon={<ClockIcon className="h-6 w-6" />} tone="gold" title="Times in your time zone">Times are shown in your own time zone, and the teacher works around school hours and work.</FeatureCard></li>
           <li><FeatureCard icon={<CoinIcon className="h-6 w-6" />} tone="rose" title="Fees in your currency">Fees are shown in dollars, pounds, Canadian dollars, euros or Australian dollars, so you see the real figure before you book.</FeatureCard></li>
         </ul>
+      </Section>
+
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <SectionHead eyebrow="Before you book" title="Questions from families in any country" />
+          </div>
+          <FaqList items={PLACES_FAQ} variant="cards" />
+        </div>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/online-quran-classes", type: "CollectionPage", name: "Online Quran classes in the USA, UK, Canada, Australia and Europe", description: PLACES_META.description })} />
@@ -200,7 +215,9 @@ export function PlacePage({ place: p }: { place: Place }) {
         ]}
       />
 
-      <Section className="!pt-4 sm:!pt-6">
+      <PlaceIntro place={p} />
+
+      <Section className="!pt-8 sm:!pt-10">
         <SectionHead eyebrow="Your clock" title="Time zones" />
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {p.zones.map((z) => (
@@ -219,6 +236,7 @@ export function PlacePage({ place: p }: { place: Place }) {
           ))}
         </ul>
         <Callout className="mt-6" icon={<InfoIcon className="h-5 w-5" />} tone="gold">{p.clocks}</Callout>
+        <SameLessonTable place={p} />
       </Section>
 
       <Section className="acad-warm">
@@ -236,6 +254,15 @@ export function PlacePage({ place: p }: { place: Place }) {
               </li>
             ))}
           </ul>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <SectionHead eyebrow="Day to day" title="How lessons fit in here" lead="What is worth planning around in this country." />
+          </div>
+          <FitList place={p} />
         </div>
       </Section>
 
@@ -266,7 +293,9 @@ export function PlacePage({ place: p }: { place: Place }) {
         <Callout className="mt-6" icon={<LockIcon className="h-5 w-5" />} tone="rose" title={`Your privacy: ${p.law.name}`}>{p.law.line}</Callout>
       </Section>
 
-      <Section className="acad-warm">
+      <PlaceStart place={p} />
+
+      <Section className="acad-cool">
         <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHead eyebrow="Questions" title={`For families in ${p.short}`} />

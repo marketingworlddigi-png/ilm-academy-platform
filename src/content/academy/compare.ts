@@ -84,5 +84,6 @@ export const COMPARE = {
       ],
     },
   ],
-  foot: "Many families use more than one. A mosque class or an app works well beside a weekly lesson, and the teacher will say what to practice there.",
+  footTitle: "Many families use more than one way",
+  foot: "A mosque class or an app works well beside a weekly lesson, and the teacher will say what to practice there.",
 };

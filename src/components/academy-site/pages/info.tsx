@@ -12,9 +12,10 @@ import { FEE_NOTES, GROUP_MAX, INCLUDED, LESSON_MINUTES, REFUND, TRIAL, money, p
 import { COMPARE } from "@/content/academy/compare";
 import { ABOUT, CONTACT, HOW, POLICIES, TEACHERS, type Policy } from "@/content/academy/policies";
 import { academyFaqLd, academyPageLd } from "@/lib/academy-schema";
-import { Callout, Card, ChecklistPanel, ExampleWeek, FeatureCard, FormCard, IconChip, MinusList, PhotoBand, PhotoFrame, Rail, TickList, TileLink, TocNav } from "../blocks";
+import { Callout, Card, ChecklistPanel, FeatureCard, FormCard, IconChip, MinusList, PhotoBand, PhotoFrame, Rail, TickList, TileLink, TocNav } from "../blocks";
 import { ContactLines, EnrollLink, FaqList, Section, SectionHead, TrialBand, Top } from "../bits";
 import { CompareTable } from "../compare-table";
+import { CompareNote, HowGlance, HowJourney, HowNeeds, HowPlanBand, HowWeek } from "../how-visuals";
 import { FeeTable } from "../fee-table";
 import { TermPlansSection } from "../term-plans";
 import { ContactForm, TrialForm } from "../forms";
@@ -258,47 +259,31 @@ export function TeachersPage() {
 export function HowPage() {
   return (
     <>
-      <Top crumbs={[{ label: "How it works", path: "/how-it-works" }]} eyebrow="How it works" title="How online Quran classes work" answer={HOW.lead} />
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <div className="space-y-8 lg:sticky lg:top-28 lg:self-start">
-            <SectionHead eyebrow="Step by step" title="From the booking form to regular lessons" />
-            <div className="khatam relative overflow-hidden rounded-3xl p-6 text-white shadow-[0_34px_60px_-34px_rgba(8,50,63,.8)] sm:p-8">
-              <div className="flex items-center gap-4">
-                <IconChip tone="gold"><CheckIcon className="h-6 w-6" /></IconChip>
-                <h2 className="text-2xl leading-tight text-white">What you need for a lesson</h2>
-              </div>
-              <TickList tone="light" className="mt-5" items={HOW.needs} />
-            </div>
-          </div>
-          <Rail steps={HOW.steps.map((s) => ({ h: s.h, p: s.p }))} />
+      <Top crumbs={[{ label: "How it works", path: "/how-it-works" }]} eyebrow="How it works" title="How online Quran classes work" answer={HOW.lead}>
+        <HowGlance />
+      </Top>
+      <Section className="overflow-x-clip">
+        <SectionHead align="center" eyebrow="Step by step" title="From the booking form to regular lessons" />
+        <div className="mt-12 sm:mt-16">
+          <HowJourney />
         </div>
       </Section>
 
+      <HowNeeds />
+
       <Section className="acad-warm">
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <SectionHead eyebrow="A week" title="What a week can look like" />
-            <ExampleWeek />
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gold to-[#e8951a] p-6 text-ink shadow-[0_30px_54px_-30px_rgba(154,90,0,.8)] sm:p-9 lg:mt-24">
-            <IconChip tone="teal" size="lg"><CoinIcon className="h-7 w-7" /></IconChip>
-            <h2 className="mt-5 text-3xl leading-tight text-ink sm:text-4xl">Choosing a plan</h2>
-            <p className="mt-3 text-lg leading-relaxed">Most families start with three or four lessons a week and adjust after the first month. The fees page lists every plan.</p>
-            <p className="mt-6">
-              <Link href="/fees" className="inline-flex items-center gap-2 rounded-[10px] bg-primary-dark px-6 py-3 text-base font-semibold text-white shadow-md transition-colors hover:bg-ink">
-                See the fees <ArrowIcon className="h-4 w-4" />
-              </Link>
-            </p>
-          </div>
+        <SectionHead align="center" eyebrow="A week" title="What a week can look like" />
+        <div className="mt-10">
+          <HowWeek />
         </div>
+        <HowPlanBand />
       </Section>
       <Section id="ways-to-learn" className="acad-cool scroll-mt-24">
         <SectionHead eyebrow={COMPARE.eyebrow} title={COMPARE.title} lead={COMPARE.lead} />
         <div className="mt-10">
           <CompareTable />
         </div>
-        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">{COMPARE.foot}</p>
+        <CompareNote title={COMPARE.footTitle}>{COMPARE.foot}</CompareNote>
       </Section>
       <TrialBand />
       <JsonLd data={academyPageLd({ path: "/how-it-works", name: "How online Quran classes work", description: HOW.description })} />

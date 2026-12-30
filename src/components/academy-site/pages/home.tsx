@@ -24,6 +24,7 @@ import { FeeTable } from "../fee-table";
 import { TrialForm } from "../forms";
 import { HeroCopy } from "../hero-copy";
 import { HeroPhotos } from "../hero-photos";
+import { HomeTermPlans } from "../home-term-plans";
 import { ArrowIcon, CheckIcon, PeopleIcon, RepeatIcon, ShieldIcon, SmileIcon, SproutIcon, SwapIcon, UserIcon } from "../icons";
 import { LessonWindow } from "../lesson-window";
 
@@ -409,6 +410,7 @@ export async function AcademyHome() {
       <Lesson />
       <Saying />
       <Fees />
+      <HomeTermPlans />
       <Teachers />
       <Places />
       <Questions />

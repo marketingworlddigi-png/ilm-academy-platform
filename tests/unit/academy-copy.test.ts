@@ -11,7 +11,7 @@ import { ALL_FAQ } from "@/content/academy/faq";
 import { FEE_NOTES, INCLUDED, REFUND, TERM_PLAN, TERM_REFUND, TRIAL } from "@/content/academy/fees";
 import { GUIDES } from "@/content/academy/guides";
 import { HERO_LINES } from "@/content/academy/hero-copy";
-import { PLACES } from "@/content/academy/places";
+import { PLACES, PLACES_FAQ } from "@/content/academy/places";
 import { ABOUT, CONTACT, HOW, POLICIES, TEACHERS } from "@/content/academy/policies";
 import { DAY_OPTS, FORMATS, GENDERS, LEVELS, TIME_OPTS, WHO } from "@/content/academy/trial";
 import { buildAcademyLlmsFullTxt, buildAcademyLlmsTxt } from "@/lib/llms-academy";
@@ -53,7 +53,7 @@ function strings(v: unknown, out: string[] = []): string[] {
 }
 
 const CONTENT = strings([
-  COMPARE, COURSES, GROUPS, AUDIENCES, PLACES, ALL_FAQ, GUIDES, POLICIES, TEACHERS, HOW, ABOUT, CONTACT,
+  COMPARE, COURSES, GROUPS, AUDIENCES, PLACES, PLACES_FAQ, ALL_FAQ, GUIDES, POLICIES, TEACHERS, HOW, ABOUT, CONTACT,
   TRIAL, REFUND, TERM_PLAN, TERM_REFUND, INCLUDED, FEE_NOTES, WHO, LEVELS, FORMATS, GENDERS, DAY_OPTS, TIME_OPTS, HERO_LINES,
 ]);
 const LLMS = [buildAcademyLlmsTxt(), buildAcademyLlmsFullTxt()];

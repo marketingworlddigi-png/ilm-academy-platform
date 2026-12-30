@@ -7,7 +7,7 @@ import { COURSES, GROUPS, GROUP_ORDER, whoText, type Course } from "@/content/ac
 import { ALL_FAQ } from "@/content/academy/faq";
 import { CURRENCIES, DAYS, GROUP_MAX, INCLUDED, LESSON_MINUTES, LONGER_LESSON_MINUTES, REFUND, SIBLING_DISCOUNT, TERMS, TERM_REFUND, TRIAL, money, price } from "@/content/academy/fees";
 import { GUIDES } from "@/content/academy/guides";
-import { PLACES } from "@/content/academy/places";
+import { PLACES, PLACES_FAQ } from "@/content/academy/places";
 import { ABOUT, HOW, POLICIES, TEACHERS } from "@/content/academy/policies";
 
 const url = (p: string) => absoluteUrl(p);
@@ -96,8 +96,17 @@ export function buildAcademyLlmsFullTxt(courses: Course[] = COURSES): string {
   out.push("## Where we teach", "");
   for (const p of PLACES) {
     out.push(`### ${p.title}`, "", `Source: ${url(`/online-quran-classes/${p.slug}`)}`, "", p.answer, "", `Time zones: ${p.zones.map((z) => `${z.name} (${z.abbr})`).join("; ")}. ${p.clocks}`, "", `${p.law.name}: ${p.law.line}`, "");
+    for (const para of p.intro) out.push(para, "");
+    out.push("How lessons fit in here:", "");
+    for (const f of p.fit) out.push(`- ${f.h}: ${f.p}`);
+    out.push("", `${p.sameLesson.lead}`, "");
+    for (const r of p.sameLesson.rows) out.push(`- ${r.where}: ${r.time}`);
+    out.push("", p.sameLesson.note, "");
     for (const f of p.faq) out.push(`**${f.q}**`, "", f.a, "");
   }
+  out.push("### Questions from families in any country", "");
+  for (const f of PLACES_FAQ) out.push(`**${f.q}**`, "", f.a, "");
+  out.push("");
 
   out.push("## Guides", "");
   for (const g of GUIDES) {
