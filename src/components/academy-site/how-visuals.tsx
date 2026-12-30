@@ -135,9 +135,9 @@ export function HowWeek() {
           );
         })}
       </ol>
-      <figcaption className="mt-6 max-w-3xl text-base leading-relaxed text-muted">
-        <span className="font-semibold text-primary-dark">{PLURAL(lessons, "lesson", "lessons")}, {PLURAL(practice, "day", "days")} of practice and {PLURAL(rest, "day", "days")} of rest.</span>{" "}
-        Only an example: four lessons a week for a nine-year-old learning to read. Your real days and times are set with you.
+      <figcaption className="mt-6 text-base leading-relaxed text-muted">
+        <span className="block font-semibold text-primary-dark">{PLURAL(lessons, "lesson", "lessons")}, {PLURAL(practice, "day", "days")} of practice and {PLURAL(rest, "day", "days")} of rest.</span>
+        <span className="block">Only an example: four lessons a week for a nine-year-old learning to read. Your real days and times are set with you.</span>
       </figcaption>
     </figure>
   );
