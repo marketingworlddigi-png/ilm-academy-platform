@@ -9,20 +9,23 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
-import { signup, signupAcademy } from "../actions";
+import { signup, signupAcademy, signupInvited } from "../actions";
 import { AcademyRegisterForm } from "@/components/auth/academy-register-form";
 import { StudentBackground } from "@/components/auth/student-background";
 import { FormMemory } from "@/components/auth/form-memory";
 import { AuthModeSwitch } from "@/components/auth/mode-switch";
 import { siteUrl } from "@/lib/site";
-import { loginUrl, postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { inviteTokenIn, loginUrl, postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { getInvitePreview, inviteRoleWords } from "@/modules/academy-platform/invite-preview";
 import { isAcademyMode } from "@/lib/site-mode";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/signup">): Promise<Metadata> {
   const { locale } = await params;
   const t = getT(isLocale(locale) ? locale : "en-pk");
-  const academy = (await searchParams).as === "academy" && !isAcademyMode();
+  const sp = await searchParams;
+  const academy = sp.as === "academy" && !isAcademyMode();
+  if (typeof sp.next === "string" && inviteTokenIn(sp.next)) return { title: "Create your account", robots: { index: false, follow: false } };
   return { title: academy ? t("Register your academy") : t("New student registration"), robots: { index: false, follow: false } };
 }
 
@@ -30,11 +33,45 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
-  const { user } = await getSessionUser();
+  const { supabase, user } = await getSessionUser();
   const sp = await searchParams;
   const next = typeof sp.next === "string" ? postLoginPath(locale, sp.next) : undefined; // validated: same-site paths only
   if (user) redirect(next ?? href(locale, "/account"));
   const error = typeof sp.error === "string" ? sp.error : null;
+  // From a team invitation the person is joining a team, not enrolling as a student: a short form (name, email, password) with its own words.
+  // The invitation page itself works out the rest once they are back and signed in.
+  if (next && inviteTokenIn(next)) {
+    const found = await getInvitePreview(supabase, inviteTokenIn(next));
+    const open = found && found.state === "ok" ? found : null;
+    return (
+      <AuthShell follow
+        eyebrow="Team invitation"
+        title={rich("Create your account *to join the team.*", "gold-shimmer pe-2")}
+        lead={open?.academy ? `${open.academy} has invited you to join their team as ${inviteRoleWords(open.kind, open.title)}. Create an account to accept.` : "Create an account to accept your team invitation."}
+        points={["Your name, an email and a password. That is all we ask.", "We email you a link to confirm the address, and it brings you back to your invitation.", "Nothing changes until you press Accept on the invitation page."]}
+        note="Do not share the invitation link. Whoever signs in through it joins the team."
+      >
+        <h2 className="font-display text-3xl font-semibold">Create your account</h2>
+        <p className="mt-2 text-sm text-ink-soft">Use the email address you want for your work with the academy.</p>
+        {error && <p role="alert" className="mt-5 rounded-lg border border-danger/40 p-3 text-sm text-danger">{t(error)}</p>}
+        <form action={signupInvited} className="mt-6 space-y-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={next} />
+          <div><label className="label" htmlFor="fullName">{t("Full name")}</label>
+            <input className="field" id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={100} /></div>
+          <div><label className="label" htmlFor="email">{t("Email")}</label>
+            <input className="field" id="email" name="email" type="email" autoComplete="email" required /></div>
+          <PasswordField id="password" name="password" label={t("Password (10+ characters)")} autoComplete="new-password" minLength={10} showLabel={t("Show")} hideLabel={t("Hide")} />
+          <PasswordField id="confirm" name="confirm" label={t("Confirm password")} autoComplete="new-password" minLength={10} showLabel={t("Show")} hideLabel={t("Hide")} />
+          <FormMemory storageKey="ilm-team-signup" />
+          <button className="btn btn-primary w-full" type="submit">{t("Create account")}</button>
+        </form>
+        <div className="mt-8 border-t border-line pt-6 text-sm text-ink-soft">
+          <p>{t("Already registered?")} <Link className="font-semibold text-brand underline" href={loginUrl(locale, next)}>{t("Sign in")}</Link></p>
+        </div>
+      </AuthShell>
+    );
+  }
   // On the academy's own site only students register: no Student/Academy switch, and the academy sign-up address is ignored.
   const platform = !isAcademyMode();
   // The academy's students are mostly in the USA, UK and Canada, then Australia, Ireland and New Zealand, so those come first in its list.

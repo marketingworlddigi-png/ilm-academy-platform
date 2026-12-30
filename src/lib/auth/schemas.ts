@@ -22,6 +22,18 @@ export const signupSchema = z
   })
   .refine((v) => v.password === v.confirm, { message: msg("The two passwords do not match"), path: ["confirm"] });
 /**
+ * The short registration a person uses when they arrive from a team invitation: name, email and password. Nothing about studying, because
+ * they are joining to teach or to help run the academy. The messages are the ones the student form already uses.
+ */
+export const inviteSignupSchema = z
+  .object({
+    fullName: z.string().trim().min(2, msg("Enter your full name")).max(100),
+    email: z.email(msg("Enter a valid email address")),
+    password: z.string().min(10, msg("Use at least 10 characters")).max(72),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: msg("The two passwords do not match"), path: ["confirm"] });
+/**
  * The "Your background" answers on the sign-up form and My account (migration 29). Five are compulsory: highest education, what the
  * student does now, Islamic education so far, age group and city. The rest (goal, subjects, how and when they learn, language, how they
  * heard of us) are optional: a blank choice is null, a blank tick-box list is empty, and anything not on the lists is refused.

@@ -96,6 +96,8 @@ export type TeamRow = {
 export type InviteRow = {
   id: string; email: string; role: "instructor" | "academy_admin"; status: "pending" | "accepted" | "revoked"; expires_at: string; created_at: string;
   scopes?: string[] | null; staff_title?: string | null;
+  /** True for a place held by the "Add them now" form (migration 63): they join at their first sign-in, there is no link to send. */
+  direct?: boolean;
 };
 
 export type PlanRow = {

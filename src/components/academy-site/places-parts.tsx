@@ -72,18 +72,25 @@ export function FitList({ place: p }: { place: Place }) {
   );
 }
 
+// Full class names, so the stylesheet builder can see each one. The heading takes one row and the list takes one row per card.
+const COLUMN_ROWS: Record<number, string> = { 1: "lg:row-span-2", 2: "lg:row-span-3", 3: "lg:row-span-4", 4: "lg:row-span-5", 5: "lg:row-span-6", 6: "lg:row-span-7" };
+const LIST_ROWS: Record<number, string> = { 1: "lg:row-span-1", 2: "lg:row-span-2", 3: "lg:row-span-3", 4: "lg:row-span-4", 5: "lg:row-span-5", 6: "lg:row-span-6" };
+
 /** Courses and guides this country's families read first. Links only: the lists come from the same content as the course and guide pages. */
 export function PlaceStart({ place: p }: { place: Place }) {
   const k = COUNTRY[p.slug] ?? COUNTRY.usa;
   const courses = p.start.courses.flatMap((slug) => COURSES.filter((c) => c.slug === slug));
   const guides = p.start.guides.flatMap((slug) => { const g = guideBySlug(slug); return g ? [g] : []; });
+  // Both columns share the same rows from the large breakpoint up, so a guide title that wraps to two lines makes its row taller on
+  // both sides and the cards stay level. On a phone the columns simply stack.
+  const rows = Math.min(6, Math.max(courses.length, guides.length, 1));
   return (
     <Section className="acad-warm">
       <SectionHead eyebrow="Good places to start" title={`Where families in ${p.short} usually begin`} lead="Courses that suit a first few months, and guides worth reading before the trial lesson." />
-      <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-12">
-        <div>
+      <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4">
+        <div className={`${COLUMN_ROWS[rows]} lg:grid lg:grid-rows-subgrid`}>
           <h3 className="font-display text-2xl text-primary-dark sm:text-3xl">Courses to look at first</h3>
-          <ul className="mt-4 space-y-4">
+          <ul className={`mt-4 flex flex-col gap-4 lg:mt-0 lg:grid lg:grid-rows-subgrid ${LIST_ROWS[rows]}`}>
             {courses.map((c) => (
               <li key={c.slug}>
                 <TileLink href={`/courses/${c.slug}`} tone={k.tone} icon={<BookIcon className="h-6 w-6" />} title={c.name} note={whoText(c.who)} />
@@ -91,9 +98,9 @@ export function PlaceStart({ place: p }: { place: Place }) {
             ))}
           </ul>
         </div>
-        <div>
+        <div className={`${COLUMN_ROWS[rows]} lg:grid lg:grid-rows-subgrid`}>
           <h3 className="font-display text-2xl text-primary-dark sm:text-3xl">Guides to read first</h3>
-          <ul className="mt-4 space-y-4">
+          <ul className={`mt-4 flex flex-col gap-4 lg:mt-0 lg:grid lg:grid-rows-subgrid ${LIST_ROWS[rows]}`}>
             {guides.map((g) => (
               <li key={g.slug}>
                 <TileLink href={`/guides/${g.slug}`} tone="gold" icon={<ClockIcon className="h-6 w-6" />} title={g.title} note={`${g.minutes} minute read`} />

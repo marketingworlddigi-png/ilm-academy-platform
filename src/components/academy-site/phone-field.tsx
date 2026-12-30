@@ -38,6 +38,7 @@ export function PhoneField() {
   const country: PhoneCountry = countryByIso(picked ?? detected) ?? DEFAULT_COUNTRY;
   const [digits, setDigits] = useState("");
   const [touched, setTouched] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -107,7 +108,10 @@ export function PhoneField() {
     else if (e.key === "Tab") setOpen(false);
   }
 
-  const shown = touched && problem ? problem : `${digitRange(country)}, without the country code${dropsFirstZero(country) ? " or the first 0" : ""}.`;
+  // The how-to line shows only while the number box has the cursor. A mistake stays on screen after the visitor leaves the box, and the line keeps its place
+  // in the page (hidden, not removed) so the box's aria-describedby still reads it out to a screen reader.
+  const showProblem = Boolean(touched && problem);
+  const shown = showProblem ? problem : `${digitRange(country)}, without the country code${dropsFirstZero(country) ? " or the first 0" : ""}.`;
 
   return (
     <div ref={rootRef}>
@@ -127,7 +131,7 @@ export function PhoneField() {
         <input
           ref={numberRef} id={numberId} className={`${field} min-w-0 flex-1`} type="text" inputMode="numeric" autoComplete="tel-national" dir="ltr"
           value={digits} placeholder="Phone number" aria-describedby={hintId} aria-invalid={touched && problem ? true : undefined}
-          onChange={(e) => onNumber(e.target.value)} onBlur={() => setTouched(true)}
+          onChange={(e) => onNumber(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setTouched(true); }}
         />
         <input type="hidden" name="phone" value={digits ? composePhone(country, digits) : ""} />
 
@@ -157,7 +161,7 @@ export function PhoneField() {
           </div>
         )}
       </div>
-      <p id={hintId} className={`${hint} ${touched && problem ? "!text-danger" : ""}`} role={touched && problem ? "alert" : undefined}>{shown}</p>
+      <p id={hintId} className={`${hint} ${showProblem ? "!text-danger" : ""} ${focused || showProblem ? "" : "hidden"}`} role={showProblem ? "alert" : undefined}>{shown}</p>
     </div>
   );
 }

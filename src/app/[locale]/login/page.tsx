@@ -9,7 +9,8 @@ import { getT } from "@/lib/i18n/t";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { login } from "../actions";
-import { postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { inviteTokenIn, postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { getInvitePreview, inviteRoleWords } from "@/modules/academy-platform/invite-preview";
 import { homeAfterSignIn } from "@/modules/academy-platform/landing";
 import { isAcademyMode } from "@/lib/site-mode";
 
@@ -20,6 +21,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[lo
   const sp = await searchParams;
   const academy = sp.as === "academy" && !isAcademyMode();
   const teacher = isAcademyMode() && typeof sp.next === "string" && sp.next.startsWith("/my-classes");
+  const invited = typeof sp.next === "string" && !!inviteTokenIn(sp.next);
+  if (invited) return { title: "Sign in to accept your invitation", robots: { index: false, follow: false } };
   return { title: teacher ? "Teacher login" : academy ? t("Academy login") : t("Student login"), robots: { index: false, follow: false } };
 }
 
@@ -45,6 +48,39 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   // The teacher's front door is the same sign-in with its own words: the footer's "Teacher login" link and the pages of My classes send
   // a signed-out teacher here with next=/my-classes. Plain English, like the dashboard: the academy's site is English only.
   const teacher = !platform && !!next && next.startsWith("/my-classes");
+  // Someone arriving from a team invitation is signing in to join a team, not to study: they get their own words, no student or academy
+  // tabs, and a way to create an account that asks only for a name, an email and a password.
+  const inviteToken = inviteTokenIn(next);
+  if (inviteToken) {
+    const found = await getInvitePreview(supabase, inviteToken);
+    const open = found && found.state === "ok" ? found : null;
+    return (
+      <AuthShell
+        eyebrow="Team invitation"
+        title={rich("Sign in to *join the team.*", "gold-shimmer pe-2")}
+        lead={open?.academy ? `${open.academy} has invited you to join their team as ${inviteRoleWords(open.kind, open.title)}. Sign in to accept.` : "Sign in with your account to accept your team invitation."}
+        points={["Use the account you want to keep for your work with the academy.", "You come straight back to your invitation after signing in.", "Nothing changes until you press Accept on the next page."]}
+        note="Do not share the invitation link. Whoever signs in through it joins the team."
+      >
+        <h2 className="font-display text-3xl font-semibold">{t("Sign in")}</h2>
+        <p className="mt-2 text-sm text-ink-soft">Use the email and password of your account. You come straight back to your invitation.</p>
+        {notice && <p role="status" className="mt-5 rounded-lg border border-line bg-paper-2 p-3 text-sm">{t(notice)}</p>}
+        {error && <p role="alert" className="mt-5 rounded-lg border border-danger/40 p-3 text-sm text-danger">{t(error)}</p>}
+        <form action={login} className="mt-6 space-y-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={next} />
+          <div><label className="label" htmlFor="email">{t("Email")}</label>
+            <input className="field" id="email" name="email" type="email" autoComplete="email" required /></div>
+          <PasswordField id="password" name="password" label={t("Password")} autoComplete="current-password" showLabel={t("Show")} hideLabel={t("Hide")} />
+          <button className="btn btn-primary w-full" type="submit">{t("Sign in")}</button>
+        </form>
+        <p className="mt-4 text-sm"><Link className="text-ink-soft underline" href={href(locale, "/forgot-password")}>{t("Forgot your password?")}</Link></p>
+        <div className="mt-8 border-t border-line pt-6 text-sm text-ink-soft">
+          <p>New to the academy? <Link className="font-semibold text-brand underline" href={signupUrl(locale, next)}>Create your account</Link></p>
+        </div>
+      </AuthShell>
+    );
+  }
   return (
     <AuthShell
       eyebrow={teacher ? "Teacher login" : academy ? t("Academy login") : t("Student login")} native={platform ? (academy ? "ادارے کا لاگ اِن" : "طالب علم لاگ اِن") : undefined}

@@ -10,8 +10,9 @@ import { Empty, Meter, Page, PageHead, Panel, Pill, type Tone } from "@/componen
 import { getBilling, getInvites, getTeam, requireAcademy, SCOPES } from "@/modules/academy-platform/data";
 import { ago, fmtDay, initials } from "@/modules/academy-platform/format";
 import { HELPER_PRESETS, SCOPE_LABEL, scopeSummary } from "@/modules/academy-platform/staff";
+import { emailConfigured } from "@/modules/notifications/mailer";
 import type { InviteRow, TeamRow } from "@/modules/academy-platform/types";
-import { inviteTeammate, removeTeammate, revokeInvitation, setStaffAccess } from "../../../academy-platform-actions";
+import { addTeammate, emailInvitation, inviteTeammate, removeTeammate, revokeInvitation, setStaffAccess } from "../../../academy-platform-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Teachers", robots: { index: false, follow: false } };
@@ -74,7 +75,10 @@ function InviteLine({ i, locale, academyId }: { i: InviteRow; locale: string; ac
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
       <span className="min-w-0 flex-1 basis-44">
         <span className="block truncate font-medium">{i.email}</span>
-        <span className="block text-[0.8rem] text-ink-soft">Invited {ago(i.created_at)} · expires {fmtDay(i.expires_at)}{helper ? ` · ${scopeSummary(i.scopes)}` : ""}</span>
+        <span className="block text-[0.8rem] text-ink-soft">
+          {i.direct ? `Added ${ago(i.created_at)} · joins when they sign in with this address · held until ${fmtDay(i.expires_at)}` : `Invited ${ago(i.created_at)} · expires ${fmtDay(i.expires_at)}`}
+          {helper ? ` · ${scopeSummary(i.scopes)}` : ""}
+        </span>
       </span>
       <Pill>{label}</Pill>
       <form action={revokeInvitation}>
@@ -95,6 +99,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
   // The link made a moment ago is kept in a two-minute cookie so it is shown once and never sits in the address bar.
   const token = (await cookies()).get("invite_link")?.value;
   const inviteUrl = token ? absoluteUrl(href(locale, `/invite/${encodeURIComponent(token)}`)) : null;
+  const canEmail = emailConfigured();
   const shareText = inviteUrl ? `Assalamu alaikum. ${academy.name} has invited you to join its team. Open this link to accept: ${inviteUrl}` : "";
 
   if (!team) {
@@ -115,11 +120,17 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
       {inviteUrl && (
         <section aria-label="New invitation link" className="mt-5 rounded-2xl border border-primary/30 bg-[#e8f4f6] p-5">
           <p className="font-display text-[1.15rem] text-primary-dark">Send this link to your teammate</p>
-          <p className="mt-1 text-[0.9rem] text-ink-soft">We do not send emails for you. Copy the link and send it by WhatsApp or email. It works once, for 14 days, and is shown here only now.</p>
+          <p className="mt-1 text-[0.9rem] text-ink-soft">Email it from here, or copy it and send it yourself by WhatsApp. It works once, for 14 days, and is shown here only now.</p>
           <p className="mt-3 break-all rounded-lg bg-sheet px-3 py-2 text-[0.85rem] font-medium" dir="ltr">{inviteUrl}</p>
           <div className="mt-3 flex flex-wrap gap-2">
+            {canEmail && (
+              <form action={emailInvitation}>
+                <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} />
+                <button className="btn btn-primary inline-flex items-center gap-2" type="submit"><Icon name="mail" className="h-4 w-4" /> Email the link</button>
+              </form>
+            )}
             <CopyButton text={inviteUrl} label="Copy link" />
-            <a className="btn btn-primary inline-flex items-center gap-2" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="h-4 w-4" /> Send on WhatsApp</a>
+            <a className="btn btn-ghost inline-flex items-center gap-2" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="h-4 w-4" /> Send on WhatsApp</a>
           </div>
         </section>
       )}
@@ -153,7 +164,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
             </ul>
           </Panel>
 
-          <Panel title="Waiting to accept" hint="People you invited who have not opened their link yet." flush>
+          <Panel title="Waiting to accept" hint="People you invited or added who have not signed in yet." flush>
             {invites.length === 0 ? <p className="px-5 pb-5 text-[0.9rem] text-ink-soft">No open invitations.</p> : (
               <ul className="divide-y divide-line">
                 {invites.map((i) => (
@@ -165,12 +176,16 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
         </div>
 
         <div className="space-y-6">
-          <Panel title="Invite someone">
-            <form action={inviteTeammate} className="space-y-4">
+          <Panel title="Add someone to your team" hint="Add them now, or create an invitation link and send it yourself.">
+            <form action={addTeammate} className="space-y-4">
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} />
               <div>
                 <label className="label" htmlFor="invite-email">Their email address</label>
                 <input className="field" id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" placeholder="name@example.com" dir="ltr" />
+              </div>
+              <div>
+                <label className="label" htmlFor="invite-name">Their name (optional)</label>
+                <input className="field" id="invite-name" name="name" maxLength={80} autoComplete="off" placeholder="Used to greet them in the email" />
               </div>
               <fieldset className="group/kind space-y-2.5">
                 <legend className="label">What they will do</legend>
@@ -206,8 +221,15 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
                 <input className="field" id="invite-title" name="title" maxLength={40} placeholder="Shown next to their name" />
                 <p className="mt-1 text-[0.78rem] text-ink-soft">Only used for helpers. An accountant or assistant gets that title if you leave it empty.</p>
               </div>
-              <button className="btn btn-primary w-full" type="submit">Create invitation link</button>
-              <p className="text-[0.8rem] text-ink-soft">They need an account with this platform. Opening the link while signed in adds them to your team.</p>
+              <label className="flex items-start gap-2.5 text-[0.9rem]">
+                <input type="checkbox" name="send_email" defaultChecked={canEmail} disabled={!canEmail} className={`mt-1 ${TICK}`} />
+                <span><span className="font-medium">Send them an email</span><span className="block text-[0.8rem] text-ink-soft">{canEmail ? "Tells them they are on the team and what to do next." : "The email service is not set up yet, so nothing can be sent."}</span></span>
+              </label>
+              <div className="space-y-2.5">
+                <button className="btn btn-primary w-full" type="submit">Add them now</button>
+                <button className="btn btn-ghost w-full" type="submit" formAction={inviteTeammate}>Create an invitation link instead</button>
+              </div>
+              <p className="text-[0.8rem] text-ink-soft">Someone who already has an account joins straight away. Anyone else is held a place for 30 days and joins by themselves the first time they sign in with this email address. An invitation link works once and expires in 14 days.</p>
             </form>
           </Panel>
           {billing && (

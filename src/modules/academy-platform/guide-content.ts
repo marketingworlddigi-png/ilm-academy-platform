@@ -559,20 +559,20 @@ export const GUIDE_TOPICS: Topic[] = [
   },
   {
     id: "team", group: "Courses and team", title: "Your team", where: "Team", path: "/teachers",
-    what: "Invite teachers and helpers. A helper sees only the areas you choose.",
+    what: "Add teachers and helpers, or invite them with a link. A helper sees only the areas you choose.",
     clip: {
       bar: "Team",
       blocks: [
         { id: "f1", k: "field", label: "Their email address" },
         { id: "f2", k: "tabs", items: ["Teacher", "Accountant", "Assistant", "Custom helper"] },
-        { id: "b1", k: "btn", label: "Create invitation link", tone: "primary" },
+        { id: "b1", k: "btn", label: "Add them now", tone: "primary" },
         { id: "r1", k: "row", cells: ["Waiting to accept", "teacher@example.com"] },
       ],
       hidden: ["r1"],
       steps: [
-        { at: "f1", type: "teacher@example.com", say: "Type the email of the person you are inviting." },
+        { at: "f1", type: "teacher@example.com", say: "Type the email of the person you are adding." },
         { at: "f2", say: "Under What they will do, pick one. A Teacher marks work and answers questions. An Accountant sees only fees. A Custom helper gets exactly the areas you tick." },
-        { at: "b1", show: ["r1"], say: "Create invitation link, then send it to them. They wait under Waiting to accept until they join." },
+        { at: "b1", show: ["r1"], say: "Add them now. Someone with an account joins at once. Anyone else waits under Waiting to accept and joins the first time they sign in with that email. Prefer a link? Press Create an invitation link instead, then email it from the page or send it on WhatsApp." },
       ],
     },
   },

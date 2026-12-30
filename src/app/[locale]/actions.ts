@@ -2,9 +2,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { href, isLocale, defaultLocale, type Locale } from "@/lib/i18n/config";
-import { postLoginPath } from "@/lib/auth/return-path";
+import { inviteTokenIn, postLoginPath } from "@/lib/auth/return-path";
 import { msg } from "@/lib/i18n/format";
-import { forgotSchema, loginSchema, resetSchema, signupSchema, studentAnswersFromForm, studentProfileSchema } from "@/lib/auth/schemas";
+import { forgotSchema, inviteSignupSchema, loginSchema, resetSchema, signupSchema, studentAnswersFromForm, studentProfileSchema } from "@/lib/auth/schemas";
 import { studentColumns, studentMetadata } from "@/lib/auth/student-profile";
 import { GENDER_VALUES } from "@/lib/auth/registration";
 import { answersFromForm, pendingNote, signupAcademySchema } from "@/modules/academy-platform/schemas";
@@ -73,6 +73,31 @@ export async function signup(fd: FormData) {
   });
   if (error) back(l, "/signup", error.message, next);
   redirect(`${href(l, "/login")}?notice=${encodeURIComponent(msg("Check your email to confirm your account, then sign in."))}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+}
+
+/**
+ * Registration for someone who arrived from a team invitation: name, email and password, and nothing about studying. The account is
+ * the same kind as any other (one account can teach and learn); only the form and the words differ. `next` must be the invitation's own
+ * page, so this action cannot be used as a general-purpose sign-up with a redirect. After the email is confirmed the person lands back on
+ * the invitation and accepts it there. Messages are plain English, like the invitation pages.
+ */
+export async function signupInvited(fd: FormData) {
+  const l = loc(fd);
+  const next = fd.get("next") ? postLoginPath(l, fd.get("next")) : undefined;
+  if (!next || !inviteTokenIn(next)) redirect(href(l, "/signup"));
+  const parsed = inviteSignupSchema.safeParse({ fullName: fd.get("fullName"), email: fd.get("email"), password: fd.get("password"), confirm: fd.get("confirm") });
+  if (!parsed.success) back(l, "/signup", parsed.error.issues[0].message, next);
+  const { fullName, email, password } = parsed.data!;
+  const supabase = await createClient();
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { data: { full_name: fullName }, emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error) back(l, "/signup", error.message, next);
+  // Email confirmation off: the person is signed in already, so they go straight back to accept.
+  if (data?.session) redirect(next);
+  redirect(`${href(l, "/login")}?notice=${encodeURIComponent("Check your email to confirm your account. The link brings you back to your invitation.")}&next=${encodeURIComponent(next)}`);
 }
 
 /**
@@ -185,5 +210,7 @@ export async function signOut(fd: FormData) {
   const l = loc(fd);
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect(href(l));
+  // The invitation page's "use a different account" comes back to the invitation. Nothing else may choose where this goes.
+  const returnTo = fd.get("next") ? postLoginPath(l, fd.get("next")) : undefined;
+  redirect(returnTo && inviteTokenIn(returnTo) ? returnTo : href(l));
 }

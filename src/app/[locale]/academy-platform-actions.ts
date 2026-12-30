@@ -6,9 +6,10 @@ import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { idSchema } from "@/modules/catalog/schemas";
 import { courseErrorMessage } from "@/modules/courses/schemas";
 import { appShortNameSchema } from "@/modules/academy-platform/app-manifest";
-import { platformErrorMessage } from "@/modules/academy-platform/errors";
+import { isMissingMigration, platformErrorMessage } from "@/modules/academy-platform/errors";
 import { storeImage } from "@/modules/academy-platform/images";
 import { cleanScopes, HELPER_PRESETS, INVITE_KINDS } from "@/modules/academy-platform/staff";
+import { sendTeamEmail, type TeamMail } from "@/modules/notifications/team-mail";
 import {
   academyDetailsSchema, admissionDecisionSchema, announcementSchema, brandingSchema, courseTermsSchema, invoicePaymentSchema,
 } from "@/modules/academy-platform/schemas";
@@ -146,27 +147,105 @@ const inviteSchema = z.object({
   title: TITLE,
 });
 
+type TeamPick = { email: string; kind: (typeof INVITE_KINDS)[number]; title: string | null };
+type TeamArgs = { args: Record<string, unknown>; mailRole: TeamMail["role"]; mailTitle: string | null } | { error: string };
+
+/** What the database needs to invite or add someone, and how the email should describe their place. Shared by both forms. */
+function teamArgs(fd: FormData, academyId: string, { email, kind, title }: TeamPick): TeamArgs {
+  // A teacher and a full administrator carry no extra arguments, so those invitations work on a database from before migration 36.
+  const args: Record<string, unknown> = { p_academy: academyId, p_email: email, p_role: kind === "teacher" ? "instructor" : "academy_admin" };
+  let mailTitle: string | null = null;
+  if (kind === "accountant" || kind === "assistant") {
+    mailTitle = title ?? HELPER_PRESETS[kind].title;
+    args.p_scopes = HELPER_PRESETS[kind].scopes;
+    args.p_title = mailTitle;
+  } else if (kind === "custom") {
+    const scopes = cleanScopes(fd.getAll("scopes"));
+    if (scopes.length === 0) return { error: "Tick at least one thing this person may do." };
+    args.p_scopes = scopes;
+    if (title) args.p_title = title;
+    mailTitle = title;
+  }
+  return { args, mailRole: kind === "teacher" ? "teacher" : kind === "admin" ? "administrator" : "helper", mailTitle };
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function inviteTeammate(fd: FormData) {
   const { l, supabase, academyId, base } = await ctx(fd);
   const parsed = inviteSchema.safeParse(raw(fd));
   if (!parsed.success) return finish(l, `${base}/teachers`, "error", first(parsed.error));
-  const { email, kind, title } = parsed.data;
-  // A teacher and a full administrator carry no extra arguments, so those invitations work on a database from before migration 36.
-  const args: Record<string, unknown> = { p_academy: academyId, p_email: email, p_role: kind === "teacher" ? "instructor" : "academy_admin" };
-  if (kind === "accountant" || kind === "assistant") {
-    args.p_scopes = HELPER_PRESETS[kind].scopes;
-    args.p_title = title ?? HELPER_PRESETS[kind].title;
-  } else if (kind === "custom") {
-    const scopes = cleanScopes(fd.getAll("scopes"));
-    if (scopes.length === 0) return finish(l, `${base}/teachers`, "error", "Tick at least one thing this person may do.");
-    args.p_scopes = scopes;
-    if (title) args.p_title = title;
-  }
-  const { data: token, error } = await supabase.rpc("invite_to_academy", args);
+  const made = teamArgs(fd, academyId, parsed.data);
+  if ("error" in made) return finish(l, `${base}/teachers`, "error", made.error);
+  const { data: token, error } = await supabase.rpc("invite_to_academy", made.args);
   if (error || !token) return finish(l, `${base}/teachers`, "error", platformErrorMessage(error));
   // The link is shown once, on the next page, and kept only in a short-lived cookie: it never goes into the address bar.
   (await cookies()).set("invite_link", String(token), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 120 });
-  return finish(l, `${base}/teachers`, "notice", `Invitation created for ${email}. Copy the link below and send it to them.`);
+  return finish(l, `${base}/teachers`, "notice", `Invitation created for ${parsed.data.email}. Copy the link below, or email it from here.`);
+}
+
+const addSchema = inviteSchema.extend({ name: z.string().trim().max(80, "Keep the name under 80 characters").optional().transform((v) => v || null) });
+
+/**
+ * Adds someone to the team from a form, without a link. An email that already belongs to a confirmed account joins now; any other
+ * address is held for 30 days and joins by itself the first time that person signs in with it (migration 63). The email, when
+ * ticked, is sent straight away; it is not queued, and it never carries a link that could be reused.
+ */
+export async function addTeammate(fd: FormData) {
+  const { l, supabase, academyId, base } = await ctx(fd);
+  const back = `${base}/teachers`;
+  const parsed = addSchema.safeParse(raw(fd));
+  if (!parsed.success) return finish(l, back, "error", first(parsed.error));
+  const made = teamArgs(fd, academyId, parsed.data);
+  if ("error" in made) return finish(l, back, "error", made.error);
+  const { data, error } = await supabase.rpc("add_team_member", made.args);
+  if (error && isMissingMigration(error)) {
+    return finish(l, back, "error", "Adding someone directly needs a database update (migration 63) that has not been run yet. You can still create an invitation link.");
+  }
+  if (error || (data !== "joined" && data !== "waiting")) return finish(l, back, "error", platformErrorMessage(error));
+  const { email, name } = parsed.data;
+  let mailed = "";
+  if (fd.get("send_email") === "on") {
+    const { data: academy } = await supabase.from("academies").select("name").eq("id", academyId).maybeSingle();
+    const sent = await sendTeamEmail({ kind: data, to: email, name, role: made.mailRole, title: made.mailTitle, academyName: (academy?.name as string | undefined) ?? null });
+    mailed = sent.sent ? " We emailed them." : ` We could not email them because ${sent.reason}`;
+  }
+  return finish(l, back, "notice", data === "joined"
+    ? `Added. ${email} is on your team now.${mailed}`
+    : `Saved. ${email} has no account yet, so their place is held for 30 days and they join by themselves the first time they sign in with this address.${mailed}`);
+}
+
+/**
+ * Emails the invitation link that is on screen. The link exists only in the short-lived cookie that the invitation just set (the
+ * database keeps a scrambled copy), so it is sent straight to the email service from here: it is never put in the email queue, never
+ * logged and never placed in an address.
+ */
+export async function emailInvitation(fd: FormData) {
+  const { l, supabase, academyId, base } = await ctx(fd);
+  const back = `${base}/teachers`;
+  const token = (await cookies()).get("invite_link")?.value;
+  if (!token) return finish(l, back, "error", "That link has gone from this screen, so it cannot be emailed any more. Create a new invitation and press the button straight away.");
+  const hash = await sha256Hex(token);
+  const find = (cols: string) => supabase.from("academy_invites").select(cols).eq("academy_id", academyId).eq("token_hash", hash).maybeSingle();
+  type Found = { email: string; role: string; status: string; expires_at: string; scopes?: string[] | null; staff_title?: string | null };
+  let found = await find("email, role, status, expires_at, scopes, staff_title");
+  if (found.error) found = await find("email, role, status, expires_at");
+  const invite = found.data as unknown as Found | null;
+  if (!invite || invite.status !== "pending" || new Date(invite.expires_at).getTime() <= Date.now()) {
+    return finish(l, back, "error", "That invitation is no longer open, so it cannot be emailed. Create a new one.");
+  }
+  const helper = invite.role === "academy_admin" && Array.isArray(invite.scopes) && invite.scopes.length > 0;
+  const { data: academy } = await supabase.from("academies").select("name").eq("id", academyId).maybeSingle();
+  const sent = await sendTeamEmail({
+    kind: "link", to: invite.email, token, role: invite.role === "instructor" ? "teacher" : helper ? "helper" : "administrator",
+    title: invite.staff_title ?? null, academyName: (academy?.name as string | undefined) ?? null,
+  });
+  return finish(l, back, sent.sent ? "notice" : "error", sent.sent
+    ? `Email sent to ${invite.email}. The link in it works once and expires in 14 days.`
+    : `We could not email ${invite.email} because ${sent.reason} The link is still on screen, so you can send it by WhatsApp or copy it.`);
 }
 
 /** The owner changes what an administrator may do: everything, or only the ticked areas. */

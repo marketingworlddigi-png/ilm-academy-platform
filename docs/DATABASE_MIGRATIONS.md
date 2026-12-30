@@ -497,6 +497,34 @@ select
 ```
 - Paste file: `supabase/combined-migrations-62.sql`. Safe to run twice.
 
+### Migration 63: add someone to the team directly, from a form
+- **What it adds.** A `direct` flag on team invitations, and three functions: `add_team_member(academy, email, role, scopes, title)`, `claim_team_invites()` and a private helper that applies the membership. The **Add them now** form on the Team page calls the first; sign-in calls the second.
+- **How it works.** If the email already belongs to a **confirmed** account, that person joins the team at once and any open invitation link for the same email and role is closed. Otherwise a place is held for 30 days, and the person joins by themselves the first time they sign in with that exact confirmed email address. A held place has no link: the token stored for it is the hash of a value nobody knows, so nothing can open it, and "Cancel" on the Team page removes it.
+- **Who may use it.** The same people who may invite: the owner and full administrators. Only the owner may add a full administrator. A limited helper, a teacher or a student is refused. The teacher plan limit applies; a held place waits, unclaimed, until there is room.
+- **What it refuses.** A bad email, a role that is not teacher or administrator, a teacher with extra access or a title, unknown access areas, a title outside 2 to 40 characters, and an academy that is not open yet. An unconfirmed account is treated as "no account yet", so nobody can be added onto an account that someone else made with their address.
+- **If it is not run yet.** Everything else keeps working. The Add them now button says it needs this update and the invitation link still works.
+- Check that it ran:
+```sql
+select
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'academy_invites' and column_name = 'direct') as column_exists,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'add_team_member') as add_exists,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'claim_team_invites') as claim_exists;
+-- true | true | true
+```
+- Paste file: `supabase/combined-migrations-63.sql`. Safe to run twice.
+
+### Migration 64: say what a team invitation is for
+- **What it adds.** One read-only function, `invite_preview(token)`. It lets the invitation page, the sign-in page and the registration page name the academy and the role (teacher, administrator or helper) **before** the person signs in, so the person sees "Nur Academy has invited you to join their team as a teacher" instead of a bare sign-in form.
+- **What it returns.** Only the state of the link (`ok`, `used`, `revoked`, `expired`, `closed` or `unknown`), the academy's name, the role, whether the access is limited, and the helper's title. It never returns the invited email, the inviter, the link itself or any id. A malformed or unknown link just answers `unknown`.
+- **Who may call it.** Anyone, signed in or not, because the person has not signed in yet. The link is a 64-character secret, so knowing it is what lets you ask. The invitations table itself stays closed to everyone but the academy's staff.
+- **If it is not run yet.** Everything else keeps working. The invitation pages fall back to general wording ("You have been invited to join an academy's team") and cannot tell a withdrawn or used link from a good one until the person presses Accept.
+- Check that it ran:
+```sql
+select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'invite_preview') as function_exists;
+-- true
+```
+- Paste file: `supabase/combined-migrations-64.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

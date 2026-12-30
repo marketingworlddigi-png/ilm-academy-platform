@@ -84,7 +84,8 @@ export async function cancelPreregistration(fd: FormData) {
   const id = idSchema.safeParse(fd.get("id"));
   const { data } = academy.success ? await supabase.from("academies").select("slug").eq("id", academy.data).maybeSingle() : { data: null };
   if (!academy.success || !id.success || !data) return finish(l, "/academy", "error", NOT_FOUND_OR_DENIED);
-  const path = `/academy/${data.slug}/students/import`;
+  // The Students list and the import page both show the waiting list: go back to the page the button was on.
+  const path = `/academy/${data.slug}/students${fd.get("from") === "list" ? "" : "/import"}`;
   const { error } = await supabase.rpc("cancel_preregistration", { p_id: id.data });
   if (error) return finish(l, path, "error", platformErrorMessage(error));
   return finish(l, path, "notice", "Taken off the waiting list.");
