@@ -13,7 +13,7 @@ import { sendTeamEmail, type TeamMail } from "@/modules/notifications/team-mail"
 import {
   academyDetailsSchema, admissionDecisionSchema, announcementSchema, brandingSchema, courseTermsSchema, invoicePaymentSchema,
 } from "@/modules/academy-platform/schemas";
-import { finish, localeOf, raw } from "./admin/action-utils";
+import { finish, localeOf, raw, returnTo } from "./admin/action-utils";
 
 // The academy dashboard's server actions. Each one finds the academy from its id (never from a path in the form), then calls a
 // database function or does a plain write that row-level security limits to that academy's staff. Messages are shown as given.
@@ -212,10 +212,25 @@ export async function addTeammate(fd: FormData) {
     const { data: academy } = await supabase.from("academies").select("name").eq("id", academyId).maybeSingle();
     const sent = await sendTeamEmail({ kind: data, to: email, name, role: made.mailRole, title: made.mailTitle, academyName: (academy?.name as string | undefined) ?? null });
     mailed = sent.sent ? " We emailed them." : ` We could not email them because ${sent.reason}`;
+    if (sent.sent && data === "waiting") {
+      const { data: held } = await supabase.from("academy_invites").select("id").eq("academy_id", academyId).eq("email", email)
+        .eq("status", "pending").order("created_at", { ascending: false }).limit(1).maybeSingle();
+      await markEmailed(supabase, held?.id as string | undefined);
+    }
   }
   return finish(l, back, "notice", data === "joined"
     ? `Added. ${email} is on your team now.${mailed}`
     : `Saved. ${email} has no account yet, so their place is held for 30 days and they join by themselves the first time they sign in with this address.${mailed}`);
+}
+
+/**
+ * Records that a team email went out, so the Team page can tag the waiting row "Emailed". Before migration 65 the function is missing
+ * and this reports false, so the caller falls back to telling the owner in a note at the top of the page.
+ */
+async function markEmailed(supabase: Awaited<ReturnType<typeof ctx>>["supabase"], invite: string | null | undefined): Promise<boolean> {
+  if (!invite) return false;
+  const { error } = await supabase.rpc("mark_invite_emailed", { p_invite: invite });
+  return !error;
 }
 
 /**
@@ -230,9 +245,9 @@ export async function emailInvitation(fd: FormData) {
   if (!token) return finish(l, back, "error", "That link has gone from this screen, so it cannot be emailed any more. Create a new invitation and press the button straight away.");
   const hash = await sha256Hex(token);
   const find = (cols: string) => supabase.from("academy_invites").select(cols).eq("academy_id", academyId).eq("token_hash", hash).maybeSingle();
-  type Found = { email: string; role: string; status: string; expires_at: string; scopes?: string[] | null; staff_title?: string | null };
-  let found = await find("email, role, status, expires_at, scopes, staff_title");
-  if (found.error) found = await find("email, role, status, expires_at");
+  type Found = { id?: string; email: string; role: string; status: string; expires_at: string; scopes?: string[] | null; staff_title?: string | null };
+  let found = await find("id, email, role, status, expires_at, scopes, staff_title");
+  if (found.error) found = await find("id, email, role, status, expires_at");
   const invite = found.data as unknown as Found | null;
   if (!invite || invite.status !== "pending" || new Date(invite.expires_at).getTime() <= Date.now()) {
     return finish(l, back, "error", "That invitation is no longer open, so it cannot be emailed. Create a new one.");
@@ -243,9 +258,12 @@ export async function emailInvitation(fd: FormData) {
     kind: "link", to: invite.email, token, role: invite.role === "instructor" ? "teacher" : helper ? "helper" : "administrator",
     title: invite.staff_title ?? null, academyName: (academy?.name as string | undefined) ?? null,
   });
-  return finish(l, back, sent.sent ? "notice" : "error", sent.sent
-    ? `Email sent to ${invite.email}. The link in it works once and expires in 14 days.`
-    : `We could not email ${invite.email} because ${sent.reason} The link is still on screen, so you can send it by WhatsApp or copy it.`);
+  if (!sent.sent) {
+    return finish(l, back, "error", `We could not email ${invite.email} because ${sent.reason} The link is still on screen, so you can send it by WhatsApp or copy it.`);
+  }
+  // The "Emailed" tag on the waiting row says it; the note at the top is only needed when the tag cannot be saved yet (before migration 65).
+  if (await markEmailed(supabase, invite.id)) return returnTo(l, back);
+  return finish(l, back, "notice", `Email sent to ${invite.email}. The link in it works once and expires in 14 days.`);
 }
 
 /** The owner changes what an administrator may do: everything, or only the ticked areas. */

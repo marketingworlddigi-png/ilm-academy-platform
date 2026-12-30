@@ -525,6 +525,18 @@ select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronames
 ```
 - Paste file: `supabase/combined-migrations-64.sql`. Safe to run twice.
 
+### Migration 65: remember that an invitation was emailed
+- **What it adds.** One column, `academy_invites.emailed_at`, and one function, `mark_invite_emailed(invite)`. After the owner presses "Email the link" (or ticks "Email them" in the add-directly form for someone without an account), the Team page tags that person's row in "Waiting to accept" with "Emailed just now" instead of showing a note at the top of the page.
+- **Who may call it.** Signed-in staff of that academy, and platform admins. Anyone else gets "Invitation not found", the same answer as for an invitation that does not exist. It only stamps an invitation that is still waiting; a cancelled or accepted one is left alone. It records a time and nothing else: the link itself is never stored.
+- **If it is not run yet.** Everything keeps working. The tag is missing and the Team page shows the old note at the top ("Email sent to ... The link in it works once and expires in 14 days.") after an email goes out.
+- Check that it ran:
+```sql
+select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'academy_invites' and column_name = 'emailed_at') as column_exists,
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'mark_invite_emailed') as function_exists;
+-- true | true
+```
+- Paste file: `supabase/combined-migrations-65.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

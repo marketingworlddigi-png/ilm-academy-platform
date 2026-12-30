@@ -15,6 +15,12 @@ export const finish = (l: Locale, path: string, kind: "error" | "notice" | "welc
   return redirect(`${href(l, path)}?${kind}=${encodeURIComponent(msg)}`);
 };
 
+/** Redirects back to a page with no message at all, for the case where the page itself now shows what happened. */
+export const returnTo = (l: Locale, path: string): never => {
+  revalidatePath(routePath(l, path));
+  return redirect(href(l, path));
+};
+
 export const raw = (fd: FormData) => Object.fromEntries(fd);
 
 /** Where a form wants to land afterwards: only a plain /admin path is accepted, anything else falls back. */

@@ -98,6 +98,8 @@ export type InviteRow = {
   scopes?: string[] | null; staff_title?: string | null;
   /** True for a place held by the "Add them now" form (migration 63): they join at their first sign-in, there is no link to send. */
   direct?: boolean;
+  /** When the team email for this place was last sent from the Team page (migration 65). Missing before that migration, or when none was sent. */
+  emailed_at?: string | null;
 };
 
 export type PlanRow = {

@@ -80,6 +80,7 @@ function InviteLine({ i, locale, academyId }: { i: InviteRow; locale: string; ac
           {helper ? ` · ${scopeSummary(i.scopes)}` : ""}
         </span>
       </span>
+      {i.emailed_at && <Pill tone="ok">Emailed {ago(i.emailed_at)}</Pill>}
       <Pill>{label}</Pill>
       <form action={revokeInvitation}>
         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academyId} /><input type="hidden" name="invite_id" value={i.id} />

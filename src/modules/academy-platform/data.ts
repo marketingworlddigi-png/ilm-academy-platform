@@ -296,8 +296,10 @@ export const getInvites = cache(async (academyId: string): Promise<InviteRow[]> 
   const supabase = await createClient();
   const open = (cols: string) => supabase.from("academy_invites").select(cols)
     .eq("academy_id", academyId).eq("status", "pending").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false });
-  // Migration 63 marks a place held by the "Add them now" form and migration 36 adds what a helper may do; before them the extra
+  // Migration 65 records when the team email was sent, migration 63 marks a place held by the "Add them now" form and migration 36 adds what a helper may do; before them the extra
   // columns do not exist, so ask again for fewer, newest first.
+  const emailed = await open("id, email, role, status, expires_at, created_at, scopes, staff_title, direct, emailed_at");
+  if (!emailed.error) return (emailed.data ?? []) as unknown as InviteRow[];
   const newest = await open("id, email, role, status, expires_at, created_at, scopes, staff_title, direct");
   if (!newest.error) return (newest.data ?? []) as unknown as InviteRow[];
   const first = await open("id, email, role, status, expires_at, created_at, scopes, staff_title");
