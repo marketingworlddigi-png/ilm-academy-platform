@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { areasFor, NO_ROLES, type Area } from "@/lib/auth/areas";
+import { barAreasFor, NO_ROLES, type Area } from "@/lib/auth/areas";
 import { LoginIcon } from "./login-icon";
 import { useRoles } from "./use-roles";
 
@@ -8,8 +8,9 @@ import { useRoles } from "./use-roles";
 // It sits before the sticky header, so it is the first thing on every page and scrolls away as the page does.
 // Signed out (or not checked yet) it says "login". Signed in it shows only the doors that are that person's own: a student sees the
 // Student area, a teacher the Teacher area, someone who runs the academy its dashboard (and the owner the admin console), and a person
-// who is several of these sees each. The bar keeps one row, so it never changes height. Every page behind these links still checks
-// the session on the server.
+// who is several of these sees each. The owner and the people who run an academy are the exception: their bar shows only the staff
+// doors, and "My learning" stays in the account menu for the day they study too. The bar keeps one row, so it never changes height.
+// Every page behind these links still checks the session on the server.
 
 export type LoginStripProps = {
   studentHref: string;
@@ -27,7 +28,7 @@ const iconFor = (a: Area) => (a.key === "teacher" ? "teacher" : a.key === "stude
 export function LoginStrip({ studentHref, teacherHref, email }: LoginStripProps) {
   // signedIn undefined: not checked yet, so the server-rendered "login" words stay. roles null: signed in, still being read.
   const { signedIn, roles } = useRoles();
-  const areas = signedIn === true ? areasFor(roles ?? NO_ROLES) : null;
+  const areas = signedIn === true ? barAreasFor(roles ?? NO_ROLES) : null;
   return (
     <nav aria-label="Sign in" className="bg-primary-dark text-white">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-5 py-1 sm:flex-row sm:justify-between sm:gap-4">

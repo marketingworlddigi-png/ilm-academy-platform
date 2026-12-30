@@ -112,7 +112,7 @@ describe("the teacher sign-in wiring", () => {
     expect(strip).toContain("Student login");
     expect(strip).toContain("Teacher login");
     // A signed-in person sees only the doors that are theirs, decided by lib/auth/areas.ts (see auth-areas.test.ts).
-    expect(strip).toContain("areasFor(roles ?? NO_ROLES)");
+    expect(strip).toContain("barAreasFor(roles ?? NO_ROLES)");
     expect(strip).toContain("useRoles()");
     expect(read("src/lib/auth/areas.ts")).toContain('label: "Student area"');
     expect(read("src/lib/auth/areas.ts")).toContain('label: "Teacher area"');

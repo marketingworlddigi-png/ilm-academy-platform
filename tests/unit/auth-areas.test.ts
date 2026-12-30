@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Some site constants are fixed when a module loads, so the mode is set before any import runs.
 vi.hoisted(() => { process.env.NEXT_PUBLIC_SITE_MODE = "academy"; });
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { areasFor, elsewhereFor, landingFor, loadRoles, NO_ROLES, staffLandingFor, type Roles } from "@/lib/auth/areas";
+import { areasFor, barAreasFor, elsewhereFor, landingFor, loadRoles, NO_ROLES, staffLandingFor, type Roles } from "@/lib/auth/areas";
 import { homeAfterSignIn, staffHome } from "@/modules/academy-platform/landing";
 
 /**
@@ -15,6 +15,39 @@ afterEach(() => vi.unstubAllEnvs());
 
 const roles = (r: Partial<Roles>): Roles => ({ known: true, platformOwner: false, runs: [], teaches: false, learns: false, ...r });
 const keys = (r: Roles) => areasFor(r).map((a) => a.key);
+
+describe("barAreasFor (the thin bar at the top of every page)", () => {
+  const bar = (r: Roles) => barAreasFor(r).map((a) => a.key);
+  const academy = [{ slug: "al-hikma", name: "Al Hikma" }];
+
+  it("leaves the Student area off the bar for the owner of the platform, even when the owner also studies", () => {
+    expect(bar(roles({ platformOwner: true }))).toEqual(["admin"]);
+    expect(bar(roles({ platformOwner: true, learns: true }))).toEqual(["admin"]);
+    expect(bar(roles({ platformOwner: true, runs: academy, learns: true }))).toEqual(["admin", "dashboard"]);
+  });
+
+  it("leaves the Student area off the bar for someone who runs an academy", () => {
+    expect(bar(roles({ runs: academy }))).toEqual(["dashboard"]);
+    expect(bar(roles({ runs: academy, learns: true }))).toEqual(["dashboard"]);
+    expect(bar(roles({ runs: academy, teaches: true, learns: true }))).toEqual(["dashboard", "teacher"]);
+  });
+
+  it("still lists My learning in the account menu for staff who also study, so they are never locked out", () => {
+    expect(keys(roles({ platformOwner: true, learns: true }))).toEqual(["admin", "student"]);
+    expect(keys(roles({ runs: academy, learns: true }))).toEqual(["dashboard", "student"]);
+  });
+
+  it("changes nothing for a student, a teacher, a teacher who also learns, or a failed lookup", () => {
+    for (const r of [roles({ learns: true }), roles({}), roles({ teaches: true }), roles({ teaches: true, learns: true }), NO_ROLES]) {
+      expect(barAreasFor(r)).toEqual(areasFor(r));
+    }
+    expect(bar(roles({ teaches: true, learns: true }))).toEqual(["teacher", "student"]);
+  });
+
+  it("is never empty", () => {
+    for (const r of [roles({ platformOwner: true }), roles({ runs: academy }), roles({}), NO_ROLES]) expect(barAreasFor(r).length).toBeGreaterThan(0);
+  });
+});
 
 describe("areasFor", () => {
   it("gives a student only the Student area", () => {

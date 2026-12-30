@@ -83,6 +83,18 @@ export function areasFor(roles: Roles, locale: Locale = defaultLocale): Area[] {
 }
 
 /**
+ * The doors for the thin bar at the top of every page. It is the same list as `areasFor` except for one thing: the owner of the platform
+ * and anyone who runs an academy see only their staff doors there, so the bar is not crowded with a Student area they never opened.
+ * If such a person also studies, "My learning" is still in the account menu (which uses `areasFor`), so nobody is locked out of their own
+ * classes. A student or a teacher sees exactly what `areasFor` gives them.
+ */
+export function barAreasFor(roles: Roles, locale: Locale = defaultLocale): Area[] {
+  const all = areasFor(roles, locale);
+  const runsThings = roles.known && (roles.platformOwner || roles.runs.length > 0);
+  return runsThings ? all.filter((a) => a.key !== "student") : all;
+}
+
+/**
  * Where a person lands after signing in when no page asked for them: the first of their doors. A student goes to My learning on the
  * academy's site; the platform keeps its account page as the students' home.
  */
