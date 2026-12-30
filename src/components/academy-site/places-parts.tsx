@@ -49,7 +49,7 @@ export function SameLessonTable({ place: p }: { place: Place }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{s.note}</p>
+      <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{s.note}</p>
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function PlaceStart({ place: p }: { place: Place }) {
       <SectionHead eyebrow="Good places to start" title={`Where families in ${p.short} usually begin`} lead="Courses that suit a first few months, and guides worth reading before the trial lesson." />
       <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-12">
         <div>
-          <h3 className="font-display text-xl text-primary-dark sm:text-2xl">Courses to look at first</h3>
+          <h3 className="font-display text-2xl text-primary-dark sm:text-3xl">Courses to look at first</h3>
           <ul className="mt-4 space-y-4">
             {courses.map((c) => (
               <li key={c.slug}>
@@ -92,7 +92,7 @@ export function PlaceStart({ place: p }: { place: Place }) {
           </ul>
         </div>
         <div>
-          <h3 className="font-display text-xl text-primary-dark sm:text-2xl">Guides to read first</h3>
+          <h3 className="font-display text-2xl text-primary-dark sm:text-3xl">Guides to read first</h3>
           <ul className="mt-4 space-y-4">
             {guides.map((g) => (
               <li key={g.slug}>

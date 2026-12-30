@@ -237,10 +237,10 @@ export function TileLink({ href, tone = "teal", icon, title, note }: { href: str
       <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${TONE[tone].bar}`} />
       <IconChip tone={tone}>{icon}</IconChip>
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-xl leading-snug text-primary-dark">{title}</span>
-        {note && <span className="mt-1 block text-sm leading-relaxed text-muted">{note}</span>}
-        <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary group-hover:text-primary-dark">
-          Read more <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+        <span className="block font-display text-2xl leading-snug text-primary-dark">{title}</span>
+        {note && <span className="mt-1.5 block text-base leading-relaxed text-muted sm:text-lg">{note}</span>}
+        <span className="mt-3 flex items-center gap-2 text-base font-semibold text-primary group-hover:text-primary-dark sm:text-lg">
+          Read more <ArrowIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
         </span>
       </span>
     </Link>
