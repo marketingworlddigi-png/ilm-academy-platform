@@ -4,9 +4,15 @@ import { isMissingMigration } from "@/modules/academy-platform/errors";
 import { href, isLocale, type Locale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { absoluteUrl } from "@/lib/site";
-import { noticeText } from "./copy";
+import { isAcademyMode } from "@/lib/site-mode";
+import { BRAND_NAME } from "@/content/academy/brand";
+import { fallbackZone, isZone, noticeText, zoneLabel } from "./copy";
+import { esc, footLink, frame, HOUSE, isColor, isEmail, isHttps, kit, type Brand } from "./email-shell";
 
-// Sends the emails that the database has queued (migration 34). Each email carries the academy's own name, logo and colour, so a
+export { esc, isEmail };
+
+// Sends the emails that the database has queued (migration 34). On the academy website every email wears the academy's own look (its
+// name, its logo, deep teal and gold, see email-shell.ts); on the platform edition each school's own name, logo and colour is used, so a
 // student never sees the platform's brand. Delivery goes through Resend's HTTP API: one POST per email, no extra library.
 
 /** One waiting email, exactly as claim_emails returns it. */
@@ -31,16 +37,6 @@ export const isExpired = (row: Pick<QueuedEmail, "params">, now = Date.now()) =>
   return Number.isFinite(at) && at < now;
 };
 
-export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-const isColor = (v: string | null | undefined): v is string => !!v && /^#[0-9a-fA-F]{6}$/.test(v);
-export const isEmail = (v: string | null | undefined): v is string => !!v && v.length <= 254 && /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(v);
-
-/** White or near-black, whichever reads better on the academy's colour. */
-function readableOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 ? "#1a1a1a" : "#ffffff";
-}
-
 /** The address part of EMAIL_FROM, which may be "notices@example.com" or "Name <notices@example.com>". */
 export function senderAddress(raw: string | undefined): string | null {
   const v = (raw ?? "").trim();
@@ -52,43 +48,103 @@ export function senderAddress(raw: string | undefined): string | null {
 /** The display name on the From line is the academy's, so mail looks like it comes from the academy even though one sender address serves all. */
 export const fromLine = (name: string | null, address: string) => `${(name ?? "").replace(/[<>"\r\n,;]/g, "").trim().slice(0, 60) || PLATFORM_NAME} <${address}>`;
 
-export function renderEmail(row: QueuedEmail, from: string): { payload: Record<string, unknown>; text: string } {
+/** The academy website's own look: its name, its logo (when the site has a public https address) and its two colours. */
+export function houseBrand(): Brand {
+  const logo = absoluteUrl("/logo.png");
+  return { name: BRAND_NAME, color: HOUSE.color, logo: isHttps(logo) ? logo : null, accent: HOUSE.accent };
+}
+
+/**
+ * Whose look an email wears. The academy website has one academy, so every email carries its brand whatever the database row says (the
+ * row's colour is whatever was typed in when the academy was created). The platform edition shows each school's own name, logo and colour.
+ */
+export function brandFor(row: Pick<QueuedEmail, "academy_name" | "academy_logo" | "academy_color">): Brand {
+  if (isAcademyMode()) return houseBrand();
+  return { name: row.academy_name ?? PLATFORM_NAME, color: isColor(row.academy_color) ? row.academy_color : DEFAULT_COLOR, logo: isHttps(row.academy_logo) ? row.academy_logo : null, accent: null };
+}
+
+/** The sentences under "What happens next" in the confirmation, by what the visitor asked for. A plain question has none. */
+function nextSteps(asked: unknown): string[] {
+  if (asked === "trial") return [
+    "We write back with a few times for the free trial lesson, in your own time zone.",
+    "You choose one. We email you the link to join. It opens in a browser, so there is nothing to install.",
+    "After the lesson we tell you where the learner is up to and what we suggest. You decide whether to carry on.",
+  ];
+  if (asked === "enroll") return [
+    "We write back with the plan that fits, the fee in your currency and the first class times.",
+    "You confirm the plan and a start date. There is no setup fee and no contract.",
+    "We email the link to join before the first lesson. It opens in a browser, so there is nothing to install.",
+  ];
+  return [];
+}
+
+const MARKER = "What you told us:";
+
+export function renderEmail(row: QueuedEmail, from: string, zone?: string | null): { payload: Record<string, unknown>; text: string } {
   const guest = isGuest(row);
   const locale: Locale = guest ? "en-pk" : isLocale(row.locale) ? row.locale : "en-pk";
   const t = getT(locale);
-  const { title, body } = guest ? { title: row.subject, body: row.body } : noticeText(t, { kind: row.kind, title: row.subject, body: row.body, params: row.params ?? {} });
-  const academy = row.academy_name ?? PLATFORM_NAME;
-  const color = isColor(row.academy_color) ? row.academy_color : DEFAULT_COLOR;
-  const ink = readableOn(color);
+  const reader = isZone(zone) ? zone : fallbackZone();
+  const { title, body } = guest ? { title: row.subject, body: row.body } : noticeText(t, { kind: row.kind, title: row.subject, body: row.body, params: row.params ?? {} }, reader);
+  const brand = brandFor(row);
+  const academy = brand.name;
   const rtl = locale !== "en-pk";
-  const align = rtl ? "right" : "left";
+  const k = kit(brand, rtl);
   const open = !guest && row.link && row.link.startsWith("/") ? absoluteUrl(href(locale, row.link)) : null;
   const settings = absoluteUrl(href(locale, "/learn/notifications"));
-  const logo = row.academy_logo && /^https:\/\//.test(row.academy_logo) ? row.academy_logo : null;
-  const why = guest
-    ? `You are getting this email because this address was entered in a request form on ${academy}'s website. If that was not you, you can ignore it. Nothing else will be sent to you.`
-    : t("You get this email because you have an account with {academy}.", { academy });
-  const off = guest ? "" : t("Turn off emails");
+  const zoneUrl = absoluteUrl(href(locale, "/learn/notifications")) + "#time-zone";
+  // A class reminder carries the class link itself, so one tap gets the learner in. Only a plain https address is ever shown as a link.
+  const joinRaw = (row.params ?? {}).join_url;
+  const join = !guest && row.kind === "class_reminder" && isHttps(typeof joinRaw === "string" ? joinRaw : null) ? String(joinRaw) : null;
+  const timed = !guest && (row.kind === "class_reminder" || row.kind === "class_cancelled");
   const openLabel = guest ? "" : t("Open");
+  const off = guest ? "" : t("Turn off emails");
+  const joinLabel = join ? t("Join the class") : "";
+  const zoneLine = timed ? t("Times are shown in {zone}.", { zone: zoneLabel(reader) }) : "";
+  const zoneLink = timed ? t("Change time zone") : "";
+  // An approved admission says what comes next. Plain English, so it is shown only where the site is English (the single academy).
+  const approvedSteps = !guest && !rtl && isAcademyMode() && row.kind === "admission_decision" && (row.params ?? {}).status === "approved"
+    ? ["Sign in with this email address. Your course and your classes are in your account.", "A class link opens in your browser, so there is nothing to install.", "After each lesson you get a short written note on how it went."]
+    : [];
 
-  const html = `<!doctype html>
-<html lang="${locale === "en-pk" ? "en" : locale === "ur-pk" ? "ur" : "ar"}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#f3f1ea;font-family:Arial,Helvetica,sans-serif;color:#1d2a24;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background:${color};color:${ink};padding:18px 24px;text-align:${align};font-size:18px;font-weight:bold;">${logo ? `<img src="${esc(logo)}" alt="" width="36" height="36" style="vertical-align:middle;border-radius:8px;margin-${rtl ? "left" : "right"}:10px;">` : ""}<span style="vertical-align:middle;">${esc(academy)}</span></td></tr>
-<tr><td style="padding:26px 24px 8px;text-align:${align};">
-<h1 style="margin:0 0 12px;font-size:20px;line-height:1.35;color:#1d2a24;">${esc(title)}</h1>
-${body ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#2f3d36;">${esc(body).replace(/\r?\n/g, "<br>")}</p>` : ""}
-${open ? `<p style="margin:0 0 22px;"><a href="${esc(open)}" style="display:inline-block;background:${color};color:${ink};text-decoration:none;font-weight:bold;font-size:15px;padding:11px 22px;border-radius:8px;">${esc(openLabel)}</a></p>` : ""}
-</td></tr>
-<tr><td style="padding:16px 24px 22px;border-top:1px solid #e6e2d6;text-align:${align};font-size:12px;line-height:1.6;color:#6b756f;">${esc(why)}${guest ? "" : ` <a href="${esc(settings)}" style="color:#6b756f;">${esc(off)}</a>`}</td></tr>
-</table></td></tr></table></body></html>`;
+  const replyTo = isEmail(row.academy_contact) ? row.academy_contact : guest && isEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? process.env.NEXT_PUBLIC_CONTACT_EMAIL : null;
 
-  const text = [title, body, open ? `${openLabel}: ${open}` : null, "", why, guest ? null : `${off}: ${settings}`].filter((x) => x !== null).join("\n");
+  let inner: string;
+  const textLines: (string | null)[] = [];
+  let preheader = body ?? "";
+  let why: string;
+  let footer: string;
+
+  if (guest) {
+    // The database writes the body: a greeting, a sentence or two, and (for a trial or enrollment) "What you told us:" with the lines the
+    // visitor gave. It is laid out here, not rewritten, so what they typed comes back to them exactly.
+    const [main, details = ""] = (body ?? "").split(new RegExp("\\n\\s*" + MARKER + "\\s*\\n?"));
+    const paragraphs = main.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    const lines = details.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    const steps = nextSteps((row.params ?? {}).asked);
+    preheader = paragraphs[1] ?? paragraphs[0] ?? "";
+    inner = k.h1(title) + paragraphs.map((x, i) => (i === 0 ? k.pHtml(`<strong style="color:${HOUSE.ink};">${esc(x)}</strong>`) : k.p(x))).join("")
+      + (lines.length ? k.label(MARKER.replace(/:$/, "")) + k.quote(lines) : "")
+      + (steps.length ? k.label("What happens next") + k.steps(steps) : "")
+      + (replyTo ? k.callout("If you want to add anything, reply to this email and it will reach us.") : "")
+      + k.signoff("Warm regards,", `The ${academy} team`);
+    why = `You are getting this email because this address was entered in a request form on ${academy}'s website. If that was not you, you can ignore it. This is not a mailing list: you will only hear from us about your request.`;
+    footer = esc(why);
+    textLines.push(title, "", ...paragraphs.flatMap((x) => [x, ""]), lines.length ? MARKER.replace(/:$/, "") : null, ...lines, lines.length ? "" : null,
+      steps.length ? "What happens next" : null, ...steps.map((x, i) => `${i + 1}. ${x}`), steps.length ? "" : null, replyTo ? "If you want to add anything, reply to this email and it will reach us." : null, replyTo ? "" : null, "Warm regards,", `The ${academy} team`, "", why);
+  } else {
+    why = t("You get this email because you have an account with {academy}.", { academy });
+    inner = k.h1(title) + (body ? k.p(body) : "") + k.actions(...(join ? [k.button(join, joinLabel)] : []), ...(open ? [k.button(open, openLabel, join !== null)] : []))
+      + (timed ? k.small(zoneLine) : "")
+      + (approvedSteps.length ? k.label("What happens next") + k.steps(approvedSteps) : "");
+    footer = `${esc(why)} ${footLink(settings, off)}${timed ? ` · ${footLink(zoneUrl, zoneLink)}` : ""}`;
+    textLines.push(title, body, join ? `${joinLabel}: ${join}` : null, open ? `${openLabel}: ${open}` : null, timed ? zoneLine : null, approvedSteps.length ? "" : null, approvedSteps.length ? "What happens next" : null, ...approvedSteps.map((x, i) => `${i + 1}. ${x}`), "", why, `${off}: ${settings}`);
+  }
+
+  const html = frame({ lang: locale === "en-pk" ? "en" : locale === "ur-pk" ? "ur" : "ar", rtl, title, preheader, brand, body: inner, footer });
+  const text = textLines.filter((x) => x !== null).join("\n");
   const payload: Record<string, unknown> = { from, to: [row.to_email], subject: title, html, text };
   // A visitor who writes back should reach a person: the academy's own contact address, else the website's public one.
-  const replyTo = isEmail(row.academy_contact) ? row.academy_contact : guest && isEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? process.env.NEXT_PUBLIC_CONTACT_EMAIL : null;
   if (replyTo) payload.reply_to = replyTo;
   return { payload, text };
 }
@@ -116,6 +172,19 @@ export type MailerResult = { configured: boolean; claimed: number; sent: number;
 
 type Admin = ReturnType<typeof createAdminClient>;
 
+/** The time zone each student chose (migration 62), by user. Any problem, or the migration not being run yet, simply means no zones. */
+async function readerZones(admin: Admin, rows: QueuedEmail[]): Promise<Map<string, string>> {
+  const ids = [...new Set(rows.filter((r) => !isGuest(r) && r.user_id).map((r) => r.user_id as string))];
+  const out = new Map<string, string>();
+  if (ids.length === 0) return out;
+  try {
+    const { data, error } = await admin.from("notification_prefs").select("user_id,time_zone").in("user_id", ids);
+    if (error || !data) return out;
+    for (const r of data as { user_id: string; time_zone: string | null }[]) if (isZone(r.time_zone)) out.set(r.user_id, r.time_zone);
+  } catch { /* the email still goes, in the default zone */ }
+  return out;
+}
+
 /** Sends emails the database has already handed over (marked "sending") and reports each result back, so a failure goes back in the queue. */
 async function deliver(admin: Admin, rows: QueuedEmail[], apiKey: string, address: string): Promise<{ sent: number; failed: number }> {
   let sent = 0, failed = 0;
@@ -126,12 +195,14 @@ async function deliver(admin: Admin, rows: QueuedEmail[], apiKey: string, addres
     if (isGuest(row) && isExpired(row)) await admin.from("email_outbox").update({ status: "failed", last_error: "Too old to send" }).eq("id", row.id);
     else live.push(row);
   }
+  // Each reader's own time zone, so a class time is written on their clock. Missing column (migration 62 not run) or no choice: none.
+  const zones = await readerZones(admin, live);
   // A few at a time: fast enough for a school, gentle on the provider and on the Worker's limit of outgoing requests.
   for (let i = 0; i < live.length; i += 5) {
     await Promise.all(live.slice(i, i + 5).map(async (row) => {
       let outcome: { ok: true } | { ok: false; error: string };
       try {
-        outcome = await post(apiKey, `${row.id}-${row.attempts}`, renderEmail(row, fromLine(row.academy_name, address)).payload);
+        outcome = await post(apiKey, `${row.id}-${row.attempts}`, renderEmail(row, fromLine(isAcademyMode() ? BRAND_NAME : row.academy_name, address), zones.get(row.user_id ?? "")).payload);
       } catch (e) {
         outcome = { ok: false, error: e instanceof Error ? e.message.slice(0, 300) : "Could not prepare the email." };
       }

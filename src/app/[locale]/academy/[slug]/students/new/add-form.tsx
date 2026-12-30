@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { addStudent } from "../../../../student-import-actions";
 import { FAMILY_RELATIONS, NO_FIELDS, type AddStudentFields, type AddStudentState, type SharedPerson } from "@/modules/academy-platform/student-add";
 
@@ -21,6 +21,9 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
   request: { id: string; waiting: boolean } | null;
 }) {
   const [state, action, pending] = useActionState(addStudent, idle);
+  // Kept in state, not left to the form: React empties a form after every send, and a choice made before the "who is this?" question
+  // must still stand afterwards.
+  const [welcome, setWelcome] = useState(true);
   // After an error, or a question about the email address, the typed values come back, so the form (which React clears after every send)
   // is filled in again from them.
   const v = state.status === "idle" ? { ...NO_FIELDS, ...initial } : state.fields;
@@ -84,6 +87,11 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
           <span>Also mark this request as answered<span className="block text-[0.82rem] text-ink-soft">It moves to the answered list with the note &ldquo;Added as a student&rdquo;.</span></span>
         </label>
       )}
+
+      <label className="flex items-start gap-3 rounded-xl border border-line bg-paper-2/60 p-3.5 text-[0.92rem]">
+        <input type="checkbox" name="send_welcome" value="1" checked={welcome} onChange={(e) => setWelcome(e.target.checked)} className="mt-1 size-4 shrink-0" />
+        <span>Send a welcome email<span className="block text-[0.82rem] text-ink-soft">Goes to the email address above, after they are added. It says how to sign in, or how to create the account, and what happens before the first class.</span></span>
+      </label>
 
       {choosing ? (
         <div className="space-y-4 rounded-2xl border border-gold/60 bg-gold/10 p-4 sm:p-5" role="group" aria-labelledby="add-choose-title">

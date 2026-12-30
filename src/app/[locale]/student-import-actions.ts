@@ -10,6 +10,7 @@ import {
   addedMessage, checkEdit, checkStudent, editArgs, familyAddedMessage, needsChoice, readAddStudent, readDecision, readEditStudent, studentRow,
   type AddStudentState, type SharedPerson,
 } from "@/modules/academy-platform/student-add";
+import { sendWelcome } from "@/modules/notifications/welcome";
 import { finish, localeOf } from "./admin/action-utils";
 
 // Adding students from a spreadsheet. The database does the real checking and the permission test (the students scope); this reads the
@@ -162,8 +163,17 @@ export async function addStudent(_prev: AddStudentState, fd: FormData): Promise<
     message += markError ? " The request could not be marked as answered, so do that on the Requests page." : " The request was marked as answered.";
   }
 
-  const { data: found } = await supabase.from("academies").select("slug").eq("id", academy.data).maybeSingle();
+  const { data: found } = await supabase.from("academies").select("slug,name").eq("id", academy.data).maybeSingle();
   if (!found?.slug) return fail(NOT_FOUND_OR_DENIED);
+
+  // The welcome email goes out only after the student is saved, so it can never describe something that did not happen. It says how to
+  // sign in (or, for someone without an account, how to create one with this exact address), or for a family member that the notices come
+  // to the family's address. A person who was already a student ("the same person") is not welcomed twice. A failure here only changes
+  // the notice; the student stays added.
+  if (fd.get("send_welcome") === "1" && decision !== "same") {
+    const sent = await sendWelcome({ kind: decision === "different" ? "family" : result.waiting ? "waiting" : "joined", to: fields.email, name: fields.name, course: courseTitle, academyName: found.name });
+    message += sent.sent ? " A welcome email was sent." : ` A welcome email was not sent: ${sent.reason}`;
+  }
   for (const tail of ["/students", "/students/import", "/enquiries"]) revalidatePath(routePath(l, `/academy/${found.slug}${tail}`));
   // Someone on the waiting list is shown on the import page, so that is where to look for them.
   return finish(l, `/academy/${found.slug}/${result.waiting ? "students/import" : "students"}`, "notice", message);

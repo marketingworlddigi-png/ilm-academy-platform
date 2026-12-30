@@ -3,6 +3,10 @@
 Paste each file into Supabase, Authentication, Email Templates. The links use the token form, which opens in any
 browser or on any device (the site's `/auth/callback` accepts both this and the older one-time-code form).
 
+These three carry the same look as the notice emails the site sends (teal header with the academy logo, gold stripe, cream page).
+The logo is loaded from https://alhikmaquranacademy.com/logo.png. After a change here, paste the file again in Supabase; the
+site cannot update these for you.
+
 | File | Supabase template | Suggested subject |
 | --- | --- | --- |
 | reset-password.html | Reset password | Reset your Al Hikma Quran Academy password |

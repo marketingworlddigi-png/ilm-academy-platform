@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getT } from "@/lib/i18n/t";
 import { noticeText, whenText } from "@/modules/notifications/copy";
 import { GUEST_KIND, isExpired, renderEmail, senderAddress, type QueuedEmail } from "@/modules/notifications/mailer";
+
+// The marketplace sends every academy's mail in that academy's own name and colour. The single-academy site always uses its own look
+// (see email-look.test.ts), so the tests of the marketplace behaviour run in platform mode and put the setting back afterwards.
+const inPlatformMode = () => {
+  let before: string | undefined;
+  beforeEach(() => { before = process.env.NEXT_PUBLIC_SITE_MODE; process.env.NEXT_PUBLIC_SITE_MODE = "platform"; });
+  afterEach(() => { if (before === undefined) delete process.env.NEXT_PUBLIC_SITE_MODE; else process.env.NEXT_PUBLIC_SITE_MODE = before; });
+};
 
 const email = (over: Partial<QueuedEmail> = {}): QueuedEmail => ({
   id: "8f1c0a52-0000-4000-8000-000000000001", academy_id: "8f1c0a52-0000-4000-8000-000000000002", academy_name: "Al-Noor Academy", academy_slug: "al-noor",
@@ -65,6 +73,7 @@ describe("senderAddress", () => {
 });
 
 describe("renderEmail", () => {
+  inPlatformMode();
   it("carries the academy's own name, colour and logo, and replies to the academy", () => {
     const { payload } = renderEmail(email(), "Al-Noor Academy <notices@example.com>");
     const html = String(payload.html);
@@ -109,6 +118,7 @@ describe("renderEmail", () => {
 });
 
 describe("the confirmation email to someone who sent a request", () => {
+  inPlatformMode();
   const guest = (over: Partial<QueuedEmail> = {}) => email({
     user_id: null, locale: "ur-pk", kind: GUEST_KIND, subject: "We have your free trial request", link: null,
     body: "Assalamu alaikum Aisha Khan,\n\nThank you for asking about a free trial lesson with Al-Noor Academy. We have your request.\n\nWhat you told us:\nWants: Tajweed, One-to-one",

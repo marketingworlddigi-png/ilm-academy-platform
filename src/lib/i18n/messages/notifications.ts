@@ -28,6 +28,17 @@ export const NOTIFICATIONS: readonly Entry[] = [
   ["You get this email because you have an account with {academy}.", "آپ کو یہ ای میل اس لیے مل رہی ہے کہ {academy} میں آپ کا اکاؤنٹ ہے۔", "تصلك هذه الرسالة لأن لديك حسابًا لدى {academy}."],
   ["Turn off emails", "ای میلز بند کریں", "إيقاف رسائل البريد"],
   ["Open", "کھولیں", "افتح"],
+  ["Join the class", "کلاس میں شامل ہوں", "انضم إلى الحصة"],
+  ["Times are shown in {zone}.", "اوقات {zone} میں دکھائے گئے ہیں۔", "تُعرض الأوقات بتوقيت {zone}."],
+  ["Change time zone", "ٹائم زون تبدیل کریں", "تغيير المنطقة الزمنية"],
+  ["Your time zone", "آپ کا ٹائم زون", "منطقتك الزمنية"],
+  ["Class times in your notices and emails are shown in this time zone. Until you choose one they are shown in {zone}.", "آپ کی اطلاعات اور ای میل میں کلاس کے اوقات اس ٹائم زون میں دکھائے جاتے ہیں۔ جب تک آپ کوئی منتخب نہ کریں، وہ {zone} میں دکھائے جائیں گے۔", "تُعرض أوقات الحصص في إشعاراتك ورسائلك بهذه المنطقة الزمنية. وإلى أن تختار منطقة تُعرض بتوقيت {zone}."],
+  ["Choose your time zone", "اپنا ٹائم زون منتخب کریں", "اختر منطقتك الزمنية"],
+  ["Save time zone", "ٹائم زون محفوظ کریں", "حفظ المنطقة الزمنية"],
+  ["Use this device's time zone", "اس ڈیوائس کا ٹائم زون استعمال کریں", "استخدم المنطقة الزمنية لهذا الجهاز"],
+  ["Time zone saved.", "ٹائم زون محفوظ ہو گیا۔", "تم حفظ المنطقة الزمنية."],
+  ["Choose a time zone from the list.", "فہرست میں سے کوئی ٹائم زون منتخب کریں۔", "اختر منطقة زمنية من القائمة."],
+  ["Time zones are not available yet. Please try again later.", "ٹائم زون ابھی دستیاب نہیں ہیں۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔", "المناطق الزمنية غير متاحة بعد. يُرجى المحاولة لاحقًا."],
 
   // Inbox
   ["Notifications", "اطلاعات", "الإشعارات"],

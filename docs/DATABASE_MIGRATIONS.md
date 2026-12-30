@@ -482,6 +482,21 @@ select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronames
 ```
 - Paste file: `supabase/combined-migrations-61.sql`. Safe to run twice.
 
+### Migration 62: a time zone for each person's notices and emails
+- **What it adds.** One column, `notification_prefs.time_zone` (empty means "not chosen yet"), and one function, `set_notification_time_zone(zone)`. The new **Your time zone** card on the notifications page (and the "Change time zone" link in class emails) calls it.
+- **Who may use it.** Any signed-in person, for their own row only. Signed-out callers are refused. The table itself still cannot be written directly.
+- **What it refuses.** A name that is not a real time zone in the database's own list (for example a made-up name, a script or a 200-character string). An empty value clears the choice.
+- **What it changes.** Class reminders and cancellations show the time in the person's own zone, with a line saying which zone it is, instead of one fixed zone. Until a person chooses, times are shown in UTC and labelled as UTC.
+- **If it is not run yet.** Everything keeps working: class times are shown in the default zone, and saving a zone says it needs this update first.
+- Check that it ran:
+```sql
+select
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'notification_prefs' and column_name = 'time_zone') as column_exists,
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'set_notification_time_zone') as function_exists;
+-- true | true
+```
+- Paste file: `supabase/combined-migrations-62.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

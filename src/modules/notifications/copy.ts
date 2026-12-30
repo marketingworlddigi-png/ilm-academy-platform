@@ -1,5 +1,7 @@
 import { intlTag } from "@/lib/i18n/format";
 import type { Tr } from "@/lib/i18n/t";
+import { isAcademyMode } from "@/lib/site-mode";
+import { ZONES } from "@/content/academy/trial";
 import { formatMoney } from "@/modules/academy-platform/currency";
 
 // The database stores each notice with an English title and body, and the few facts behind it (the batch, the amount, the date).
@@ -8,7 +10,43 @@ import { formatMoney } from "@/modules/academy-platform/currency";
 
 export type NoticeFacts = { kind: string; title: string; body: string | null; params: Record<string, unknown> };
 
+/** The zone class times were shown in before readers could pick their own. Still the default of whenText, so older callers read the same. */
 const TZ = "Asia/Karachi";
+
+/**
+ * The zone to use when a reader has not chosen one. The academy's families live in the USA, the UK, Canada, Australia and Europe, so
+ * guessing the teachers' clock would be wrong for all of them (and would say where the teachers are): UTC is neutral and always labelled.
+ * The platform edition keeps the old Pakistan time.
+ */
+export const fallbackZone = (): string => (isAcademyMode() ? "UTC" : TZ);
+
+/** True for a zone name the runtime can format with. */
+export function isZone(v: unknown): v is string {
+  if (typeof v !== "string" || v.length < 3 || v.length > 64 || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,2}$/.test(v)) return false;
+  try { new Intl.DateTimeFormat("en", { timeZone: v }); return true; } catch { return false; }
+}
+
+/** The website's own names for the zones it offers in its forms: "Eastern (New York)", "UK time (London)". */
+const ZONE_NAMES: Record<string, string> = Object.fromEntries(ZONES.flatMap((g) => g.items.map((i) => [i.v, i.label] as const)));
+
+/** A zone as a person would name it: "Eastern (New York)" from the website's own list, else the zone's own name with spaces for underscores. */
+export function zoneLabel(zone: string, names: Record<string, string> = ZONE_NAMES): string {
+  if (names[zone]) return names[zone];
+  if (zone === "UTC") return "UTC";
+  if (zone === TZ) return "Pakistan time";
+  return zone.replace(/_/g, " ");
+}
+
+/**
+ * The way a clock time is written for a zone: American readers expect "1:00 PM EST" and a month-first date, Australians "AEDT", and
+ * everyone else the UK style, which spells the zone as GMT, CET and so on. Urdu and Arabic keep their own tag.
+ */
+function clockTag(t: Tr, zone: string): string {
+  if (t.locale !== "en-pk") return intlTag(t.locale);
+  if (zone.startsWith("America/") || zone === "Pacific/Honolulu") return "en-US";
+  if (zone.startsWith("Australia/")) return "en-AU";
+  return "en-GB";
+}
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 /** An amount in the currency the notice carries. A notice stored before fees went multi-currency has none, and its amounts are rupees. */
@@ -18,24 +56,25 @@ const cash = (p: Record<string, unknown>, minor: number): string => formatMoney(
  * "Mon 24 Nov, 6:00 pm GMT+5" in Pakistan time, in the reader's language. The zone is written out because a notice (and the email
  * built from it) is read by students in other countries, who would otherwise take "6:00 pm" for their own clock.
  */
-export function whenText(t: Tr, iso: string): string {
-  return new Intl.DateTimeFormat(intlTag(t.locale), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ, timeZoneName: "short" }).format(new Date(iso));
+export function whenText(t: Tr, iso: string, zone: string = TZ): string {
+  return new Intl.DateTimeFormat(clockTag(t, zone), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: zone, timeZoneName: "short" })
+    .format(new Date(iso)).replace(/[\u202f\u00a0]/g, " ");
 }
 const dayText = (t: Tr, date: string): string => new Intl.DateTimeFormat(intlTag(t.locale), { day: "numeric", month: "short", year: "numeric", timeZone: TZ }).format(new Date(date));
 
-export function noticeText(t: Tr, n: NoticeFacts): { title: string; body: string | null } {
+export function noticeText(t: Tr, n: NoticeFacts, zone: string = TZ): { title: string; body: string | null } {
   const p = n.params;
   const fallback = { title: n.title, body: n.body };
   switch (n.kind) {
     case "class_reminder": {
       const title = str(p.title), at = str(p.starts_at), batch = str(p.batch);
       if (!title || !at) return fallback;
-      return { title: t("Class: {title} at {when}", { title, when: whenText(t, at) }), body: batch };
+      return { title: t("Class: {title} at {when}", { title, when: whenText(t, at, zone) }), body: batch };
     }
     case "class_cancelled": {
       const title = str(p.title), at = str(p.starts_at), batch = str(p.batch);
       if (!title || !at) return fallback;
-      return { title: t("Class cancelled: {title}", { title }), body: batch ? t("{when}, {batch}", { when: whenText(t, at), batch }) : whenText(t, at) };
+      return { title: t("Class cancelled: {title}", { title }), body: batch ? t("{when}, {batch}", { when: whenText(t, at, zone), batch }) : whenText(t, at, zone) };
     }
     case "batch_added": {
       const batch = str(p.batch);

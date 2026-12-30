@@ -2,15 +2,16 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Tr } from "@/lib/i18n/t";
 import { Badge } from "@/components/ui";
 import { openNotification } from "@/app/[locale]/notification-actions";
-import { noticeText, whenText } from "@/modules/notifications/copy";
+import { fallbackZone, noticeText, whenText } from "@/modules/notifications/copy";
 import type { Notice } from "@/modules/notifications/data";
 
 /** A list of notices. Each row is a button: pressing it marks the notice read and goes to the page it is about. */
-export function NoticeList({ notices, t, locale, back, showAcademy = false }: { notices: Notice[]; t: Tr; locale: Locale; back: string; showAcademy?: boolean }) {
+export function NoticeList({ notices, t, locale, back, showAcademy = false, zone = null }: { notices: Notice[]; t: Tr; locale: Locale; back: string; showAcademy?: boolean; zone?: string | null }) {
+  const clock = zone ?? fallbackZone();
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-sheet">
       {notices.map((n) => {
-        const { title, body } = noticeText(t, n);
+        const { title, body } = noticeText(t, n, clock);
         const unread = n.read_at === null;
         return (
           <li key={n.id}>
@@ -25,7 +26,7 @@ export function NoticeList({ notices, t, locale, back, showAcademy = false }: { 
                   {body && <span className="mt-0.5 line-clamp-4 whitespace-pre-line text-sm text-muted"><bdi>{body}</bdi></span>}
                   <span className="mt-1 block text-xs text-muted">
                     {showAcademy && n.academy_name ? <><bdi>{n.academy_name}</bdi> &middot; </> : null}
-                    {whenText(t, n.created_at)}
+                    {whenText(t, n.created_at, clock)}
                   </span>
                 </span>
                 {unread && <Badge tone="green" className="shrink-0">{t("New")}</Badge>}

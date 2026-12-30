@@ -3,7 +3,8 @@ import { absoluteUrl } from "@/lib/site";
 import { defaultLocale, href } from "@/lib/i18n/config";
 import { BRAND_NAME } from "@/content/academy/brand";
 import { enquiryBody, enquiryKind, type EnquiryKind } from "@/modules/academy-platform/engagement-labels";
-import { esc, fromLine, isEmail, post, senderAddress } from "./mailer";
+import { fromLine, houseBrand, post, senderAddress } from "./mailer";
+import { esc, frame, isEmail, kit } from "./email-shell";
 
 // The email that tells the academy's staff a request has arrived on the website (free trial, enrollment or a question). The visitor's own
 // confirmation is queued by the database (migration 55); this one goes straight from the server to the staff, with no queue and no
@@ -13,7 +14,6 @@ import { esc, fromLine, isEmail, post, senderAddress } from "./mailer";
 /** What the alert needs about one request: the same values the form saved into the question inbox. */
 export type RequestAlert = { name: string; email: string; phone: string | null; message: string; academySlug: string };
 
-const HEADER = "#08323f";
 const SUBJECT: Record<EnquiryKind, string> = { trial: "New free trial request", enroll: "New enrollment request", question: "New question" };
 const MAX_RECIPIENTS = 5;
 
@@ -57,24 +57,12 @@ export function renderRequestAlert(a: RequestAlert, from: string, to: string[]):
   const { rows, plain } = kind === "question" ? { rows: [] as [string, string][], plain: [] as string[] } : details(body);
   const all = [...who, ...rows];
 
-  const cell = "padding:7px 0;font-size:15px;line-height:1.5;vertical-align:top;";
-  const table = all.map(([k, v]) =>
-    `<tr><td style="${cell}width:38%;color:#6b756f;padding-right:12px;">${esc(k)}</td><td style="${cell}color:#1d2a24;font-weight:bold;">${esc(v)}</td></tr>`).join("");
   const extra = (kind === "question" ? [body] : plain).filter(Boolean);
-  const html = `<!doctype html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f3f1ea;font-family:Arial,Helvetica,sans-serif;color:#1d2a24;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background:${HEADER};color:#ffffff;padding:18px 24px;font-size:18px;font-weight:bold;">${esc(BRAND_NAME)}</td></tr>
-<tr><td style="padding:26px 24px 8px;">
-<h1 style="margin:0 0 14px;font-size:20px;line-height:1.35;color:#1d2a24;">${esc(subject)}</h1>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">${table}</table>
-${extra.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2f3d36;">${esc(p).replace(/\r?\n/g, "<br>")}</p>`).join("\n")}
-<p style="margin:8px 0 22px;"><a href="${esc(link)}" style="display:inline-block;background:${HEADER};color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:11px 22px;border-radius:8px;">Open the request</a></p>
-</td></tr>
-<tr><td style="padding:16px 24px 22px;border-top:1px solid #e6e2d6;font-size:12px;line-height:1.6;color:#6b756f;">This was sent automatically because someone filled in a form on the website. Reply to this email to write to them directly.</td></tr>
-</table></td></tr></table></body></html>`;
+  const brand = houseBrand();
+  const k = kit(brand);
+  const inner = k.h1(subject) + k.facts(all) + extra.map((p) => k.p(p)).join("") + k.actions(k.button(link, "Open the request"));
+  const footer = esc("This was sent automatically because someone filled in a form on the website. Reply to this email to write to them directly.");
+  const html = frame({ lang: "en", title: subject, preheader: `${oneLine(a.name, 80)} wrote to ${brand.name}.`, brand, body: inner, footer });
 
   const text = [subject, "", ...all.map(([k, v]) => `${k}: ${v}`), ...(extra.length ? ["", ...extra] : []), "", `Open the request: ${link}`, "", "Reply to this email to write to them directly."].join("\n");
   // Replying goes to the person who asked, not to the sender address, which no one reads.

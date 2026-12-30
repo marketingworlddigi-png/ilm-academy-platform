@@ -7,8 +7,10 @@ import { requireUser } from "@/lib/auth/session";
 import { Button, Card, EmptyState } from "@/components/ui";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { NoticeList } from "@/components/notice-list";
-import { getEmailPreference, getNotices, getUnreadCount, PAGE_SIZE } from "@/modules/notifications/data";
-import { markAllRead, setEmailPref } from "../../notification-actions";
+import { TimeZoneForm } from "@/components/time-zone-form";
+import { fallbackZone, zoneLabel } from "@/modules/notifications/copy";
+import { getEmailPreference, getNotices, getTimeZonePreference, getUnreadCount, PAGE_SIZE } from "@/modules/notifications/data";
+import { markAllRead, setEmailPref, setTimeZone } from "../../notification-actions";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/notifications">): Promise<Metadata> {
@@ -28,7 +30,7 @@ export default async function NotificationsPage({ params, searchParams }: PagePr
   // "before" is the time of the last notice already shown; it only ever narrows the list, so a made-up value cannot show anyone else's.
   const before = typeof sp.before === "string" && !Number.isNaN(Date.parse(sp.before)) ? sp.before : null;
 
-  const [rows, unread, emailOn] = await Promise.all([getNotices(before), getUnreadCount(), getEmailPreference()]);
+  const [rows, unread, emailOn, zone] = await Promise.all([getNotices(before), getUnreadCount(), getEmailPreference(), getTimeZonePreference()]);
   const shown = rows?.slice(0, PAGE_SIZE) ?? [];
   const older = rows && rows.length > PAGE_SIZE ? shown[shown.length - 1]?.created_at : null;
 
@@ -61,6 +63,14 @@ export default async function NotificationsPage({ params, searchParams }: PagePr
           </form>
         </Card>
 
+        <div id="time-zone" className="scroll-mt-24">
+          <Card className="p-4 sm:p-5">
+            <h2 className="font-bold">{t("Your time zone")}</h2>
+            <p className="text-sm text-muted">{t("Class times in your notices and emails are shown in this time zone. Until you choose one they are shown in {zone}.", { zone: zoneLabel(fallbackZone()) })}</p>
+            <TimeZoneForm action={setTimeZone} locale={locale} current={zone} labels={{ choose: t("Choose your time zone"), save: t("Save time zone"), device: t("Use this device's time zone") }} />
+          </Card>
+        </div>
+
         {rows === null ? (
           <EmptyState title={t("Notifications are not available yet.")}>{t("Please try again later.")}</EmptyState>
         ) : shown.length === 0 ? (
@@ -77,7 +87,7 @@ export default async function NotificationsPage({ params, searchParams }: PagePr
                 </form>
               )}
             </div>
-            <NoticeList notices={shown} t={t} locale={locale} back={HERE} showAcademy />
+            <NoticeList notices={shown} t={t} locale={locale} back={HERE} showAcademy zone={zone} />
             {older && (
               <div className="flex justify-center pt-2">
                 <Button href={`${href(locale, HERE)}?before=${encodeURIComponent(older)}`} variant="outline">{t("Show older")}</Button>

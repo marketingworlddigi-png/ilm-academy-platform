@@ -6,7 +6,7 @@ import { Flash, flashFrom } from "@/components/admin/ui";
 import { Empty, Page, PageHead, Panel, Pill } from "@/components/dash/ui";
 import { NoticeList } from "@/components/notice-list";
 import { requireAcademyAccess } from "@/modules/academy-platform/data";
-import { getEmailStatus, getNotices, getUnreadCount } from "@/modules/notifications/data";
+import { getEmailStatus, getNotices, getTimeZonePreference, getUnreadCount } from "@/modules/notifications/data";
 import { emailConfigured } from "@/modules/notifications/mailer";
 import { markAllRead } from "../../../notification-actions";
 import { retryFailedEmails } from "../../../academy-platform-actions";
@@ -24,7 +24,7 @@ export default async function AcademyNotificationsPage({ params, searchParams }:
   const t = getT("en-pk");
   const back = `/academy/${academy.slug}/notifications`;
 
-  const [notices, unread, mail] = migrated ? await Promise.all([getNotices(null, academy.id), getUnreadCount(academy.id), access.full ? getEmailStatus(academy.id) : null]) : [null, 0, null];
+  const [notices, unread, mail, zone] = migrated ? await Promise.all([getNotices(null, academy.id), getUnreadCount(academy.id), access.full ? getEmailStatus(academy.id) : null, getTimeZonePreference()]) : [null, 0, null, null];
   if (!notices) {
     return (
       <Page>
@@ -56,7 +56,7 @@ export default async function AcademyNotificationsPage({ params, searchParams }:
         ) : (
           <div className="space-y-2">
             {unread > 0 && <p role="status" className="text-[0.85rem] font-semibold text-ink-soft">{unread} unread</p>}
-            <NoticeList notices={notices} t={t} locale={locale} back={back} />
+            <NoticeList notices={notices} t={t} locale={locale} back={back} zone={zone} />
           </div>
         )}
 
