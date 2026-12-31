@@ -10,7 +10,7 @@ import { AcademyNav, type NavData } from "./nav";
 import { LoginStrip } from "./login-strip";
 
 /** Teachers sign in on the same page as students and land on My classes. */
-export const TEACHER_LOGIN_HREF = "/login?next=%2Fmy-classes";
+export const TEACHER_LOGIN_HREF = "/login?for=team";
 
 /** The academy's own header: a plain bar with the name, the menus and the trial button. The platform header is not used on this site. */
 export function academyNavData(courses: Course[] = COURSES): NavData {

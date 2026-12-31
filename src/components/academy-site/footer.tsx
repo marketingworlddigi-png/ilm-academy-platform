@@ -94,7 +94,7 @@ export function AcademyFooter() {
               <LoginIcon kind="student" size={15} />
               Student login
             </Link>
-            <Link href="/login?next=%2Fmy-classes" className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/45 px-3.5 py-0.5 text-[0.8rem] font-semibold text-white transition-colors hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+            <Link href="/login?for=team" className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/45 px-3.5 py-0.5 text-[0.8rem] font-semibold text-white transition-colors hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               <LoginIcon kind="teacher" size={15} />
               Teacher login
             </Link>

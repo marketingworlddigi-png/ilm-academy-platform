@@ -76,9 +76,10 @@ describe("the classes still to come", () => {
 describe("the teacher sign-in wiring", () => {
   const read = (p: string) => readFileSync(p, "utf8");
 
-  it("has a Teacher login link in the footer that returns to My classes", () => {
+  it("has a Teacher login link in the footer that opens the team sign-in", () => {
     const footer = read("src/components/academy-site/footer.tsx");
-    expect(footer).toContain('href="/login?next=%2Fmy-classes"');
+    expect(footer).toContain('href="/login?for=team"');
+    expect(footer).not.toContain("next=%2Fmy-classes");
     expect(footer).toContain("Teacher login");
   });
 
@@ -118,7 +119,7 @@ describe("the teacher sign-in wiring", () => {
     expect(read("src/lib/auth/areas.ts")).toContain('label: "Teacher area"');
 
     const header = read("src/components/academy-site/header.tsx");
-    expect(header).toContain('TEACHER_LOGIN_HREF = "/login?next=%2Fmy-classes"');
+    expect(header).toContain('TEACHER_LOGIN_HREF = "/login?for=team"');
     expect(header).toContain("<LoginStrip");
     // The bar comes before the sticky header, so the header still sticks while the bar scrolls away.
     expect(header.indexOf("<LoginStrip")).toBeLessThan(header.indexOf('<header className="sticky'));
@@ -139,10 +140,19 @@ describe("the teacher sign-in wiring", () => {
     expect(areas).toContain('a.key === "admin" || a.key === "dashboard"');
   });
 
-  it("shows teacher wording on the sign-in page only for My classes, with no student registration link", () => {
+  it("gives teachers the team's sign-in, with a way to create an account, whether they come from the button or from My classes", () => {
     const login = read("src/app/[locale]/login/page.tsx");
+    // The button's address and the address My classes sends a signed-out visitor to show the same page.
     expect(login).toContain('next.startsWith("/my-classes")');
-    expect(login).toContain("Teacher login");
+    expect(login).toContain("if (!inviteToken && (isTeamEntry(sp.for) || teacher)) {");
+    expect(login).toContain('eyebrow="Teacher and team sign-in"');
+    expect(login).toContain("Create your team account");
+    // The return address from My classes survives the sign-in, and a wrong password comes back to the same door.
+    expect(login).toContain('{next && <input type="hidden" name="next" value={next} />}');
+    expect(login).toContain('<input type="hidden" name="for" value="team" />');
+    // No second, teacher-only page without a way to register is left behind, and a student's page never offers student registration to a teacher.
+    expect(login).not.toContain('"Teacher login"');
+    expect(login).not.toContain("Not a teacher?");
     expect(login).not.toMatch(/teacher[^\n]*Register as a student/i);
   });
 
