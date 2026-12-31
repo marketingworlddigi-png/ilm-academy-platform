@@ -224,7 +224,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
               </div>
               <label className="flex items-start gap-2.5 text-[0.9rem]">
                 <input type="checkbox" name="send_email" defaultChecked={canEmail} disabled={!canEmail} className={`mt-1 ${TICK}`} />
-                <span><span className="font-medium">Send them an email</span><span className="block text-[0.8rem] text-ink-soft">{canEmail ? "Tells them they are on the team and what to do next." : "The email service is not set up yet, so nothing can be sent."}</span></span>
+                <span><span className="font-medium">Send an email</span><span className="block text-[0.8rem] text-ink-soft">{canEmail ? "Tells them they are on the team and what to do next." : "The email service is not set up yet, so nothing can be sent."}</span></span>
               </label>
               <div className="space-y-2.5">
                 <button className="btn btn-primary w-full" type="submit">Add them now</button>

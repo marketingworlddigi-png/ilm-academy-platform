@@ -149,7 +149,10 @@ export function renderEmail(row: QueuedEmail, from: string, zone?: string | null
   return { payload, text };
 }
 
-export async function post(apiKey: string, key: string, payload: Record<string, unknown>): Promise<{ ok: true } | { ok: false; error: string }> {
+/** What the email service said when it refused a message. `name` and `message` are its own words; they are read here and never shown. */
+export type Refusal = { ok: false; error: string; status?: number; name?: string; message?: string };
+
+export async function post(apiKey: string, key: string, payload: Record<string, unknown>): Promise<{ ok: true } | Refusal> {
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -159,10 +162,35 @@ export async function post(apiKey: string, key: string, payload: Record<string, 
       body: JSON.stringify(payload),
     });
     if (res.ok) return { ok: true };
-    return { ok: false, error: `The email service answered ${res.status}: ${(await res.text()).replace(/\s+/g, " ").slice(0, 300)}` };
+    const body = await res.text();
+    let name: string | undefined;
+    let message: string | undefined;
+    try {
+      const said = JSON.parse(body) as { name?: unknown; message?: unknown };
+      if (typeof said.name === "string") name = said.name.slice(0, 80);
+      if (typeof said.message === "string") message = said.message.slice(0, 300);
+    } catch { /* not JSON: the status alone is used */ }
+    return { ok: false, error: `The email service answered ${res.status}: ${body.replace(/\s+/g, " ").slice(0, 300)}`, status: res.status, name, message };
   } catch {
     return { ok: false, error: "Could not reach the email service." };
   }
+}
+
+/**
+ * Why the email service refused a message, as a sentence for the person who pressed the button (it follows "because "). The service's
+ * own words are only matched against, never repeated: the message is carried to the next page in its address, and a refusal can
+ * mention what was sent. The status number is the one detail given, so a support question can name it.
+ */
+export function refusalReason(r: Pick<Refusal, "status" | "name" | "message">): string {
+  if (r.status === undefined) return "the email service could not be reached. Try again in a minute.";
+  const said = `${r.name ?? ""} ${r.message ?? ""}`.toLowerCase();
+  if (r.status === 429 && /quota/.test(said)) return "the email service's sending limit has been reached for now. It resets by itself, or the plan can be raised.";
+  if (r.status === 429) return "the email service is busy. Try again in a minute.";
+  if (/testing emails|own email address/.test(said)) return "the email service is still in test mode, so it only sends to its owner's own address.";
+  if (/not verified|verify (a|your) domain/.test(said)) return "the domain these emails are sent from has not been verified in the email service.";
+  if (r.status === 401 || (r.status === 403 && /api[ _-]?key/.test(said))) return "the email service did not accept our sending key.";
+  if (r.status === 409) return "the email service saw this same email sent a moment ago. Wait a few minutes and try again.";
+  return `the email service did not accept it (error ${r.status}). Try again later.`;
 }
 
 /** True once the platform has an email provider key and a sender address. Until then emails wait in the queue and nothing is lost. */

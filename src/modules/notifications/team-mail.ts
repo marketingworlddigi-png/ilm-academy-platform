@@ -4,7 +4,7 @@ import { defaultLocale, href } from "@/lib/i18n/config";
 import { teamLoginUrl, teamSignupUrl } from "@/lib/auth/return-path";
 import { contact } from "@/content/academy/brand";
 import { esc, frame, HOUSE, isEmail, kit } from "./email-shell";
-import { brandFor, fromLine, emailConfigured, post, senderAddress } from "./mailer";
+import { brandFor, fromLine, emailConfigured, post, refusalReason, senderAddress } from "./mailer";
 
 // The emails a person gets when they are asked to join an academy's team. They are sent straight from the Team page, after the
 // database has accepted the invitation or the add, so an email can never describe something that did not happen. Three cases:
@@ -122,11 +122,18 @@ export function renderTeamEmail(m: TeamMail, from: string): { payload: Record<st
   return { payload, text };
 }
 
-/** The same key for the same email and day, or for the same link, so pressing the button twice cannot send two emails. */
-async function keyFor(m: TeamMail): Promise<string> {
+/** How long the same message to the same person counts as one press of the button. */
+const SAME_PRESS_MS = 5 * 60_000;
+
+/**
+ * The same key for the same message to the same person within a few minutes, or for the same link, so pressing the button twice
+ * cannot send two emails. The message itself is part of the key: the email service refuses a key it has seen before with different
+ * content, so a key made only from the address and the day would turn away a second add that carried a new name or a new link.
+ */
+async function keyFor(m: TeamMail, payload: Record<string, unknown>): Promise<string> {
   const raw = m.kind === "link"
-    ? `team-link|${m.token ?? ""}`
-    : `team-${m.kind}|${m.to.toLowerCase()}|${m.role}|${new Date().toISOString().slice(0, 10)}`;
+    ? `team-link|${m.token ?? ""}|${JSON.stringify(payload)}`
+    : `team-${m.kind}|${m.to.toLowerCase()}|${JSON.stringify(payload)}|${Math.floor(Date.now() / SAME_PRESS_MS)}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   return `team-${Array.from(new Uint8Array(digest)).slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
@@ -139,6 +146,6 @@ export async function sendTeamEmail(m: TeamMail): Promise<{ sent: boolean; reaso
   const address = senderAddress(process.env.EMAIL_FROM);
   if (!emailConfigured() || !apiKey || !address) return { sent: false, reason: "the email service is not set up yet." };
   const { payload } = renderTeamEmail(m, fromLine(brandFor({ academy_name: m.academyName ?? null, academy_logo: null, academy_color: null }).name, address));
-  const r = await post(apiKey, await keyFor(m), payload);
-  return r.ok ? { sent: true, reason: null } : { sent: false, reason: "the email service did not accept it. Try again later." };
+  const r = await post(apiKey, await keyFor(m, payload), payload);
+  return r.ok ? { sent: true, reason: null } : { sent: false, reason: refusalReason(r) };
 }

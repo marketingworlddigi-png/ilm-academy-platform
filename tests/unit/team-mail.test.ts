@@ -162,7 +162,58 @@ describe("sending", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(`bad request for ${TOKEN}`, { status: 422 })));
     const r = await sendTeamEmail(link());
     expect(r.sent).toBe(false);
-    expect(r.reason).toBe("the email service did not accept it. Try again later.");
+    expect(r.reason).toBe("the email service did not accept it (error 422). Try again later.");
     expect(String(r.reason)).not.toContain(TOKEN);
+  });
+
+  it("says which kind of refusal it was, in its own words and never the service's", async () => {
+    configure();
+    const refuse = (status: number, name: string, message: string) =>
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ statusCode: status, name, message: `${message} ${TOKEN}` }), { status })));
+    const why = async () => { const r = await sendTeamEmail(base()); expect(r.sent).toBe(false); expect(String(r.reason)).not.toContain(TOKEN); return r.reason; };
+    refuse(403, "validation_error", "The mail.example domain is not verified. Please, add and verify your domain");
+    expect(await why()).toBe("the domain these emails are sent from has not been verified in the email service.");
+    refuse(403, "validation_error", "You can only send testing emails to your own email address (owner@example.com).");
+    expect(await why()).toBe("the email service is still in test mode, so it only sends to its owner's own address.");
+    refuse(429, "daily_quota_exceeded", "You have reached your daily email sending quota.");
+    expect(await why()).toContain("sending limit has been reached");
+    refuse(429, "rate_limit_exceeded", "Too many requests.");
+    expect(await why()).toBe("the email service is busy. Try again in a minute.");
+    refuse(401, "invalid_api_key", "API key is invalid");
+    expect(await why()).toBe("the email service did not accept our sending key.");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
+    expect(await why()).toBe("the email service could not be reached. Try again in a minute.");
+  });
+
+  describe("the key that stops a double press from sending twice", () => {
+    const keysFor = async (mails: TeamMail[], at?: Date) => {
+      configure();
+      const keys: string[] = [];
+      vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => { keys.push((init.headers as Record<string, string>)["Idempotency-Key"]); return new Response("{}", { status: 200 }); }));
+      if (at) vi.setSystemTime(at);
+      for (const m of mails) await sendTeamEmail(m);
+      return keys;
+    };
+    beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-31T10:00:00Z")); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("is the same for the same message to the same person, so a double press sends once", async () => {
+      const [a, b] = await keysFor([base({ kind: "waiting" }), base({ kind: "waiting" })]);
+      expect(a).toBe(b);
+      expect(a).toMatch(/^team-[0-9a-f]{32}$/);
+      expect(a).not.toContain("aisha");
+    });
+
+    it("changes when the message changes, so adding the same person again with a name or a title is never refused as a conflict", async () => {
+      const [plain, named, titled] = await keysFor([base({ kind: "waiting", name: null }), base({ kind: "waiting", name: "Aisha Rahman" }), base({ kind: "waiting", role: "helper", title: "Accountant" })]);
+      expect(new Set([plain, named, titled]).size).toBe(3);
+    });
+
+    it("changes after a few minutes, so adding someone again later sends again instead of being answered with the old send", async () => {
+      const [first] = await keysFor([base({ kind: "waiting" })]);
+      vi.setSystemTime(new Date("2026-12-31T10:06:00Z"));
+      const [later] = await keysFor([base({ kind: "waiting" })]);
+      expect(later).not.toBe(first);
+    });
   });
 });

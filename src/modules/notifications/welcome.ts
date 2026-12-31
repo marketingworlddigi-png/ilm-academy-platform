@@ -3,7 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 import { defaultLocale, href } from "@/lib/i18n/config";
 import { contact } from "@/content/academy/brand";
 import { esc, frame, HOUSE, isEmail, kit } from "./email-shell";
-import { brandFor, fromLine, emailConfigured, post, senderAddress } from "./mailer";
+import { brandFor, fromLine, emailConfigured, post, refusalReason, senderAddress } from "./mailer";
 
 // The email that tells a person they have been added as a student. It is sent from the "Add a student" page, straight after the database
 // has accepted the student, so it can never say something that did not happen. Three cases, because what a person has to do next differs:
@@ -117,5 +117,5 @@ export async function sendWelcome(w: Welcome): Promise<{ sent: boolean; reason: 
   if (!emailConfigured() || !apiKey || !address) return { sent: false, reason: "the email service is not set up yet." };
   const { payload } = renderWelcome(w, fromLine(brandFor({ academy_name: w.academyName ?? null, academy_logo: null, academy_color: null }).name, address));
   const r = await post(apiKey, await keyFor(w), payload);
-  return r.ok ? { sent: true, reason: null } : { sent: false, reason: "the email service did not accept it. Try again later." };
+  return r.ok ? { sent: true, reason: null } : { sent: false, reason: refusalReason(r) };
 }
