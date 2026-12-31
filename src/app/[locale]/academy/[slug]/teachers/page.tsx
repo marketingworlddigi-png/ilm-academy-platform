@@ -80,7 +80,7 @@ function InviteLine({ i, locale, academyId }: { i: InviteRow; locale: string; ac
           {helper ? ` · ${scopeSummary(i.scopes)}` : ""}
         </span>
       </span>
-      {i.emailed_at && <Pill tone="ok">Emailed {ago(i.emailed_at)}</Pill>}
+      {i.emailed_at && <Pill tone="ok">Email sent {ago(i.emailed_at)}</Pill>}
       <Pill>{label}</Pill>
       <form action={revokeInvitation}>
         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academyId} /><input type="hidden" name="invite_id" value={i.id} />
@@ -165,7 +165,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
             </ul>
           </Panel>
 
-          <Panel title="Waiting to accept" hint="People you invited or added who have not signed in yet." flush>
+          <Panel title="Waiting to accept" hint="People you invited or added who have not signed in yet. Email sent means it left our service, not that the inbox exists: if they say it never came, check the spelling and add them again." flush>
             {invites.length === 0 ? <p className="px-5 pb-5 text-[0.9rem] text-ink-soft">No open invitations.</p> : (
               <ul className="divide-y divide-line">
                 {invites.map((i) => (

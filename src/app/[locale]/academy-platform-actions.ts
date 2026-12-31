@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
+import { emailProblem } from "@/lib/email-check";
 import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { idSchema } from "@/modules/catalog/schemas";
 import { courseErrorMessage } from "@/modules/courses/schemas";
@@ -178,6 +179,8 @@ export async function inviteTeammate(fd: FormData) {
   const { l, supabase, academyId, base } = await ctx(fd);
   const parsed = inviteSchema.safeParse(raw(fd));
   if (!parsed.success) return finish(l, `${base}/teachers`, "error", first(parsed.error));
+  const unusable = await emailProblem(parsed.data.email);
+  if (unusable) return finish(l, `${base}/teachers`, "error", unusable);
   const made = teamArgs(fd, academyId, parsed.data);
   if ("error" in made) return finish(l, `${base}/teachers`, "error", made.error);
   const { data: token, error } = await supabase.rpc("invite_to_academy", made.args);
@@ -199,6 +202,8 @@ export async function addTeammate(fd: FormData) {
   const back = `${base}/teachers`;
   const parsed = addSchema.safeParse(raw(fd));
   if (!parsed.success) return finish(l, back, "error", first(parsed.error));
+  const unusable = await emailProblem(parsed.data.email);
+  if (unusable) return finish(l, back, "error", unusable);
   const made = teamArgs(fd, academyId, parsed.data);
   if ("error" in made) return finish(l, back, "error", made.error);
   const { data, error } = await supabase.rpc("add_team_member", made.args);
