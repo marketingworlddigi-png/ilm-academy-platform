@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { href, isLocale, defaultLocale, type Locale } from "@/lib/i18n/config";
-import { inviteTokenIn, postLoginPath } from "@/lib/auth/return-path";
+import { inviteTokenIn, isTeamEntry, postLoginPath, TEAM_ENTRY } from "@/lib/auth/return-path";
 import { msg } from "@/lib/i18n/format";
 import { forgotSchema, inviteSignupSchema, loginSchema, resetSchema, signupSchema, studentAnswersFromForm, studentProfileSchema } from "@/lib/auth/schemas";
 import { studentColumns, studentMetadata } from "@/lib/auth/student-profile";
@@ -18,8 +18,8 @@ const loc = (fd: FormData): Locale => {
   const v = String(fd.get("locale") ?? "");
   return isLocale(v) ? v : defaultLocale;
 };
-const back = (l: Locale, page: string, error: string, next?: string): never =>
-  redirect(`${href(l, page)}?error=${encodeURIComponent(error)}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+const back = (l: Locale, page: string, error: string, next?: string, extra?: string): never =>
+  redirect(`${href(l, page)}?error=${encodeURIComponent(error)}${next ? `&next=${encodeURIComponent(next)}` : ""}${extra ? `&${extra}` : ""}`);
 
 const ACADEMY_FINISH_PATH = "/academy/register/finish";
 const backAcademy = (l: Locale, error: string): never => redirect(`${href(l, "/signup")}?as=academy&error=${encodeURIComponent(error)}`);
@@ -28,10 +28,12 @@ export async function login(fd: FormData) {
   const l = loc(fd);
   const parsed = loginSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
   const next = fd.get("next") ? postLoginPath(l, fd.get("next")) : undefined;
-  if (!parsed.success) back(l, "/login", msg("Enter your email and password."), next);
+  // The team's own sign-in page (someone an academy added directly): a wrong password sends them back to it, not to the student one.
+  const team = isTeamEntry(fd.get("for")) ? TEAM_ENTRY : undefined;
+  if (!parsed.success) back(l, "/login", msg("Enter your email and password."), next, team);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data!);
-  if (error) back(l, "/login", error.message.includes("not confirmed") ? msg("Please confirm your email first.") : msg("Incorrect email or password."), next);
+  if (error) back(l, "/login", error.message.includes("not confirmed") ? msg("Please confirm your email first.") : msg("Incorrect email or password."), next, team);
   // A student an academy listed from a spreadsheet before they had an account joins it now.
   await claimWaitingPlaces(supabase);
   // Someone who registered an academy and confirmed their email in another tab: finish setting it up now. The destination is worked
@@ -98,6 +100,33 @@ export async function signupInvited(fd: FormData) {
   // Email confirmation off: the person is signed in already, so they go straight back to accept.
   if (data?.session) redirect(next);
   redirect(`${href(l, "/login")}?notice=${encodeURIComponent("Check your email to confirm your account. The link brings you back to your invitation.")}&next=${encodeURIComponent(next)}`);
+}
+
+/**
+ * Registration for someone an academy added to its team directly and emailed ("One step to join the team"): name, email and password,
+ * and nothing about studying. There is no invitation to come back to. The place the academy kept for this address is applied the first
+ * time the address is confirmed and signed in (claimWaitingPlaces), and the person then lands on their own area: My classes for a teacher,
+ * the dashboard for an administrator. The confirmation link returns to the sign-in page, which sends a signed-in person to that area.
+ * It takes no return address, so it cannot be used as a redirect. Messages are plain English, like the other team pages.
+ */
+export async function signupTeam(fd: FormData) {
+  const l = loc(fd);
+  const parsed = inviteSignupSchema.safeParse({ fullName: fd.get("fullName"), email: fd.get("email"), password: fd.get("password"), confirm: fd.get("confirm") });
+  if (!parsed.success) back(l, "/signup", parsed.error.issues[0].message, undefined, TEAM_ENTRY);
+  const { fullName, email, password } = parsed.data!;
+  const supabase = await createClient();
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { data: { full_name: fullName }, emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(href(l, "/login"))}` },
+  });
+  if (error) back(l, "/signup", error.message, undefined, TEAM_ENTRY);
+  // Email confirmation off: the person is signed in already, so claim the place and go straight to their area.
+  if (data?.session && data.user) {
+    await claimWaitingPlaces(supabase);
+    redirect(await homeAfterSignIn(supabase, data.user.id, l));
+  }
+  redirect(`${href(l, "/login")}?${TEAM_ENTRY}&notice=${encodeURIComponent("Check your email to confirm your account. After you confirm, sign in and you land in your team area.")}`);
 }
 
 /**

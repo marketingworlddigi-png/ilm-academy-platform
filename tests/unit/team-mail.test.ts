@@ -65,7 +65,7 @@ describe("the email for someone who already has an account", () => {
     expect(payload.subject).toBe("Al Hikma Quran Academy: you have been added to the team");
     expect(html).toContain("Assalamu alaikum Aisha Rahman,");
     expect(html).toContain("added you to its team as a teacher");
-    expect(html).toContain('href="https://alhikmaquranacademy.com/login"');
+    expect(html).toContain('href="https://alhikmaquranacademy.com/login?for=team"');
     expect(html).toContain("My classes");
     expect(html).not.toContain("/invite/");
     expect(text).not.toContain("/invite/");
@@ -84,10 +84,20 @@ describe("the email for someone who has to create an account first", () => {
     expect(payload.subject).toBe("Al Hikma Quran Academy: create your account to join the team");
     expect(html).toContain("create your account using this exact email address");
     expect(html).toContain("Use this address when you sign up: aisha@example.com");
-    expect(html).toContain('href="https://alhikmaquranacademy.com/signup"');
+    expect(html).toContain('href="https://alhikmaquranacademy.com/signup?for=team"');
+    expect(html).toContain('href="https://alhikmaquranacademy.com/login?for=team"');
     expect(html).toContain("held for 30 days");
     expect(html).not.toContain("/invite/");
     expect(text).toContain("aisha@example.com");
+  });
+  it("sends them to the team's own sign-up and sign-in pages, never the plain student registration page", () => {
+    for (const kind of ["waiting", "joined"] as const) {
+      const { payload, text } = renderTeamEmail(base({ kind }), FROM);
+      const html = String(payload.html);
+      expect(html).not.toContain('href="https://alhikmaquranacademy.com/signup"');
+      expect(html).not.toContain('href="https://alhikmaquranacademy.com/login"');
+      expect(text).not.toMatch(/alhikmaquranacademy\.com\/(signup|login)(?!\?for=team)/);
+    }
   });
 });
 

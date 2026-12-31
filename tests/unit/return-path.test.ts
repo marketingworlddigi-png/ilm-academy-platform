@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { loginUrl, postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { isTeamEntry, loginUrl, postLoginPath, signupUrl, teamLoginUrl, teamSignupUrl } from "@/lib/auth/return-path";
 import { downloadAction, readAction } from "@/modules/library/read-action";
 
 describe("loginUrl", () => {
   it("encodes the return path", () => {
     expect(loginUrl("en-pk")).toBe("/en-pk/login");
     expect(loginUrl("en-pk", "/en-pk/books/abc/read")).toBe("/en-pk/login?next=%2Fen-pk%2Fbooks%2Fabc%2Fread");
+  });
+});
+
+describe("the team's own front doors", () => {
+  it("are the ordinary sign-up and sign-in pages with a team marker and no return address", () => {
+    expect(teamSignupUrl("en-pk")).toBe("/en-pk/signup?for=team");
+    expect(teamLoginUrl("en-pk")).toBe("/en-pk/login?for=team");
+  });
+  it("recognise only the exact marker", () => {
+    expect(isTeamEntry("team")).toBe(true);
+    for (const v of [undefined, "", "Team", "teams", "team ", ["team"], null, 1]) expect(isTeamEntry(v)).toBe(false);
   });
 });
 

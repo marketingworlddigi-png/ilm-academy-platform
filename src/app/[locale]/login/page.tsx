@@ -9,7 +9,7 @@ import { getT } from "@/lib/i18n/t";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { login } from "../actions";
-import { inviteTokenIn, postLoginPath, signupUrl } from "@/lib/auth/return-path";
+import { inviteTokenIn, isTeamEntry, postLoginPath, signupUrl, teamSignupUrl } from "@/lib/auth/return-path";
 import { getInvitePreview, inviteRoleWords } from "@/modules/academy-platform/invite-preview";
 import { homeAfterSignIn } from "@/modules/academy-platform/landing";
 import { isAcademyMode } from "@/lib/site-mode";
@@ -23,6 +23,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[lo
   const teacher = isAcademyMode() && typeof sp.next === "string" && sp.next.startsWith("/my-classes");
   const invited = typeof sp.next === "string" && !!inviteTokenIn(sp.next);
   if (invited) return { title: "Sign in to accept your invitation", robots: { index: false, follow: false } };
+  if (isTeamEntry(sp.for)) return { title: "Team sign-in", robots: { index: false, follow: false } };
   return { title: teacher ? "Teacher login" : academy ? t("Academy login") : t("Student login"), robots: { index: false, follow: false } };
 }
 
@@ -51,6 +52,37 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   // Someone arriving from a team invitation is signing in to join a team, not to study: they get their own words, no student or academy
   // tabs, and a way to create an account that asks only for a name, an email and a password.
   const inviteToken = inviteTokenIn(next);
+  // Someone an academy added straight to its team (the email's "Sign in" button): the team's own words, and a way to create an account
+  // that asks only for a name, an email and a password. After signing in a team member lands on their own area, a student on the student pages.
+  if (!inviteToken && isTeamEntry(sp.for)) {
+    return (
+      <AuthShell
+        eyebrow="Team sign-in"
+        title={rich("Sign in *to your team account.*", "gold-shimmer pe-2")}
+        lead="For teachers, administrators and helpers an academy has added to its team."
+        points={["Use the email address the academy added.", "A teacher lands on My classes, an administrator on the academy dashboard.", "No account yet? Create one with the same email address and your place is applied when you sign in."]}
+        note="Do not share your password. The academy never asks for it."
+      >
+        <h2 className="font-display text-3xl font-semibold">{t("Sign in")}</h2>
+        <p className="mt-2 text-sm text-ink-soft">Use the email and password of your account.</p>
+        {notice && <p role="status" className="mt-5 rounded-lg border border-line bg-paper-2 p-3 text-sm">{t(notice)}</p>}
+        {error && <p role="alert" className="mt-5 rounded-lg border border-danger/40 p-3 text-sm text-danger">{t(error)}</p>}
+        <form action={login} className="mt-6 space-y-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="for" value="team" />
+          <div><label className="label" htmlFor="email">{t("Email")}</label>
+            <input className="field" id="email" name="email" type="email" autoComplete="email" required /></div>
+          <PasswordField id="password" name="password" label={t("Password")} autoComplete="current-password" showLabel={t("Show")} hideLabel={t("Hide")} />
+          <button className="btn btn-primary w-full" type="submit">{t("Sign in")}</button>
+        </form>
+        <p className="mt-4 text-sm"><Link className="text-ink-soft underline" href={href(locale, "/forgot-password")}>{t("Forgot your password?")}</Link></p>
+        <div className="mt-8 border-t border-line pt-6 text-sm text-ink-soft">
+          <p>New to the academy? <Link className="font-semibold text-brand underline" href={teamSignupUrl(locale)}>Create your team account</Link></p>
+          <p className="mt-2">Signing in as a student? <Link className="font-semibold text-brand underline" href={href(locale, "/login")}>Go to the student login</Link></p>
+        </div>
+      </AuthShell>
+    );
+  }
   if (inviteToken) {
     const found = await getInvitePreview(supabase, inviteToken);
     const open = found && found.state === "ok" ? found : null;

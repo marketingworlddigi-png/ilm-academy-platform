@@ -1,6 +1,7 @@
 import "server-only";
 import { absoluteUrl } from "@/lib/site";
 import { defaultLocale, href } from "@/lib/i18n/config";
+import { teamLoginUrl, teamSignupUrl } from "@/lib/auth/return-path";
 import { contact } from "@/content/academy/brand";
 import { esc, frame, HOUSE, isEmail, kit } from "./email-shell";
 import { brandFor, fromLine, emailConfigured, post, senderAddress } from "./mailer";
@@ -52,8 +53,10 @@ export function renderTeamEmail(m: TeamMail, from: string): { payload: Record<st
   const name = plain(m.name);
   const greeting = name ? `Assalamu alaikum ${name},` : "Assalamu alaikum,";
   const as = roleSentence(m.role, m.title);
-  const signIn = absoluteUrl(href(defaultLocale, "/login"));
-  const signUp = absoluteUrl(href(defaultLocale, "/signup"));
+  // Someone added straight to the team has no invitation link, so these open the team's own sign-up and sign-in pages (name, email and
+  // password only), not the student registration page.
+  const signIn = absoluteUrl(teamLoginUrl(defaultLocale));
+  const signUp = absoluteUrl(teamSignupUrl(defaultLocale));
 
   let subject: string, title: string, intro: string[], stepsLabel: string, steps: string[], buttons: string[], note: string | null, why: string;
   const links: string[] = [];
