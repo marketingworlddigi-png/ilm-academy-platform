@@ -120,3 +120,12 @@ export function elsewhereFor(roles: Roles, locale: Locale = defaultLocale): stri
   const first = areasFor(roles, locale).find((a) => a.key !== "student" && a.key !== "any");
   return first?.href ?? null;
 }
+
+/**
+ * True for someone who only teaches or runs the academy (or the platform) and is not also a student. The students' account page, with
+ * its plan, courses, lessons and study background, has nothing for them, so it shows them a staff account page instead. A failed lookup
+ * is never staff-only, so the page stays the safe student one.
+ */
+export function isStaffOnly(roles: Roles): boolean {
+  return roles.known && !roles.learns && (roles.platformOwner || roles.teaches || roles.runs.length > 0);
+}

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isMissingMigration } from "./errors";
 import { call } from "./data";
+import type { PlacementRow } from "./placements";
 
 // Batches, the timetable and attendance (migration 32). Reads go through row-level security; every change goes through a function.
 
@@ -121,6 +122,12 @@ export const getRoster = cache((batchId: string) => call<RosterRow[]>("batch_ros
 export const getSheet = cache((sessionId: string) => call<SheetRow[]>("attendance_sheet", { p_session: sessionId }));
 export const getAttendanceReport = cache((batchId: string) => call<AttendanceReportRow[]>("batch_attendance_report", { p_batch: batchId }));
 export const getMyAttendance = cache((academyId: string) => call<MyAttendanceRow[]>("my_attendance", { p_academy: academyId }));
+
+/**
+ * Which course, batch and teacher every student has (migration 66). Null until that migration is run, so callers fall back to the old
+ * view; an empty list is a real answer (nobody is placed anywhere yet).
+ */
+export const getStudentPlacements = cache((academyId: string) => call<PlacementRow[]>("academy_student_placements", { p_academy: academyId }));
 
 /** People a batch can be given to: the owner, administrators and teachers of the academy. */
 export const getTeachingStaff = cache(async (academyId: string): Promise<{ user_id: string; full_name: string | null; role: string }[]> => {

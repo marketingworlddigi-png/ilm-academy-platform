@@ -537,6 +537,18 @@ select exists (select 1 from information_schema.columns where table_schema = 'pu
 ```
 - Paste file: `supabase/combined-migrations-65.sql`. Safe to run twice.
 
+### Migration 66: see and change who is in which course, batch and teacher
+- **What it adds.** Two functions and no table. `academy_student_placements(academy)` returns one row per student per course or batch: the course, the batch, the batch's teacher, and whether the student is enrolled in that course. `place_student(academy, student, course, batch)` enrols a student in a course, puts them in a batch, or moves them to another batch of the same course. The Students list uses the first to show each student's course, batch and teacher (with a "Not in a batch" filter), and the three-dots menu item "Classes and teacher" opens a page that uses the second.
+- **A student's teacher is the teacher of their batch.** There is no teacher per student. To give a student a teacher, put them in that teacher's batch, or change the batch's teacher on the Classes page. One-to-one teaching is a batch of one student with that teacher.
+- **Who may call them.** Reading placements needs the Students or the Classes permission. Enrolling a student in a course only needs the Students permission. Putting a student in a batch needs the Classes permission. The student must be an active student of the academy, the batch must not be archived, a batch of a course keeps its own course, and a full batch is refused. Moving a student marks their other batches of the same course as left. A batch picked by hand wins over the automatic fill. Every placement is written to the activity log as `student.placed`.
+- **If it is not run yet.** The Students list keeps the old course count and the student's page shows "Needs a database update". Nothing else changes.
+- Check that it ran:
+```sql
+select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('academy_student_placements', 'place_student')) as functions;
+-- 2
+```
+- Paste file: `supabase/combined-migrations-66.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

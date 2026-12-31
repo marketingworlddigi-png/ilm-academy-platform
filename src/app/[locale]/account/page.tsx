@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/t";
 import { requireUser } from "@/lib/auth/session";
+import { isStaffOnly, loadRoles } from "@/lib/auth/areas";
 import { Arrow } from "@/lib/i18n/rich";
 import { fmtDate, msg } from "@/lib/i18n/format";
 import { Badge, Button, Card, EmptyState, ProgressBar, StatCard } from "@/components/ui";
@@ -52,6 +53,10 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
     supabase.from("enrollments").select("course_id, courses!inner(slug, title, academies!inner(slug, name))").eq("user_id", user.id).eq("status", "active"),
     supabase.from("lesson_progress").select("lesson_id", { count: "exact", head: true }).eq("user_id", user.id).not("completed_at", "is", null),
   ]);
+  // On the academy's own site, someone who only teaches or runs the academy is not shown the students' plan, courses and study background.
+  const staffOnly = isAcademyMode() && isStaffOnly(await loadRoles(supabase, user.id));
+  const teaches = staffOnly && (memberships ?? []).some((m) => m.role === "instructor" && m.status === "active");
+  const roleName = (role: string) => (staffOnly && role === "instructor" ? "Teacher" : t(ROLE_LABEL[role] ?? role));
   const now = currentTime();
   const active = (premium ?? []).find((e) => e.expires_at === null || new Date(e.expires_at).getTime() > now);
   const myCourses = await Promise.all((enrolls ?? []).flatMap((e) => {
@@ -83,7 +88,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
     <main>
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("My learning")}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-gold">{staffOnly ? "My account" : t("My learning")}</p>
           <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{profile?.full_name ? t("Welcome, {name}", { name: profile.full_name }) : t("Welcome")}</h1>
           <p className="mt-2 text-white/75">{user.email}</p>
         </div>
@@ -92,6 +97,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         {error && <p role="alert" className="rounded-[10px] border border-danger/40 bg-sheet p-3 text-sm text-danger">{t(error)}</p>}
         {notice && <p role="status" className="rounded-[10px] border border-primary/40 bg-sheet p-3 text-sm text-primary-dark">{t(notice)}</p>}
 
+        {!staffOnly && (<>
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard label={t("Plan")} value={active ? t("Premium") : t("Free")} hint={active ? (active.expires_at ? t("Active until {date}", { date: fmt(active.expires_at) }) : t("Active with no end date")) : t("Upgrade any time from Pricing")} />
           <StatCard label={t("Courses")} value={myCourses.length} hint={t("Active enrollments")} />
@@ -118,6 +124,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
             </ul>
           )}
         </section>
+        </>)}
 
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="p-5">
@@ -126,7 +133,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
               {isAdmin === true && <li><Badge tone="dark">{t("Platform administrator")}</Badge></li>}
               {(memberships ?? []).map((m, i) => (
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                <li key={i}><Badge tone="green">{t(ROLE_LABEL[m.role] ?? m.role)} ({t(MEMBER_STATUS[m.status] ?? m.status)}){(m as any).academies?.name ? `: ${(m as any).academies.name}` : ""}</Badge></li>
+                <li key={i}><Badge tone="green">{roleName(m.role)} ({t(MEMBER_STATUS[m.status] ?? m.status)}){(m as any).academies?.name ? `: ${(m as any).academies.name}` : ""}</Badge></li>
               ))}
               {isAdmin !== true && (memberships ?? []).length === 0 && <li><Badge>{t("Student (free account)")}</Badge></li>}
             </ul>
@@ -150,7 +157,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
               <Button type="submit" variant="outline">{t("Save")}</Button>
             </form>
           </Card>
-          {background && (
+          {background && !staffOnly && (
             <Card className="p-5 sm:p-6 lg:col-span-2">
               <h2 className="font-semibold">{t("Your background")}</h2>
               <p className="mt-1 text-sm text-ink-soft">{t("Questions marked optional can be skipped. You can change your answers at any time.")}</p>
@@ -164,8 +171,9 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         </div>
 
         <div className="flex flex-wrap gap-3">
+          {teaches && <Button href={href(locale, "/my-classes")}>My classes</Button>}
           {isAdmin === true && <Button href={href(locale, "/admin")}>{t("Open admin")}</Button>}
-          <Button href={href(locale, "/account/payments")} variant="outline">{t("My payments")}</Button>
+          {!staffOnly && <Button href={href(locale, "/account/payments")} variant="outline">{t("My payments")}</Button>}
           {/* Only for people who run an academy. A student has nothing to open there, so they never see it. */}
           {(memberships ?? []).some((m) => m.status === "active" && (m.role === "academy_owner" || m.role === "academy_admin")) && (
             <Button href={href(locale, "/academy")} variant="outline">{t("My academies")}</Button>

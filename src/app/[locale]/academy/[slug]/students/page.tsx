@@ -5,8 +5,10 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Icon } from "@/components/dash/icons";
 import { Empty, Page, PageHead, Pill, Stat, type Tone } from "@/components/dash/ui";
+import { getStudentPlacements } from "@/modules/academy-platform/classroom";
 import { getCourseOptions, getStudents, requireScope } from "@/modules/academy-platform/data";
 import { ago, fmtDay, initials, whatsappLink } from "@/modules/academy-platform/format";
+import { groupPlacements, needsBatch, placementLines } from "@/modules/academy-platform/placements";
 import { STUDENT_STATUS_LABEL } from "@/modules/academy-platform/schemas";
 import { familyBadge } from "@/modules/academy-platform/student-add";
 import { setStudentStatus } from "../../../academy-platform-actions";
@@ -19,7 +21,7 @@ export const metadata: Metadata = { title: "Students", robots: { index: false, f
 const TONE: Record<string, Tone> = { active: "ok", pending: "gold", suspended: "warn", removed: "neutral" };
 // One choice in the three-dots menu. The colour is added by each choice, so Remove can be red.
 const ITEM = "flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-start text-[0.9rem] font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
-const FILTERS = [["all", "Everyone"], ["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"], ["waiting", "Waiting to sign up"]] as const;
+const FILTERS = [["all", "Everyone"], ["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"], ["waiting", "Waiting to sign up"], ["nobatch", "Not in a batch"]] as const;
 const WAITING_SHOWN = 200;
 // Someone the academy has added who has no account yet (migration 36). They join by themselves the first time they sign in with the address.
 type Waiting = { id: string; email: string; full_name: string | null; phone: string | null; gender: string | null; course_id: string | null; created_at: string };
@@ -58,12 +60,39 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
   const waiting = waitingQuery.error ? [] : ((waitingQuery.data ?? []) as Waiting[]);
   const waitingTotal = waitingQuery.error ? 0 : (waitingQuery.count ?? waiting.length);
   const courseName = waiting.some((w) => w.course_id) ? new Map((await getCourseOptions(academy.id)).map((c) => [c.id, c.title])) : new Map<string, string>();
+  const placements = await getStudentPlacements(academy.id);
+  const byStudent = placements ? groupPlacements(placements) : null;
+  const gaps = byStudent ? students.filter((s) => s.status !== "removed" && needsBatch(byStudent.get(s.user_id))).length : 0;
   const waitingRows = filter === "all" || filter === "waiting" ? waiting.filter((w) => matches(w, q)) : [];
   const live = students.filter((s) => s.status === "active" || s.status === "pending");
   const male = live.filter((s) => s.gender === "male").length;
   const female = live.filter((s) => s.gender === "female").length;
   const unset = live.length - male - female;
-  const rows = students.filter((s) => (filter === "all" ? s.status !== "removed" : s.status === filter) && matches(s, q));
+  const rows = students.filter((s) => {
+    const inFilter = filter === "all" ? s.status !== "removed"
+      : filter === "nobatch" ? s.status !== "removed" && needsBatch(byStudent?.get(s.user_id))
+      : s.status === filter;
+    return inFilter && matches(s, q);
+  });
+  // What a row shows in the course column: each course with its batch and the batch's teacher, or what is still missing.
+  const classesCell = (id: string, count: number) => {
+    if (!byStudent) return <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Courses: </span>{count}</p>;
+    const { lines, more } = placementLines(byStudent.get(id));
+    if (lines.length === 0) return <p className="text-[0.88rem] text-ink-soft">Not in a course yet</p>;
+    return (
+      <ul className="min-w-0 space-y-1.5 text-[0.84rem] leading-snug">
+        {lines.map((l) => (
+          <li key={l.key} className="min-w-0">
+            <span className="block truncate font-semibold">{l.course}</span>
+            {l.tone === "gap"
+              ? <Link href={p(`/students/${id}/classes`)} className="block truncate font-semibold text-gold-deep underline decoration-dotted underline-offset-2">{l.detail}</Link>
+              : <span className="block truncate text-ink-soft">{l.detail}</span>}
+          </li>
+        ))}
+        {more > 0 && <li><Link href={p(`/students/${id}/classes`)} className="text-ink-soft underline decoration-dotted underline-offset-2">and {more} more</Link></li>}
+      </ul>
+    );
+  };
   const listHref = (status: string, search: string) => {
     const u = new URLSearchParams({ ...(search ? { q: search } : {}), ...(status !== "all" ? { status } : {}) }).toString();
     return p(`/students${u ? `?${u}` : ""}`);
@@ -104,11 +133,11 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Filter students" className="flex flex-wrap gap-2">
-          {FILTERS.filter(([k]) => k !== "waiting" || waitingTotal > 0 || filter === "waiting").map(([k, label]) => (
+          {FILTERS.filter(([k]) => (k !== "waiting" || waitingTotal > 0 || filter === "waiting") && (k !== "nobatch" || (byStudent !== null && gaps > 0) || filter === "nobatch")).map(([k, label]) => (
             <Link key={k} href={listHref(k, q)}
               aria-current={filter === k ? "page" : undefined}
               className={`rounded-full border px-4 py-1.5 text-[0.88rem] font-semibold transition-colors ${filter === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
-              {label}
+              {k === "nobatch" && byStudent ? `${label} (${gaps})` : label}
             </Link>
           ))}
         </nav>
@@ -124,8 +153,8 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_5.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
-          <span>Student</span><span>Courses</span><span>Lessons done</span><span>Last active</span><span className="text-end">Actions</span>
+        <div className="hidden grid-cols-[minmax(0,2.1fr)_minmax(0,1.7fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_5.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
+          <span>Student</span><span>Course, batch and teacher</span><span>Lessons done</span><span>Last active</span><span className="text-end">Actions</span>
         </div>
         {rows.length + waitingRows.length === 0 ? (
           <div className="p-5"><Empty icon="users" title={q ? "No student matches that search" : "No students yet"}>
@@ -136,7 +165,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
             {rows.map((s) => {
               const wa = whatsappLink(s.phone);
               return (
-                <li key={s.user_id} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_5.5rem] md:items-center">
+                <li key={s.user_id} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.1fr)_minmax(0,1.7fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_5.5rem] md:items-center">
                   <div className="flex min-w-0 items-center gap-3">
                     <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dff0f3] font-display text-[1.05rem] text-primary-dark">{initials(s.full_name ?? s.email)}</span>
                     <span className="min-w-0">
@@ -149,13 +178,14 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                       <span className="block truncate text-[0.82rem] text-ink-soft">{s.email ?? "No email"} · Joined {fmtDay(s.joined_at)}</span>
                     </span>
                   </div>
-                  <p className="text-[0.9rem] md:block"><span className="text-ink-soft md:hidden">Courses: </span>{s.course_count}</p>
+                  {classesCell(s.user_id, s.course_count)}
                   <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Lessons done: </span>{s.lessons_done}</p>
                   <p className="text-[0.9rem] text-ink-soft"><span className="md:hidden">Last active: </span>{s.last_active ? ago(s.last_active) : "Not yet"}</p>
                   <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                     {wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Message ${s.full_name ?? "student"} on WhatsApp`} className="grid h-9 w-9 place-items-center rounded-lg border border-line text-primary hover:bg-paper-2"><Icon name="whatsapp" className="h-4 w-4" /></a>}
                     <RowMenu label={`Options for ${s.full_name ?? "this student"}`}>
                       <Link role="menuitem" className={`${ITEM} text-ink`} href={p(`/students/${s.user_id}/edit`)}>Edit student</Link>
+                      <Link role="menuitem" className={`${ITEM} text-ink`} href={p(`/students/${s.user_id}/classes`)}>Classes and teacher</Link>
                       <form action={setStudentStatus} className="contents">
                         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="user_id" value={s.user_id} />
                         {s.status === "active" || s.status === "pending" ? (
@@ -174,7 +204,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
               const wa = whatsappLink(w.phone);
               const course = w.course_id ? courseName.get(w.course_id) : null;
               return (
-                <li key={`waiting-${w.id}`} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_5.5rem] md:items-center">
+                <li key={`waiting-${w.id}`} className="grid gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,2.1fr)_minmax(0,1.7fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_5.5rem] md:items-center">
                   <div className="flex min-w-0 items-center gap-3">
                     <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-dashed border-line bg-paper-2 font-display text-[1.05rem] text-ink-soft">{initials(w.full_name ?? w.email)}</span>
                     <span className="min-w-0">
@@ -186,7 +216,11 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                       <span className="block truncate text-[0.82rem] text-ink-soft">{w.email} · Added {fmtDay(w.created_at)}</span>
                     </span>
                   </div>
-                  <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Courses: </span>{course ?? "None yet"}</p>
+                  {course ? (
+                    <p className="min-w-0 text-[0.84rem] leading-snug"><span className="block truncate font-semibold">{course}</span><span className="block text-ink-soft">Batch can be chosen after they sign up</span></p>
+                  ) : (
+                    <p className="text-[0.88rem] text-ink-soft">No course yet</p>
+                  )}
                   <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Lessons done: </span>0</p>
                   <p className="text-[0.9rem] text-ink-soft"><span className="md:hidden">Last active: </span>Not joined yet</p>
                   <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
