@@ -15,6 +15,9 @@ import { getMyLibrary } from "@/modules/academy-platform/library";
 import { getMyReviewState } from "@/modules/academy-platform/engagement";
 import { getReferralProgram } from "@/modules/academy-platform/referrals";
 import { getUnreadCount } from "@/modules/notifications/data";
+import { getMyBatchesByCourse } from "@/modules/academy-platform/course-classes";
+import { CourseClasses } from "@/components/course-classes";
+import { intlTag } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn">): Promise<Metadata> {
@@ -62,6 +65,9 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
   const hasReview = (await Promise.all(academies.map((a) => getMyReviewState(a.id)))).some((r) => r?.state);
   // The referral link shows only while an academy has switched referrals on (migration 58), so no student is sent to an empty page.
   const hasReferral = (await Promise.all(academies.map((a) => getReferralProgram(a.id)))).some((p) => p?.enabled === true);
+  // Under each course: the batch the student is in for it, the teacher and the next class. Null until the database can say (migration 67).
+  const batchesByCourse = mine.length > 0 ? await getMyBatchesByCourse(academies) : null;
+  const tag = intlTag(locale);
   const lastRow = last?.[0];
   const resume = lastRow ? mine.find((c) => c.id === lastRow.course_id) : undefined;
   const { data: lessonRow } = resume && lastRow ? await supabase.from("lessons").select("title").eq("id", lastRow.lesson_id).maybeSingle() : { data: null };
@@ -129,6 +135,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
                   <p className="text-sm text-muted">{c.academy}</p>
                   <ProgressBar value={c.percent} className="mt-4" label={t("{title} progress", { title: c.title })} />
                   <p className="mt-1 text-xs text-muted">{t("{done} of {total} lessons", { done: c.done, total: c.total })} &middot; {c.percent}%</p>
+                  <CourseClasses rows={batchesByCourse ? (batchesByCourse.get(c.id) ?? []) : null} tell={isAcademyMode()} locale={locale} tag={tag} t={t} />
                 </Card>
               ))}
             </ul>

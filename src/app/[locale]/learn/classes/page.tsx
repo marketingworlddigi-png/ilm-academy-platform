@@ -8,6 +8,8 @@ import { requireUser } from "@/lib/auth/session";
 import { Card, EmptyState, ProgressBar } from "@/components/ui";
 import { ClassTimetable } from "@/components/class-timetable";
 import { getMyAttendance, getMyBatches } from "@/modules/academy-platform/classroom";
+import { getMyBatchesByCourse } from "@/modules/academy-platform/course-classes";
+import { isAcademyMode } from "@/lib/site-mode";
 import { currentTime } from "@/modules/academy-platform/format";
 import { getMyAcademies, getMyClasses } from "@/modules/academy-platform/student";
 import { ATTENDANCE_MSG } from "@/modules/academy-platform/student-labels";
@@ -22,7 +24,7 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getT(locale);
-  const { user } = await requireUser(locale);
+  const { supabase, user } = await requireUser(locale);
   const tag = intlTag(locale);
   const now = currentTime();
 
@@ -35,6 +37,21 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
   const batches = batchGroups.flatMap(({ a, rows }) => rows.map((b) => ({ ...b, academy_name: a.name })));
   const progress = attendance.filter((x) => x.rows.length > 0);
   const several = academies.length > 1;
+
+  // Enrolled in a course but not in any batch of it: said once, on the academy's own site, so an empty timetable is not a mystery.
+  const unplaced: string[] = [];
+  if (isAcademyMode()) {
+    const [byCourse, { data: enrolled }] = await Promise.all([
+      getMyBatchesByCourse(academies),
+      supabase.from("enrollments").select("course_id, courses!inner(id, title)").eq("user_id", user.id).eq("status", "active"),
+    ]);
+    if (byCourse) {
+      for (const e of enrolled ?? []) {
+        const c = [e.courses].flat()[0];
+        if (c && !byCourse.get(String(c.id))?.length) unplaced.push(String(c.title));
+      }
+    }
+  }
 
   // Only what the timetable draws is handed to the browser. The times are formatted there, in the student's own time zone.
   const rows = classes.map((c) => ({
@@ -53,6 +70,16 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
 
       <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
         <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+
+        {unplaced.length > 0 && (
+          <Card className="border-gold p-4 sm:p-5">
+            <div className="space-y-2 text-sm">
+              {unplaced.map((course) => (
+                <p key={course}>{t("You are enrolled in {course}, but you are not in a batch yet. When your academy adds you to one, its classes show here.", { course })}</p>
+              ))}
+            </div>
+          </Card>
+        )}
 
         {batches.length > 0 && (
           <section aria-labelledby="mb-h">
