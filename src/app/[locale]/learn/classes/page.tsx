@@ -7,7 +7,7 @@ import { intlTag } from "@/lib/i18n/format";
 import { requireUser } from "@/lib/auth/session";
 import { Card, EmptyState, ProgressBar } from "@/components/ui";
 import { ClassTimetable } from "@/components/class-timetable";
-import { getMyAttendance } from "@/modules/academy-platform/classroom";
+import { getMyAttendance, getMyBatches } from "@/modules/academy-platform/classroom";
 import { currentTime } from "@/modules/academy-platform/format";
 import { getMyAcademies, getMyClasses } from "@/modules/academy-platform/student";
 import { ATTENDANCE_MSG } from "@/modules/academy-platform/student-labels";
@@ -27,10 +27,12 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
   const now = currentTime();
 
   const academies = await getMyAcademies(user.id);
-  const [classes, attendance] = await Promise.all([
+  const [classes, attendance, batchGroups] = await Promise.all([
     getMyClasses(academies, new Date(now).toISOString()),
     Promise.all(academies.map(async (a) => ({ a, rows: (await getMyAttendance(a.id)) ?? [] }))),
+    Promise.all(academies.map(async (a) => ({ a, rows: (await getMyBatches(a.id)) ?? [] }))),
   ]);
+  const batches = batchGroups.flatMap(({ a, rows }) => rows.map((b) => ({ ...b, academy_name: a.name })));
   const progress = attendance.filter((x) => x.rows.length > 0);
   const several = academies.length > 1;
 
@@ -51,6 +53,30 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
 
       <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
         <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+
+        {batches.length > 0 && (
+          <section aria-labelledby="mb-h">
+            <h2 id="mb-h" className="text-2xl font-bold">{t("My batches")}</h2>
+            <Card className="mt-4 overflow-hidden">
+              <ul className="divide-y divide-line">
+                {batches.map((b) => (
+                  <li key={b.batch_id} className="p-4 sm:p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <p className="font-semibold"><bdi>{b.batch_name}</bdi></p>
+                      {b.course_title && <p className="text-sm text-ink-soft"><bdi>{b.course_title}</bdi></p>}
+                    </div>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      {b.teacher_name ? t("Teacher: {name}", { name: b.teacher_name }) : t("Teacher to be confirmed")}
+                      {" \u00b7 "}
+                      {b.next_class ? t("Your next class is in the timetable below.") : t("No class scheduled yet")}
+                      {several && <> {"\u00b7"} <bdi>{b.academy_name}</bdi></>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </section>
+        )}
 
         <section aria-labelledby="up-h">
           <h2 id="up-h" className="text-2xl font-bold">{t("Coming up")}</h2>

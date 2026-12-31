@@ -549,6 +549,20 @@ select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronames
 ```
 - Paste file: `supabase/combined-migrations-66.sql`. Safe to run twice.
 
+### Migration 67: adding a student to a batch also enrols them in its course, and students see their own batches
+- **What it changes.** `add_batch_students` (the "Add students" box on a batch page) used to write only the batch roster. The student was in the batch but not in the course, so the course never showed in their account. Now, when the batch has a course, each student is enrolled in it first, with the rule that fills batches by itself switched off so they stay in the batch the academy chose. Nothing else about it changed: it needs the Classes permission, only active students of the academy, not an archived batch, and the batch limit still applies.
+- **What it will not do silently.** If anyone ticked was removed from that course earlier, or the course is full, the whole add stops with a message and nobody is added. A batch with no course (or whose course was deleted) just adds to the roster.
+- **What it adds.** `my_batches(academy)` returns the signed-in student's own batches in one academy: the batch, its course, the teacher's name and when the next class is. A student cannot read the teacher's profile, so this is the only place they can see who teaches them. Archived batches and batches they left are left out. The student's Classes page shows it as "My batches" above the timetable.
+- **Students added before this.** They stay as they are (in the batch, maybe not in the course). Fix one from Students, the three dots, Classes and teacher. Nothing is changed in bulk.
+- **If it is not run yet.** Adding to a batch works as before (roster only) and the student's Classes page shows no "My batches" section.
+- Check that it ran:
+```sql
+select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_batches') as my_batches,
+       (select pg_get_functiondef(p.oid) like '%enrolled_in_course%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'add_batch_students') as add_enrols;
+-- 1 | true
+```
+- Paste file: `supabase/combined-migrations-67.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

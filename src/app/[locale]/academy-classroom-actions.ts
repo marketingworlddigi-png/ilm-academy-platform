@@ -69,7 +69,7 @@ export async function addBatchStudents(fd: FormData) {
   const { data, error } = await supabase.rpc("add_batch_students", { p_batch: batchId, p_students: ids.data });
   if (error) return finish(l, back, "error", platformErrorMessage(error));
   const n = Number(data ?? 0);
-  return finish(l, back, "notice", n === 0 ? "They were already in this batch." : `${n} student${n === 1 ? "" : "s"} added. They can now see the timetable and class link.`);
+  return finish(l, back, "notice", n === 0 ? "They were already in this batch." : `${n} student${n === 1 ? "" : "s"} added. If the batch has a course, they are enrolled in it too. They can now see the timetable and class link.`);
 }
 
 export async function removeBatchStudent(fd: FormData) {

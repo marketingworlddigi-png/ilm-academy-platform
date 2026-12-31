@@ -33,6 +33,9 @@ export type MyAttendanceRow = {
   batch_id: string; batch_name: string; held: number; present: number; late: number; absent: number; excused: number; percent: number | null; next_class: string | null;
 };
 
+/** One batch a student is in (migration 67): its course, who teaches it, and when its next class is (null when none is scheduled). */
+export type MyBatchRow = { batch_id: string; batch_name: string; course_title: string | null; teacher_name: string | null; next_class: string | null };
+
 const BATCH_COLS_BEFORE_50 = "id, academy_id, course_id, name, description, teacher_id, join_url, starts_on, ends_on, capacity, status, created_at";
 const BATCH_COLS = `${BATCH_COLS_BEFORE_50}, auto_fill`;
 const SESSION_COLS = "id, batch_id, title, starts_at, ends_at, join_url, note, status";
@@ -122,6 +125,8 @@ export const getRoster = cache((batchId: string) => call<RosterRow[]>("batch_ros
 export const getSheet = cache((sessionId: string) => call<SheetRow[]>("attendance_sheet", { p_session: sessionId }));
 export const getAttendanceReport = cache((batchId: string) => call<AttendanceReportRow[]>("batch_attendance_report", { p_batch: batchId }));
 export const getMyAttendance = cache((academyId: string) => call<MyAttendanceRow[]>("my_attendance", { p_academy: academyId }));
+/** The batches the signed-in student is in, with their course and teacher (migration 67). Null until that migration is run. */
+export const getMyBatches = cache((academyId: string) => call<MyBatchRow[]>("my_batches", { p_academy: academyId }));
 
 /**
  * Which course, batch and teacher every student has (migration 66). Null until that migration is run, so callers fall back to the old

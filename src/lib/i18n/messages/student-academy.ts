@@ -83,6 +83,11 @@ export const STUDENT_ACADEMY: readonly Entry[] = [
   // My classes
   ["My classes", "میری کلاسیں", "حصصي"],
   ["Your timetable, the link to join each class, and how often you have attended.", "آپ کا ٹائم ٹیبل، ہر کلاس میں شامل ہونے کا لنک، اور آپ کتنی بار حاضر رہے۔", "جدولك، ورابط الانضمام إلى كل حصة، ومدى انتظامك في الحضور."],
+  ["My batches", "میرے بیچ", "مجموعاتي"],
+  ["Teacher: {name}", "استاد: {name}", "المعلم: {name}"],
+  ["Teacher to be confirmed", "استاد کا تعین ابھی باقی ہے", "سيُحدَّد المعلم قريبًا"],
+  ["Your next class is in the timetable below.", "آپ کی اگلی کلاس نیچے ٹائم ٹیبل میں ہے۔", "حصتك القادمة في الجدول أدناه."],
+  ["No class scheduled yet", "ابھی کوئی کلاس طے نہیں", "لا توجد حصة مجدولة بعد"],
   ["Coming up", "آنے والی کلاسیں", "الحصص القادمة"],
   ["Times are shown in Pakistan time.", "اوقات پاکستان کے وقت کے مطابق دکھائے گئے ہیں۔", "الأوقات معروضة بتوقيت باكستان."],
   ["Times are shown in your time zone: {zone}.", "اوقات آپ کے ٹائم زون ({zone}) کے مطابق دکھائے گئے ہیں۔", "الأوقات معروضة بحسب منطقتك الزمنية ({zone})."],
