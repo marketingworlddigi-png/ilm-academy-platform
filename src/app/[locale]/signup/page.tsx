@@ -49,12 +49,12 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/[
       <AuthShell follow
         eyebrow="Team account"
         title={rich("Create your account *to join the team.*", "gold-shimmer pe-2")}
-        lead="An academy has added you to its team. Create your account with the email address it used, and you join the team the first time you sign in."
-        points={["Use the exact email address the academy added. A different address is not matched to your place.", "We email you a link to confirm the address. Then sign in: a teacher lands on My classes, an administrator on the academy dashboard.", "Your place is held for 30 days."]}
+        lead="Create your account to join an academy's team. Use the email address the academy has for you, and you join the team the first time you sign in."
+        points={["Use the exact email address the academy added. A different address is not matched to your place.", "We email you a link to confirm the address. Then sign in: a teacher lands on My classes, an administrator on the academy dashboard.", "A place the academy holds for you waits 30 days.", "Not added yet? Ask the academy to add this email address. An account alone does not make you a teacher or give access to a team."]}
         note="Studying with the academy as well? The same account works for that too."
       >
         <h2 className="font-display text-3xl font-semibold">Create your account</h2>
-        <p className="mt-2 text-sm text-ink-soft">Your name, the email address the academy used, and a password.</p>
+        <p className="mt-2 text-sm text-ink-soft">Your name, the email address the academy has for you, and a password.</p>
         {error && <p role="alert" className="mt-5 rounded-lg border border-danger/40 p-3 text-sm text-danger">{t(error)}</p>}
         <form action={signupTeam} className="mt-6 space-y-4">
           <input type="hidden" name="locale" value={locale} />
