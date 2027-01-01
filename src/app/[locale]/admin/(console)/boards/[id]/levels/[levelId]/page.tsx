@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
-import { Card, DeleteForm, Field, Flash, flashFrom, NameFields } from "@/components/admin/ui";
+import { DeleteForm, Field, Flash, flashFrom, NameFields } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { deleteLevel, setLevelSubjects, updateLevel } from "../../../../../catalog-actions";
 
 export const dynamic = "force-dynamic";
@@ -25,15 +26,15 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
   const linked = new Set((links ?? []).map((r) => r.subject_id));
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-sm">
-        <Link className="text-ink-soft underline" href={href(locale, "/admin/boards")}>All boards</Link>{" / "}
-        <Link className="text-ink-soft underline" href={href(locale, `/admin/boards/${board.id}`)}>{board.name_en}</Link>
+    <Page narrow>
+      <p className="mb-3 text-[0.95rem]">
+        <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/boards")}>All boards</Link>{" / "}
+        <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, `/admin/boards/${board.id}`)}>{board.name_en}</Link>
       </p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">{level.name_en}</h1>
+      <PageHead title={level.name_en} />
       <Flash error={error} notice={notice} />
 
-      <Card title="Level details" className="mt-8">
+      <Panel title="Level details" className="mt-8">
         <form action={updateLevel} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={level.id} />
@@ -43,11 +44,11 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
           <Field label="Sort order" name="sort_order" type="number" defaultValue={level.sort_order} />
           <div className="flex items-end"><button className="btn btn-primary" type="submit">Save changes</button></div>
         </form>
-      </Card>
+      </Panel>
 
-      <Card title="Subjects taught at this level" className="mt-8">
+      <Panel title="Subjects taught at this level" className="mt-8">
         {(subjects ?? []).length === 0 ? (
-          <p className="text-sm text-ink-soft">No subjects exist yet. <Link className="underline" href={href(locale, "/admin/subjects")}>Create subjects first</Link>.</p>
+          <p className="text-[0.95rem] text-ink-soft">No subjects exist yet. <Link className="underline" href={href(locale, "/admin/subjects")}>Create subjects first</Link>.</p>
         ) : (
           <form action={setLevelSubjects}>
             <input type="hidden" name="locale" value={locale} />
@@ -56,7 +57,7 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
             <ul className="grid gap-2 sm:grid-cols-2">
               {(subjects ?? []).map((s) => (
                 <li key={s.id}>
-                  <label className="flex items-center gap-2 rounded-lg border border-line p-3 text-sm">
+                  <label className="flex items-center gap-2 rounded-lg border border-line p-3 text-[0.95rem]">
                     <input type="checkbox" name="subject_id" value={s.id} defaultChecked={linked.has(s.id)} />
                     <span>{s.name_en}</span>
                     {s.name_ur && <span className="text-ink-soft" dir="rtl">{s.name_ur}</span>}
@@ -68,9 +69,9 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
             <button className="btn btn-primary mt-4" type="submit">Save subjects</button>
           </form>
         )}
-      </Card>
+      </Panel>
 
       <DeleteForm action={deleteLevel} locale={locale} fields={{ id: level.id, board_id: board.id }} what="level" />
-    </main>
+    </Page>
   );
 }

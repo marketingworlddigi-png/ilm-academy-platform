@@ -6,7 +6,8 @@ import { requireSuperAdmin } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
 import { LICENSE_TYPES } from "@/modules/library/schemas";
 import { coverPublicUrl } from "@/modules/library/urls";
-import { Card, DeleteForm, Field, Flash, flashFrom } from "@/components/admin/ui";
+import { DeleteForm, Field, Flash, flashFrom } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { FileUpload } from "@/components/admin/file-upload";
 import { describeLink } from "@/modules/library/external-link";
 import { attachUpload, clearResourceLink, deleteResource, publishResource, saveCopyright, setResourceLink, unpublishResource, updateResource } from "../../../resource-actions";
@@ -37,39 +38,38 @@ export default async function ResourceDetail({ params, searchParams }: PageProps
   const hasFile = !!r.storage_path || isLink;
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/admin/resources")}>All resources</Link></p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">{r.title}</h1>
-      <p className="mt-1 text-sm text-ink-soft">Status: <strong>{r.status}</strong></p>
+    <Page narrow>
+      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/resources")}>All resources</Link></p>
+      <PageHead title={r.title} intro={<>Status: <strong>{r.status}</strong></>} />
       <Flash error={error} notice={notice} />
 
-      <Card title="Details" className="mt-8">
+      <Panel title="Details" className="mt-8">
         <form action={updateResource} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={r.id} />
           <ResourceFields resource={r} boards={boards ?? []} levels={levels ?? []} links={links ?? []} />
           <div className="flex items-end"><button className="btn btn-primary" type="submit">Save details</button></div>
         </form>
-      </Card>
+      </Panel>
 
-      <Card title="Files" className="mt-8">
+      <Panel title="Files" className="mt-8">
         <div className="grid gap-6">
           <FileUpload kind="main" resourceId={r.id} locale={locale} label="Main file (PDF or MP3, private)" current={r.storage_path} action={attachUpload} />
-          {isLink && <p className="-mt-3 text-sm text-ink-soft">This resource currently uses a web link instead. Uploading a file here replaces the link.</p>}
+          {isLink && <p className="-mt-3 text-[0.95rem] text-ink-soft">This resource currently uses a web link instead. Uploading a file here replaces the link.</p>}
 
           <div className="border-t border-line pt-6">
             <p className="label mb-1">Or keep the main file on another site</p>
             {!linksOn ? (
-              <p className="text-sm text-ink-soft">Web links are not switched on yet. Run <code>supabase/combined-migrations-48.sql</code> in the Supabase SQL editor to turn them on.</p>
+              <p className="text-[0.95rem] text-ink-soft">Web links are not switched on yet. Run <code>supabase/combined-migrations-48.sql</code> in the Supabase SQL editor to turn them on.</p>
             ) : (
               <>
-                <p className="mb-3 max-w-prose text-sm text-ink-soft">
+                <p className="mb-3 max-w-prose text-[0.95rem] text-ink-soft">
                   Paste the address of a book or note on Google Drive, Google Docs, Dropbox, OneDrive, the Internet Archive, or a direct link to a PDF or audio file.
                   In Google Drive, set sharing to &ldquo;Anyone with the link&rdquo; and the role to Viewer, or readers will see a request-access page.
                   A saved link replaces an uploaded main file.
                 </p>
                 {linkUrl && linkInfo && (
-                  <p className="mb-3 text-sm">
+                  <p className="mb-3 text-[0.95rem]">
                     Current link: <strong>{linkInfo.providerLabel}</strong>{" "}
                     <a className="break-all underline" href={linkInfo.url} target="_blank" rel="noopener noreferrer">{linkInfo.url}</a>
                     {linkInfo.embed ? <span className="text-ink-soft"> (shown inside the reader page)</span> : <span className="text-ink-soft"> (opens on its own site in a new tab)</span>}
@@ -89,10 +89,10 @@ export default async function ResourceDetail({ params, searchParams }: PageProps
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={r.id} />
                     <button className="btn btn-ghost" type="submit">Remove the link</button>
-                    {r.status === "published" && <span className="ms-3 text-sm text-ink-soft">A published book with no file left goes back to draft.</span>}
+                    {r.status === "published" && <span className="ms-3 text-[0.95rem] text-ink-soft">A published book with no file left goes back to draft.</span>}
                   </form>
                 )}
-                <p className="mt-3 max-w-prose text-sm text-ink-soft">
+                <p className="mt-3 max-w-prose text-[0.95rem] text-ink-soft">
                   A web link is only an address. With &ldquo;Anyone with the link&rdquo; sharing, anyone who has the address can open the file, and it cannot be made to expire.
                   The premium and academy rules here only decide who is shown the address.
                 </p>
@@ -106,10 +106,10 @@ export default async function ResourceDetail({ params, searchParams }: PageProps
             {cover && <img src={cover} alt="Current cover" width={96} height={128} className="h-32 w-24 rounded-lg border border-line object-cover" />}
           </div>
         </div>
-      </Card>
+      </Panel>
 
-      <Card title="Source and licence (optional)" className="mt-8">
-        <p className="mb-4 text-sm text-ink-soft">Notes about where this book comes from. None of this is needed to publish, and the licence and attribution lines show on the public book page when filled in.</p>
+      <Panel title="Source and licence (optional)" className="mt-8">
+        <p className="mb-4 text-[0.95rem] text-ink-soft">Notes about where this book comes from. None of this is needed to publish, and the licence and attribution lines show on the public book page when filled in.</p>
         <form action={saveCopyright} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={r.id} />
@@ -137,9 +137,9 @@ export default async function ResourceDetail({ params, searchParams }: PageProps
         <div className="mt-6 border-t border-line pt-6">
           <FileUpload kind="evidence" resourceId={r.id} locale={locale} label="Evidence file (private: letter, licence, scan)" current={perm?.evidence_file_path} action={attachUpload} />
         </div>
-      </Card>
+      </Panel>
 
-      <Card title="Publishing" className="mt-8">
+      <Panel title="Publishing" className="mt-8">
         {r.status === "published" ? (
           <form action={unpublishResource} className="flex flex-wrap gap-3">
             <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={r.id} />
@@ -149,15 +149,15 @@ export default async function ResourceDetail({ params, searchParams }: PageProps
         ) : (
           <form action={publishResource}>
             <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={r.id} />
-            <p className="mb-3 text-sm text-ink-soft">
+            <p className="mb-3 text-[0.95rem] text-ink-soft">
               Needs: main file {r.storage_path ? "uploaded" : isLink ? "linked" : "missing"}.
             </p>
             <button className="btn btn-primary" type="submit" disabled={!hasFile}>Publish</button>
           </form>
         )}
-      </Card>
+      </Panel>
 
       <DeleteForm action={deleteResource} locale={locale} fields={{ id: r.id }} what="resource" />
-    </main>
+    </Page>
   );
 }

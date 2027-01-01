@@ -15,8 +15,8 @@ export function Flash({ error, notice, t }: { error: string | null; notice: stri
   const tr = (s: string) => (t ? t(s) : s);
   return (
     <>
-      {notice && <p role="status" className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-sm">{tr(notice)}</p>}
-      {error && <p role="alert" className="mt-4 rounded-lg border border-danger/40 p-3 text-sm text-danger">{tr(error)}</p>}
+      {notice && <p role="status" className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-[0.95rem]">{tr(notice)}</p>}
+      {error && <p role="alert" className="mt-4 rounded-lg border border-danger/40 p-3 text-[0.95rem] text-danger">{tr(error)}</p>}
     </>
   );
 }
@@ -65,10 +65,10 @@ export function DeleteForm({ action, locale, fields, what }: {
   return (
     <form action={action} className="mt-10 rounded-xl border border-danger/40 p-5">
       <h2 className="font-semibold text-danger">Delete this {what}</h2>
-      <p className="mt-1 text-sm text-ink-soft">This cannot be undone. If something still uses it, deletion is refused; archive it instead.</p>
+      <p className="mt-1 text-[0.95rem] text-ink-soft">This cannot be undone. If something still uses it, deletion is refused; archive it instead.</p>
       <input type="hidden" name="locale" value={locale} />
       {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" required /> Yes, delete this {what}</label>
+      <label className="mt-3 flex items-center gap-2 text-[0.95rem]"><input type="checkbox" name="confirm" required /> Yes, delete this {what}</label>
       <button className="btn btn-ghost mt-3 text-danger" type="submit">Delete {what}</button>
     </form>
   );

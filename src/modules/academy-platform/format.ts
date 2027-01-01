@@ -3,7 +3,7 @@ import type { BillingState } from "./types";
 // Plain formatting helpers shared by the dashboards. Dates are shown in Pakistan time so "today" means the same to the academy
 // and to the platform, whatever the server's clock zone.
 
-const TZ = "Asia/Karachi";
+export const TZ = "Asia/Karachi";
 
 export const money = (paisa: number | null | undefined): string =>
   `Rs ${Math.round((paisa ?? 0) / 100).toLocaleString("en-PK")}`;

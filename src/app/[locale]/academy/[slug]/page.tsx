@@ -7,14 +7,17 @@ import { Icon } from "@/components/dash/icons";
 import { CopyButton } from "@/components/dash/copy-button";
 import { WelcomeCelebration } from "@/components/dash/welcome-celebration";
 import { ActivityFeed } from "@/components/dash/activity-feed";
-import { BarSeries, Empty, Meter, Page, PageHead, Panel, Pill, Stat } from "@/components/dash/ui";
+import { BarSeries, Empty, HERO_GHOST, HERO_PRIMARY, Hero, Meter, Page, PageHead, Panel, Pill, QuickTiles, Stat, type HeroFigure } from "@/components/dash/ui";
 import { getEnquiryInbox } from "@/modules/academy-platform/engagement";
 import { academyUrl, can, getActivity, getBilling, getCourseStats, getOverview, isHouseAcademy, requireAcademyAccess } from "@/modules/academy-platform/data";
 import { academyPageHref } from "@/modules/academy-platform/site-courses";
-import { BILLING_LABEL, BILLING_TONE, currentTime, dayKey, feeText } from "@/modules/academy-platform/format";
+import { BILLING_LABEL, BILLING_TONE, currentTime, dayKey, feeText, fmtDateTime } from "@/modules/academy-platform/format";
 import { getFeeSummary } from "@/modules/academy-platform/fees";
 import { formatMoney } from "@/modules/academy-platform/currency";
 import { resubmitAcademy } from "../../academy-actions";
+import { getBatches, getWaitingForClass } from "@/modules/academy-platform/classroom";
+import { isOneToOne } from "@/modules/academy-platform/one-to-one";
+import { classesToday, greeting, nextClassAfterToday, todayLine } from "@/modules/academy-platform/today";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Overview", robots: { index: false, follow: false } };
@@ -118,10 +121,43 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
   ];
   const done = checklist.filter(([, ok]) => ok).length;
 
+  // The top band: what is on today and what needs an answer. Classes and the waiting list come from the classroom tables; either is null
+  // until the database can say, and the band then simply leaves that figure out.
+  const now = currentTime();
+  const [batches, waitingForClass] = await Promise.all([getBatches(academy.id), getWaitingForClass(academy.id)]);
+  const todays = classesToday(batches, now);
+  const nextUp = todays.length === 0 ? nextClassAfterToday(batches, now) : null;
+  const answerHref = requestsWaiting > 0 ? p("/enquiries") : o.admissions_new > 0 ? p("/admissions") : o.submissions_waiting + o.questions_waiting > 0 ? p("/courses") : undefined;
+  const figures: HeroFigure[] = [];
+  if (batches) {
+    figures.push({
+      label: "Classes today", value: todays.length, href: p("/classes"),
+      hint: todays.length ? `First at ${todays[0].time}` : nextUp ? `Next: ${fmtDateTime(nextUp.at)}` : "None scheduled",
+    });
+  }
+  if (waitingForClass) {
+    figures.push({ label: "Waiting for a class", value: waitingForClass.length, href: p("/classes"), tone: waitingForClass.length ? "warn" : "neutral", hint: waitingForClass.length ? "Enrolled, no batch yet" : "Everyone is placed" });
+  }
+  figures.push({ label: "Needs your answer", value: waiting, href: answerHref, tone: waiting ? "warn" : "neutral", hint: waiting ? "Requests, applications, questions" : "All caught up" });
+  figures.push(feeSummary
+    ? { label: "Collected this month", value: usd(feeSummary.collected_paisa), href: p("/fees"), tone: feeSummary.overdue_paisa > 0 ? "warn" : "neutral", hint: feeSummary.overdue_paisa > 0 ? `${usd(feeSummary.overdue_paisa)} overdue` : "Nothing overdue" }
+    : { label: "Active this week", value: o.active_learners_7d, href: p("/students"), hint: "Students who learned this week" });
+  const leadParts = [
+    batches ? (todays.length ? `${todays.length === 1 ? "One class" : `${todays.length} classes`} today, the first at ${todays[0].time}.` : nextUp ? `No classes today. Next: ${nextUp.batch.name}, ${fmtDateTime(nextUp.at)}.` : "No classes are scheduled yet.") : null,
+    waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} your answer.` : "Nothing is waiting for you.",
+  ].filter(Boolean);
+  const hero = (
+    <Hero kicker={`${greeting(now)} · ${todayLine(now)}`} title={academy.name} lead={leadParts.join(" ")} figures={figures}
+      actions={<>
+        {pageHref && <Link className={HERO_GHOST} href={pageHref}><Icon name="external" className="h-4 w-4" /> View your page</Link>}
+        <Link className={HERO_PRIMARY} href={p("/courses")}><Icon name="plus" className="h-4 w-4" /> New course</Link>
+      </>} />
+  );
+
   return (
     <Page>
       {celebration}
-      {header}
+      {hero}
       <Flash error={error} notice={notice} />
       {canResubmit && (
         <form action={resubmitAcademy} className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet p-4">
@@ -131,18 +167,53 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
         </form>
       )}
 
+      <QuickTiles label="Shortcuts" items={[
+        { href: p("/students/new"), label: "Add a student", hint: "By hand, or import a whole list", icon: "users" },
+        { href: p("/classes"), label: "Set up a class", hint: "Batches, timetable and one-to-one", icon: "clock" },
+        { href: p("/fees/charge"), label: "Charge a fee", hint: "Bill a student for a month or course", icon: "wallet" },
+        { href: p("/announcements"), label: "Write to students", hint: "Send an announcement", icon: "megaphone" },
+        { href: p("/share"), label: "Share your page", hint: "Link and poster for families", icon: "share" },
+      ]} />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Students" value={o.students.toLocaleString("en-PK")} icon="users" href={p("/students")}
           hint={o.students_suspended ? `${o.students_suspended} suspended or removed` : `${o.active_learners_7d} active this week`} />
         <Stat label="Enrolments" value={o.enrollments.toLocaleString("en-PK")} icon="book" hint="Active course seats" />
         <Stat label="Courses live" value={o.courses_published} icon="layers" href={p("/courses")}
           hint={o.courses_draft ? `${o.courses_draft} in draft` : "None in draft"} />
-        <Stat label="New applications" value={o.admissions_new} icon="inbox" href={p("/admissions")} tone={o.admissions_new ? "warn" : "neutral"}
-          hint={o.admissions_new ? "Waiting for your reply" : "All answered"} />
+        <Stat label="Teachers" value={o.teachers.toLocaleString("en-PK")} icon="teacher" href={p("/teachers")}
+          hint="Teaching at your academy" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          {batches && (
+            <Panel title="Today's classes" hint={todayLine(now)} action={<Link className="text-[0.95rem] font-semibold text-primary underline-offset-2 hover:underline" href={p("/classes")}>All classes</Link>}>
+              {todays.length ? (
+                <ul className="divide-y divide-line">
+                  {todays.map(({ batch: b, time }) => (
+                    <li key={b.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 first:pt-0 last:pb-0">
+                      <span className="w-24 shrink-0 font-display text-[1.45rem] leading-none text-primary-dark">{time}</span>
+                      <span className="min-w-0 flex-1">
+                        <Link href={p(`/classes/${b.id}`)} className="block truncate text-[1.05rem] font-semibold hover:underline">{b.name}</Link>
+                        <span className="text-[0.92rem] text-ink-soft">
+                          {b.course_title ? `${b.course_title} · ` : ""}
+                          {b.teacher_name ? b.teacher_name : <span className="font-semibold text-danger">No teacher yet</span>}
+                          {` · ${b.students} ${b.students === 1 ? "student" : "students"}`}
+                        </span>
+                      </span>
+                      {isOneToOne(b.kind) && <Pill tone="info">One-to-one</Pill>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty icon="clock" title="No classes today">
+                  {nextUp ? `The next class is ${nextUp.batch.name}, ${fmtDateTime(nextUp.at)}.` : "Set up a batch and schedule its classes from the Classes page."}
+                </Empty>
+              )}
+            </Panel>
+          )}
+
           <Panel title="New enrolments" hint="Students joining your courses, last 14 days">
             {o.series.some((s) => s.n > 0)
               ? <BarSeries points={o.series} label="New enrolments" unit="enrolments" />

@@ -6,6 +6,7 @@ import { requireSuperAdmin } from "@/lib/auth/session";
 import { COUNTRIES, GENDERS, NEW_LEVEL_LABEL, UNSURE_LEVEL_LABEL } from "@/lib/auth/registration";
 import { STAGES } from "@/content/site-pages";
 import { STUDENT_COLUMNS, cleanStudentProfile, hasStudentProfile, studentFacts } from "@/lib/auth/student-profile";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Registered students | Admin", robots: { index: false, follow: false } };
@@ -61,38 +62,37 @@ export default async function StudentsAdmin({ params, searchParams }: PageProps<
   const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" });
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <h1 className="font-display text-3xl font-semibold">Registered students</h1>
-      <p className="mt-1 text-sm text-ink-soft">Everyone who has created an account, newest first. Gender, country and study stage are what they chose on the sign-up form, and the Background column holds the optional answers about their education and goals. Email addresses stay in the sign-in account and are not shown here.</p>
+    <Page>
+      <PageHead kicker="Learning" title="Registered students" intro={"Everyone who has created an account, newest first. Gender, country and study stage are what they chose on the sign-up form, and the Background column holds the optional answers about their education and goals. Email addresses stay in the sign-in account and are not shown here."} />
 
       {!migrated && (
-        <p role="alert" className="mt-6 rounded-lg border border-danger/40 p-3 text-sm text-danger">
+        <p role="alert" className="mt-6 rounded-lg border border-danger/40 p-3 text-[0.95rem] text-danger">
           The registration details are not in the database yet. Run migration 24 (profile_registration_details) in the Supabase SQL editor, then reload this page.
         </p>
       )}
 
       <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {(Object.keys(FILTERS) as FilterKey[]).map((k) => (
-          <div key={k} className="rounded-xl border border-line p-5">
-            <dt className="text-sm text-ink-soft">{k === "all" ? "Registered" : FILTERS[k]}</dt>
-            <dd className="mt-1 font-display text-3xl font-semibold">{counts[k]}</dd>
+          <div key={k} className="rounded-2xl border border-line bg-sheet p-5 shadow-[0_1px_0_rgba(8,50,63,0.04)]">
+            <dt className="text-[0.95rem] text-ink-soft">{k === "all" ? "Registered" : FILTERS[k]}</dt>
+            <dd className="mt-1 font-display text-[2.6rem] leading-none text-primary-dark">{counts[k]}</dd>
           </div>
         ))}
       </dl>
       {migrated && counts.unknown > 0 && (
-        <p className="mt-3 text-sm text-ink-soft">{counts.unknown} account{counts.unknown === 1 ? "" : "s"} did not give a gender: they registered before it was asked. They can add it on My account.</p>
+        <p className="mt-3 text-[0.95rem] text-ink-soft">{counts.unknown} account{counts.unknown === 1 ? "" : "s"} did not give a gender: they registered before it was asked. They can add it on My account.</p>
       )}
 
-      <ul className="mt-8 flex flex-wrap gap-2 text-sm">
+      <ul className="mt-8 flex flex-wrap gap-2 text-[0.95rem]">
         {(Object.keys(FILTERS) as FilterKey[]).map((k) => (
-          <li key={k}><Link href={link(k)} className={`rounded-full border px-3 py-1 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{FILTERS[k]}</Link></li>
+          <li key={k}><Link href={link(k)} className={`rounded-full border px-4 py-1.5 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{FILTERS[k]}</Link></li>
         ))}
       </ul>
 
       {migrated && rows.length === 0 && <p className="mt-6 text-ink-soft">Nobody here.</p>}
       {rows.length > 0 && (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-          <table className={`w-full ${background ? "min-w-[48rem]" : "min-w-[40rem]"} text-start text-sm`}>
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-sheet">
+          <table className={`w-full ${background ? "min-w-[48rem]" : "min-w-[40rem]"} text-start text-[0.95rem]`}>
             <thead className="bg-paper-2 text-[0.85rem] uppercase tracking-wider text-ink-soft">
               <tr>{["Name", "Gender", "Country", "Study stage", ...(background ? ["Background"] : []), "Joined"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>)}</tr>
             </thead>
@@ -113,7 +113,7 @@ export default async function StudentsAdmin({ params, searchParams }: PageProps<
                             <summary className="cursor-pointer list-none font-semibold text-brand underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden">
                               {facts.length} answer{facts.length === 1 ? "" : "s"}
                             </summary>
-                            <dl className="mt-2 min-w-[15rem] space-y-1.5 text-[0.82rem]">
+                            <dl className="mt-2 min-w-[15rem] space-y-1.5 text-[0.92rem]">
                               {facts.map(([q, a]) => (
                                 <div key={q}><dt className="text-[0.84rem] font-semibold uppercase tracking-wider text-ink-soft">{q}</dt><dd dir="auto">{a}</dd></div>
                               ))}
@@ -132,12 +132,12 @@ export default async function StudentsAdmin({ params, searchParams }: PageProps<
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="mt-6 flex items-center justify-between text-sm">
+        <nav aria-label="Pages" className="mt-6 flex items-center justify-between text-[0.95rem]">
           {page > 1 ? <Link className="font-semibold text-brand underline" href={link(key, page - 1)}>Newer</Link> : <span />}
           <span className="text-ink-soft">Page {page} of {pages}</span>
           {page < pages ? <Link className="font-semibold text-brand underline" href={link(key, page + 1)}>Older</Link> : <span />}
         </nav>
       )}
-    </main>
+    </Page>
   );
 }

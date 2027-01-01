@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { REVIEW_LABEL } from "@/modules/courses/schemas";
-import { Card, Flash, flashFrom } from "@/components/admin/ui";
+import { Flash, flashFrom } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { reviewCourse } from "../../course-review-actions";
 
 export const dynamic = "force-dynamic";
@@ -33,14 +34,13 @@ export default async function CourseReviewQueue({ params, searchParams }: PagePr
   const date = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12">
-      <h1 className="font-display text-3xl font-semibold">Course review</h1>
-      <p className="mt-1 text-sm text-ink-soft">Oldest first. A course goes live only when you approve it. Sending it back needs a note, and the academy sees it. Every decision is audited.</p>
+    <Page narrow>
+      <PageHead kicker="Learning" title="Course review" intro={"Oldest first. A course goes live only when you approve it. Sending it back needs a note, and the academy sees it. Every decision is audited."} />
       <Flash error={error} notice={notice} />
-      <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+      <ul className="mt-6 flex flex-wrap gap-2 text-[0.95rem]">
         {Object.entries(FILTERS).map(([k, f]) => (
           <li key={k}><Link href={`${href(locale, "/admin/courses")}?show=${k}`}
-            className={`rounded-full border px-3 py-1 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
+            className={`rounded-full border px-4 py-1.5 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
         ))}
       </ul>
       {(courses ?? []).length === 0 && <p className="mt-6 text-ink-soft">Nothing here.</p>}
@@ -48,12 +48,12 @@ export default async function CourseReviewQueue({ params, searchParams }: PagePr
         const a = [c.academies].flat()[0];
         const ls = (lessons ?? []).filter((l) => l.course_id === c.id);
         return (
-          <Card key={c.id} title={c.title} className="mt-6">
-            <p className="text-sm text-ink-soft">{a?.name} · {REVIEW_LABEL[c.review_status] ?? c.review_status} · submitted {date(c.submitted_at)}</p>
-            {c.summary && <p className="mt-2 text-sm">{c.summary}</p>}
-            <p className="mt-2 text-sm text-ink-soft">{ls.length} {ls.length === 1 ? "lesson" : "lessons"}, {ls.filter((l) => l.video_url).length} with video</p>
-            <ul className="mt-2 list-disc pl-5 text-sm">{ls.map((l) => <li key={l.id}>{l.title}{l.is_preview ? " (free preview)" : ""}</li>)}</ul>
-            {c.review_note && <p className="mt-2 text-sm text-ink-soft"><strong>Last note:</strong> {c.review_note}</p>}
+          <Panel key={c.id} title={c.title} className="mt-6">
+            <p className="text-[0.95rem] text-ink-soft">{a?.name} · {REVIEW_LABEL[c.review_status] ?? c.review_status} · submitted {date(c.submitted_at)}</p>
+            {c.summary && <p className="mt-2 text-[0.95rem]">{c.summary}</p>}
+            <p className="mt-2 text-[0.95rem] text-ink-soft">{ls.length} {ls.length === 1 ? "lesson" : "lessons"}, {ls.filter((l) => l.video_url).length} with video</p>
+            <ul className="mt-2 list-disc pl-5 text-[0.95rem]">{ls.map((l) => <li key={l.id}>{l.title}{l.is_preview ? " (free preview)" : ""}</li>)}</ul>
+            {c.review_note && <p className="mt-2 text-[0.95rem] text-ink-soft"><strong>Last note:</strong> {c.review_note}</p>}
             {c.review_status === "submitted" && (
               <form action={reviewCourse} className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={c.id} />
@@ -65,9 +65,9 @@ export default async function CourseReviewQueue({ params, searchParams }: PagePr
                 <button className="btn btn-primary" type="submit">Apply</button>
               </form>
             )}
-          </Card>
+          </Panel>
         );
       })}
-    </main>
+    </Page>
   );
 }

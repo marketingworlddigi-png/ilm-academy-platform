@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
-import { Card, DeleteForm, Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { DeleteForm, Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { createLevel, deleteBoard, updateBoard } from "../../../catalog-actions";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +23,12 @@ export default async function BoardDetail({ params, searchParams }: PageProps<"/
   if (!board) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/admin/boards")}>All boards</Link></p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">{board.name_en}</h1>
+    <Page narrow>
+      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/boards")}>All boards</Link></p>
+      <PageHead title={board.name_en} />
       <Flash error={error} notice={notice} />
 
-      <Card title="Board details" className="mt-8">
+      <Panel title="Board details" className="mt-8">
         <form action={updateBoard} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={board.id} />
@@ -39,10 +40,10 @@ export default async function BoardDetail({ params, searchParams }: PageProps<"/
             <textarea className="field" id="description" name="description" rows={3} defaultValue={board.description ?? ""} /></div>
           <div><button className="btn btn-primary" type="submit">Save changes</button></div>
         </form>
-      </Card>
+      </Panel>
 
-      <Card title="Levels" className="mt-8">
-        <ul className="divide-y divide-line text-sm">
+      <Panel title="Levels" className="mt-8">
+        <ul className="divide-y divide-line text-[0.95rem]">
           {(levels ?? []).length === 0 && <li className="py-3 text-ink-soft">No levels yet (for example years, grades or stages). Add one below.</li>}
           {(levels ?? []).map((lv) => (
             <li key={lv.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
@@ -61,9 +62,9 @@ export default async function BoardDetail({ params, searchParams }: PageProps<"/
           <Field label="Sort order" name="sort_order" type="number" defaultValue={(levels ?? []).length + 1} />
           <div className="flex items-end"><button className="btn btn-primary" type="submit">Add level</button></div>
         </form>
-      </Card>
+      </Panel>
 
       <DeleteForm action={deleteBoard} locale={locale} fields={{ id: board.id }} what="board" />
-    </main>
+    </Page>
   );
 }

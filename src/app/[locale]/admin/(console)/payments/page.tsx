@@ -5,6 +5,7 @@ import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { formatPkr, statusLabel } from "@/modules/payments/format";
 import { Flash, flashFrom } from "@/components/admin/ui";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payments | Admin", robots: { index: false, follow: false } };
@@ -37,19 +38,18 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
   const nameOf = new Map((profiles ?? []).map((p) => [p.id, p.full_name]));
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <h1 className="font-display text-3xl font-semibold">Payments</h1>
-      <p className="mt-1 text-sm text-ink-soft">Oldest submissions first. Approving grants Premium; every decision is recorded in the audit log.</p>
+    <Page>
+      <PageHead kicker="Payments" title="Payments" intro={"Oldest submissions first. Approving grants Premium; every decision is recorded in the audit log."} />
       <Flash error={error} notice={notice} />
-      <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+      <ul className="mt-6 flex flex-wrap gap-2 text-[0.95rem]">
         {Object.entries(FILTERS).map(([k, f]) => (
           <li key={k}><Link href={`${href(locale, "/admin/payments")}?show=${k}`}
-            className={`rounded-full border px-3 py-1 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
+            className={`rounded-full border px-4 py-1.5 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
         ))}
       </ul>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-        <table className="w-full text-sm">
+        <table className="w-full text-[0.95rem]">
           <thead className="bg-paper-2"><tr>
             <th className="p-3 text-start">Submitted</th><th className="p-3 text-start">Payer</th><th className="p-3 text-start">Plan</th>
             <th className="p-3 text-start">Amount</th><th className="p-3 text-start">Reference</th><th className="p-3 text-start">Status</th></tr></thead>
@@ -69,6 +69,6 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
           </tbody>
         </table>
       </div>
-    </main>
+    </Page>
   );
 }

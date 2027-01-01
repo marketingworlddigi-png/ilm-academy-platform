@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
-import { Card, Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { createSubject } from "../../catalog-actions";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +18,12 @@ export default async function SubjectsPage({ params, searchParams }: PageProps<"
   const { data: subjects } = await supabase.from("subjects").select("id, slug, name_en, name_ur, name_ar, status").order("sort_order").order("name_en");
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <h1 className="font-display text-3xl font-semibold">Subjects</h1>
-      <p className="mt-1 text-sm text-ink-soft">A subject is created once, then attached to the levels that teach it (open a level to do that).</p>
+    <Page>
+      <PageHead kicker="Library" title="Subjects" intro={"A subject is created once, then attached to the levels that teach it (open a level to do that)."} />
       <Flash error={error} notice={notice} />
 
       <div className="mt-8 overflow-x-auto rounded-xl border border-line">
-        <table className="w-full text-sm">
+        <table className="w-full text-[0.95rem]">
           <thead className="bg-paper-2"><tr>
             <th className="p-3 text-start">Name</th><th className="p-3 text-start">اردو</th><th className="p-3 text-start">العربية</th>
             <th className="p-3 text-start">Slug</th><th className="p-3 text-start">Status</th></tr></thead>
@@ -40,7 +40,7 @@ export default async function SubjectsPage({ params, searchParams }: PageProps<"
         </table>
       </div>
 
-      <Card title="Add a subject" className="mt-10">
+      <Panel title="Add a subject" className="mt-10">
         <form action={createSubject} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <NameFields />
@@ -49,7 +49,7 @@ export default async function SubjectsPage({ params, searchParams }: PageProps<"
           <Field label="Sort order" name="sort_order" type="number" defaultValue={0} />
           <div className="flex items-end"><button className="btn btn-primary" type="submit">Save subject</button></div>
         </form>
-      </Card>
-    </main>
+      </Panel>
+    </Page>
   );
 }

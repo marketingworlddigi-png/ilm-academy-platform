@@ -148,3 +148,72 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 /** Head cells and body cells for the dashboard tables, so every table has the same density and header style. */
 export const TH = "px-4 py-2.5 text-start text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft";
 export const TD = "px-4 py-3 align-top";
+
+// ---- The top of a home dashboard: one dark band with the greeting, a line on what matters today and the figures to act on.
+
+/** Button styles for use on the dark band. The page-wide focus ring is teal, so it is swapped for white here. */
+export const HERO_PRIMARY = "inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[1rem] font-bold text-ink transition-colors hover:bg-[#f1d27f] focus-visible:!outline-white";
+export const HERO_GHOST = "inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-[1rem] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:!outline-white";
+
+export type HeroFigure = { label: string; value: ReactNode; hint?: string; href?: string; tone?: "neutral" | "warn" };
+
+const HERO_COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-2 lg:grid-cols-3", 4: "grid-cols-2 lg:grid-cols-4" };
+
+export function Hero({ kicker, title, lead, actions, figures = [] }: {
+  kicker: string; title: string; lead?: ReactNode; actions?: ReactNode; figures?: HeroFigure[];
+}) {
+  const shown = figures.slice(0, 4);
+  return (
+    <section aria-label={title} className="relative mb-6 overflow-hidden rounded-3xl bg-primary-dark text-white shadow-[0_22px_44px_-28px_rgba(8,50,63,0.85)] lg:mb-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-28 h-80 w-80 rounded-full bg-primary/45 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 start-1/3 h-72 w-72 rounded-full bg-gold/15 blur-3xl" />
+      <div className="relative px-5 pb-6 pt-7 sm:px-8 sm:pt-9 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div className="min-w-0 max-w-3xl">
+            <p className="text-[0.85rem] font-bold uppercase tracking-[0.16em] text-gold">{kicker}</p>
+            <h1 className="mt-1 font-display text-[2.2rem] leading-[1.05] text-white sm:text-[3rem]">{title}</h1>
+            {lead && <p className="mt-3 max-w-2xl text-[1.08rem] leading-relaxed text-white/80">{lead}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+        </div>
+        {shown.length > 0 && (
+          <ul className={`mt-7 grid gap-px overflow-hidden rounded-2xl bg-white/15 ${HERO_COLS[shown.length]}`}>
+            {shown.map((f) => {
+              const inner = (
+                <>
+                  <span className="block text-[0.92rem] font-semibold text-white/75">{f.label}</span>
+                  <span className={`mt-1 block font-display text-[2rem] leading-none sm:text-[2.4rem] ${f.tone === "warn" ? "text-gold" : "text-white"}`}>{f.value}</span>
+                  {f.hint && <span className="mt-1.5 block text-[0.88rem] text-white/70">{f.hint}</span>}
+                </>
+              );
+              const cell = "block h-full bg-primary-dark/80 p-4 sm:p-5";
+              return (
+                <li key={f.label}>
+                  {f.href
+                    ? <Link href={f.href} className={`${cell} transition-colors hover:bg-white/10 focus-visible:!outline-white`}>{inner}</Link>
+                    : <div className={cell}>{inner}</div>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** A row of large shortcuts to the things done most often: icon on top, what it does underneath. */
+export function QuickTiles({ label, items }: { label: string; items: { href: string; label: string; hint: string; icon: IconName }[] }) {
+  const cols = items.length >= 5 ? "sm:grid-cols-3 xl:grid-cols-5" : items.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3";
+  return (
+    <nav aria-label={label} className={`mb-6 grid grid-cols-2 gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 lg:mb-8 ${cols}`}>
+      {items.map((i) => (
+        <Link key={i.href + i.label} href={i.href} className="group flex flex-col gap-2 rounded-2xl border border-line bg-sheet p-4 shadow-[0_1px_0_rgba(8,50,63,0.04)] transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md sm:p-5">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#dff0f3] text-primary transition-colors group-hover:bg-primary group-hover:text-white"><Icon name={i.icon} className="h-5 w-5" /></span>
+          <span className="text-[1.05rem] font-bold leading-snug text-primary-dark">{i.label}</span>
+          <span className="text-[0.9rem] leading-snug text-ink-soft">{i.hint}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}

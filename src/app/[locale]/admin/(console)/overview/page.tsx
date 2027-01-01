@@ -6,9 +6,10 @@ import { requireSuperAdmin } from "@/lib/auth/session";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Icon } from "@/components/dash/icons";
 import { ActivityFeed } from "@/components/dash/activity-feed";
-import { BarSeries, Empty, Facts, Page, PageHead, Panel, Pill, Stat } from "@/components/dash/ui";
+import { BarSeries, Empty, Facts, HERO_GHOST, HERO_PRIMARY, Hero, Page, PageHead, Panel, Pill, QuickTiles, Stat } from "@/components/dash/ui";
 import { getActivity, getPlatformAcademies, getPlatformHouse, getPlatformOverview, houseReady } from "@/modules/academy-platform/data";
-import { BILLING_LABEL, BILLING_TONE, billingLine, daysUntil, money } from "@/modules/academy-platform/format";
+import { BILLING_LABEL, BILLING_TONE, billingLine, currentTime, daysUntil, money } from "@/modules/academy-platform/format";
+import { greeting, todayLine } from "@/modules/academy-platform/today";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Overview | Admin", robots: { index: false, follow: false } };
@@ -52,6 +53,25 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
     .slice(0, 6);
   const largest = [...list].filter((a) => a.status === "active").sort((a, b) => b.students - a.students || b.enrollments - a.enrollments).slice(0, 5);
   const waiting = o.academies.pending + o.billing.awaiting_review + coursesToReview;
+  const now = currentTime();
+  const hero = (
+    <Hero kicker={`${greeting(now)} · ${todayLine(now)}`} title="Main dashboard"
+      lead={waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you: ${[
+        o.academies.pending ? `${o.academies.pending} ${o.academies.pending === 1 ? "academy" : "academies"} to review` : null,
+        o.billing.awaiting_review ? `${o.billing.awaiting_review} ${o.billing.awaiting_review === 1 ? "payment" : "payments"} to check` : null,
+        coursesToReview ? `${coursesToReview} ${coursesToReview === 1 ? "course" : "courses"} to review` : null,
+      ].filter(Boolean).join(", ")}.` : "Nothing is waiting for you. Your academy and the partner academies you host are below."}
+      figures={[
+        ...(house ? [{ label: `${house.name}`, value: house.students.toLocaleString("en-PK"), href: p(`/academy/${house.slug}/students`), hint: "students in your own academy" }] : []),
+        { label: "Partner academies", value: o.academies.active, href: p("/admin/academies"), hint: o.academies.pending ? `${o.academies.pending} waiting for review` : "All reviewed" },
+        { label: "Monthly revenue", value: money(o.billing.mrr_paisa), href: p("/admin/academy-billing"), hint: `${o.billing.paying} paying partner ${o.billing.paying === 1 ? "academy" : "academies"}` },
+        { label: "Needs you", value: waiting, tone: waiting ? "warn" : "neutral", hint: waiting ? "Reviews and payments to check" : "All caught up" },
+      ]}
+      actions={<>
+        {house && <Link className={HERO_PRIMARY} href={p(`/academy/${house.slug}`)}><Icon name="home" className="h-4 w-4" /> Open {house.name}</Link>}
+        <Link className={HERO_GHOST} href={p("/admin/academies")}><Icon name="building" className="h-4 w-4" /> All academies</Link>
+      </>} />
+  );
 
   // On a phone the things that need a decision come straight after the figures, not after a long feed; on a wide screen they sit in the side column.
   const needsPanel = (
@@ -68,8 +88,16 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
 
   return (
     <Page>
-      {head}
+      {hero}
       <Flash error={error} notice={notice} />
+
+      <QuickTiles label="Shortcuts" items={[
+        { href: p("/admin/academies"), label: "Academies", hint: "Review, approve and manage partners", icon: "building" },
+        { href: p("/admin/academy-billing"), label: "Academy billing", hint: "Invoices and payments to check", icon: "wallet" },
+        { href: p("/admin/fees"), label: "Fees, all academies", hint: "What students pay their academies", icon: "card" },
+        { href: p("/admin/academy-plans"), label: "Plans", hint: "Prices and limits for partners", icon: "layers" },
+        { href: p("/admin/activity"), label: "Activity", hint: "Everything that happened lately", icon: "activity" },
+      ]} />
 
       {house && (
         <section aria-labelledby="house-title" className="mb-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-[#e8f4f6] to-sheet p-5 sm:p-6">

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { href, isLocale } from "@/lib/i18n/config";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { idSchema } from "@/modules/catalog/schemas";
-import { Card, DeleteForm, Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { DeleteForm, Field, Flash, flashFrom, NameFields, StatusSelect } from "@/components/admin/ui";
+import { Page, PageHead, Panel } from "@/components/dash/ui";
 import { deleteSubject, updateSubject } from "../../../catalog-actions";
 
 export const dynamic = "force-dynamic";
@@ -19,11 +20,11 @@ export default async function SubjectDetail({ params, searchParams }: PageProps<
   if (!subject) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/admin/subjects")}>All subjects</Link></p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">{subject.name_en}</h1>
+    <Page narrow>
+      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/subjects")}>All subjects</Link></p>
+      <PageHead title={subject.name_en} />
       <Flash error={error} notice={notice} />
-      <Card title="Subject details" className="mt-8">
+      <Panel title="Subject details" className="mt-8">
         <form action={updateSubject} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={subject.id} />
@@ -33,8 +34,8 @@ export default async function SubjectDetail({ params, searchParams }: PageProps<
           <Field label="Sort order" name="sort_order" type="number" defaultValue={subject.sort_order} />
           <div className="flex items-end"><button className="btn btn-primary" type="submit">Save changes</button></div>
         </form>
-      </Card>
+      </Panel>
       <DeleteForm action={deleteSubject} locale={locale} fields={{ id: subject.id }} what="subject" />
-    </main>
+    </Page>
   );
 }
