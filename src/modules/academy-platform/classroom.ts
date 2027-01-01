@@ -123,6 +123,19 @@ export const getSession = cache(async (batchId: string, sessionId: string): Prom
 
 export const getRoster = cache((batchId: string) => call<RosterRow[]>("batch_roster", { p_batch: batchId }));
 export const getSheet = cache((sessionId: string) => call<SheetRow[]>("attendance_sheet", { p_session: sessionId }));
+/**
+ * The students who clicked Join for one class (migration 68), as a set of user ids. Only a hint for the teacher: clicking is not the same as
+ * being there, and nothing is ever marked from it. Empty until the migration is run, so the sheet simply shows no "Joined" tags.
+ */
+export const getJoined = cache(async (sessionId: string): Promise<Set<string>> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("class_joins").select("user_id").eq("session_id", sessionId);
+  if (error) {
+    if (!isMissingMigration(error)) console.error("class_joins read failed", error.code, error.message);
+    return new Set();
+  }
+  return new Set((data ?? []).map((r) => String(r.user_id)));
+});
 export const getAttendanceReport = cache((batchId: string) => call<AttendanceReportRow[]>("batch_attendance_report", { p_batch: batchId }));
 export const getMyAttendance = cache((academyId: string) => call<MyAttendanceRow[]>("my_attendance", { p_academy: academyId }));
 /** The batches the signed-in student is in, with their course and teacher (migration 67). Null until that migration is run. */

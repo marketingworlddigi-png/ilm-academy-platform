@@ -55,7 +55,7 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
 
   // Only what the timetable draws is handed to the browser. The times are formatted there, in the student's own time zone.
   const rows = classes.map((c) => ({
-    id: c.id, title: c.title, batch_name: c.batch_name, academy_name: c.academy_name, note: c.note, join_url: c.join_url, starts_at: c.starts_at, ends_at: c.ends_at,
+    id: c.id, title: c.title, batch_name: c.batch_name, academy_name: c.academy_name, note: c.note, has_link: Boolean(c.join_url), starts_at: c.starts_at, ends_at: c.ends_at,
   }));
 
   return (
@@ -114,9 +114,10 @@ export default async function MyClassesPage({ params }: PageProps<"/[locale]/lea
             </>
           ) : (
             <ClassTimetable
-              rows={rows} tag={tag} several={several} now={now}
+              rows={rows} tag={tag} several={several} now={now} joinBase={href(locale, "/join")}
               labels={{
                 today: t("Today"), tomorrow: t("Tomorrow"), live: t("Live now"), join: t("Join class"), noLink: t("No link yet"),
+                opensAt: t("Opens at {time}"), ended: t("Class ended"),
                 pakistan: t("Times are shown in Pakistan time."), yourZone: t("Times are shown in your time zone: {zone}."),
               }}
             />

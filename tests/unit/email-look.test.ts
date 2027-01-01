@@ -139,6 +139,40 @@ describe("class times in the reader's own time zone", () => {
     expect(html).toMatch(/\/learn\/notifications#time-zone/);
   });
 
+  const SESSION = "00000000-0000-4000-8000-0000000000aa";
+
+  it("sends the join button through the platform when the reminder names its class, and never shows the raw link", () => {
+    const { payload, text } = renderEmail(reminder({ params: { title: "Lesson 12", starts_at: soon(), session_id: SESSION, join_url: "https://meet.example.org/abc" } }), FROM, "America/New_York");
+    const html = String(payload.html);
+    expect(html).toContain("Join the class");
+    expect(html).toMatch(new RegExp(`href="[^"]*/join/${SESSION}"`));
+    expect(html).not.toContain("meet.example.org");
+    expect(text).toMatch(new RegExp(`Join the class: \\S*/join/${SESSION}`));
+    expect(text).not.toContain("meet.example.org");
+  });
+
+  it("does that even when the reminder carries no raw link at all (new reminders do not)", () => {
+    const html = String(renderEmail(reminder({ params: { title: "Lesson 12", starts_at: soon(), session_id: SESSION } }), FROM).payload.html);
+    expect(html).toContain("Join the class");
+    expect(html).toContain(`/join/${SESSION}`);
+  });
+
+  it("keeps an old queued reminder working: no class id means the old raw link is used", () => {
+    const html = String(renderEmail(reminder({ params: { title: "Lesson 12", starts_at: soon(), join_url: "https://meet.example.org/abc" } }), FROM).payload.html);
+    expect(html).toContain('href="https://meet.example.org/abc"');
+    expect(html).not.toContain("/join/");
+  });
+
+  it("ignores a class id that is not an id, and a fee notice or a guest email never gets a join button", () => {
+    for (const bad of ["not-a-uuid", "../../admin", "", 5, null]) {
+      const html = String(renderEmail(reminder({ params: { title: "Lesson 12", starts_at: soon(), session_id: bad } }), FROM).payload.html);
+      expect(html, String(bad)).not.toContain("Join the class");
+      expect(html, String(bad)).not.toContain("/join/");
+    }
+    expect(String(renderEmail(row({ params: { session_id: SESSION } }), FROM).payload.html)).not.toContain("/join/");
+    expect(String(renderEmail(guest("trial", { params: { enquiry: "x", asked: "trial", session_id: SESSION, expires_at: new Date(Date.now() + 86_400_000).toISOString() } }), FROM).payload.html)).not.toContain("/join/");
+  });
+
   it("shows a join button only for a plain https address", () => {
     for (const bad of ["javascript:alert(1)", "http://meet.example.org/abc", "//meet.example.org/abc", "meet.example.org"]) {
       const html = String(renderEmail(reminder({ params: { title: "Lesson 12", starts_at: soon(), join_url: bad } }), FROM).payload.html);

@@ -19,7 +19,7 @@ const resolveHost = createHostResolver({
 
 // Private areas must never be indexed.
 const LESSONS = /^\/[^/]+\/courses\/[^/]+\/[^/]+\/lessons(\/|$)/;
-const PRIVATE = /^\/[^/]+\/(account|admin|login|signup|forgot-password|reset-password|checkout|pay|academy|apply|invite)(\/|$)/;
+const PRIVATE = /^\/[^/]+\/(account|admin|login|signup|forgot-password|reset-password|checkout|pay|academy|apply|invite|join)(\/|$)/;
 
 /**
  * Whether a page (given as its locale-folder path) must carry the noindex header.

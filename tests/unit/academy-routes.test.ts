@@ -80,6 +80,8 @@ describe("academyRoute", () => {
     expect(isPrivatePath(["admin"])).toBe(true);
     expect(isPrivatePath(["my-classes"])).toBe(true);
     expect(isPrivatePath(["my-classes", "a-batch", "attendance", "a-session"])).toBe(true);
+    expect(isPrivatePath(["join"])).toBe(true);
+    expect(isPrivatePath(["join", "00000000-0000-4000-8000-0000000000aa"])).toBe(true);
     expect(isPrivatePath(["academy", "x"])).toBe(true);
     expect(isPrivatePath(["fees"])).toBe(false);
   });
@@ -202,7 +204,7 @@ describe("what the search engines are told", () => {
 
   it("keeps the signed-in areas out of robots.txt without blocking the hidden pages, so a crawler can read their noindex", () => {
     const off = disallowedPaths();
-    for (const p of ["/login", "/account", "/admin", "/academy", "/learn", "/my-classes", "/api/", "/auth/"]) expect(off).toContain(p);
+    for (const p of ["/login", "/account", "/admin", "/academy", "/learn", "/my-classes", "/join", "/api/", "/auth/"]) expect(off).toContain(p);
     for (const seg of PLATFORM_ONLY_SEGMENTS) expect(off.filter((p) => p === `/${seg}` || p.includes(`/${seg}/`) || p.endsWith(`/${seg}`)), seg).toEqual([]);
     const r = robots();
     expect(r.sitemap).toBe("https://academy.example/sitemap.xml");

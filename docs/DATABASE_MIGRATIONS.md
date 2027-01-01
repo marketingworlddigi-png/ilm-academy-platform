@@ -563,6 +563,21 @@ select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronames
 ```
 - Paste file: `supabase/combined-migrations-67.sql`. Safe to run twice.
 
+### Migration 68: joining a class goes through the platform, and a class reads its batch's link instead of copying it
+- **What it changes.** The "Join class" and "Start class" buttons no longer open the meeting link directly. They open `/join/<class>`, which checks the person is signed in and belongs to that class (a student of the batch, its teacher, or someone who runs classes), then sends them to the link. A student is let in from 10 minutes before the start until the class ends; before that the page says when it opens, after that it says the class has ended. The teacher, academy admins and the owner are never locked out by the clock. A cancelled class never opens. The reminder email's button goes through the same page, so the raw link is no longer in the email.
+- **Stale links fixed.** A class used to copy the batch link when it was created, so changing the batch link left every existing class on the old address. Now a class stores a link only when it is different from its batch's. Classes that were a plain copy of the batch link are cleared by this migration and read the batch link from now on. A class whose link differs from the batch link (a link set on purpose, or a copy made before the batch link changed) is left alone; the batch page marks it "Own link" and clearing the field on that class makes it follow the batch again.
+- **Who clicked in.** `class_joins` records each student's first click on Join for a class. The teacher's attendance sheet shows a "Joined" tag from it. It is a hint only: attendance is never marked from it, and "joined" means they clicked the button, not that they stayed.
+- **What it does not do.** A signed-in student can still read the link through the database's own read rules (the same rules that let them see their class at all), so hiding the address from the page and the email is tidiness, not a lock. For a real lock, set a passcode or a waiting room in Zoom, Meet or Jitsi.
+- **If it is not run yet.** Everything keeps working: the join page reads the link itself (same time rules, nothing recorded), the attendance sheet shows no "Joined" tags, new classes still copy the batch link, and reminder emails still carry the link.
+- Check that it ran:
+```sql
+select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'class_join') as class_join,
+       (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'class_joins') as class_joins,
+       (select pg_get_functiondef(p.oid) like '%session_id%' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'queue_class_reminders') as reminders_use_id;
+-- 1 | 1 | true
+```
+- Paste file: `supabase/combined-migrations-68.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

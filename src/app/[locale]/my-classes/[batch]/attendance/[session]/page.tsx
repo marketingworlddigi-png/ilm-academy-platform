@@ -8,7 +8,7 @@ import { loginUrl } from "@/lib/auth/return-path";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Card, EmptyState } from "@/components/ui";
 import { LocalWhen } from "@/components/local-when";
-import { ATTENDANCE_LABEL, getSheet, type AttendanceStatus } from "@/modules/academy-platform/classroom";
+import { ATTENDANCE_LABEL, getJoined, getSheet, type AttendanceStatus } from "@/modules/academy-platform/classroom";
 import { currentTime, fmtDateTime } from "@/modules/academy-platform/format";
 import { getMyBatch } from "@/modules/academy-platform/teaching";
 import { attendanceOpen, attendanceOpensAt } from "@/modules/academy-platform/teaching-rules";
@@ -35,6 +35,8 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
   const back = href(locale, "/my-classes");
   const open = attendanceOpen(session, currentTime());
   const sheet = open && session.status !== "cancelled" ? await getSheet(session.id) : null;
+  // Who clicked Join (migration 68). A hint only: it never picks a status for anyone.
+  const joined = sheet && sheet.length > 0 ? await getJoined(session.id) : new Set<string>();
 
   return (
     <main>
@@ -72,7 +74,12 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                   <li key={r.student_id} className="px-4 py-3 sm:px-5">
                     <input type="hidden" name="student_id" value={r.student_id} />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <span className="min-w-0 flex-1 basis-40 truncate font-medium"><bdi>{r.full_name}</bdi></span>
+                      <span className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="truncate font-medium"><bdi>{r.full_name}</bdi></span>
+                        {joined.has(r.student_id) ? (
+                          <span className="rounded-full bg-[#e1f2e8] px-2 py-0.5 text-[0.72rem] font-bold uppercase tracking-wide text-[#14623a]" title="This student clicked Join for this class">Joined</span>
+                        ) : null}
+                      </span>
                       <fieldset className="flex flex-wrap gap-1.5">
                         <legend className="sr-only">Attendance for {r.full_name}</legend>
                         {OPTIONS.map((o) => (
@@ -92,7 +99,10 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                 ))}
               </ul>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-4 sm:px-5">
-                <span className="text-sm text-ink-soft">{sheet.length} {sheet.length === 1 ? "student" : "students"}</span>
+                <span className="text-sm text-ink-soft">
+                  {sheet.length} {sheet.length === 1 ? "student" : "students"}
+                  {joined.size > 0 ? ` · ${joined.size} clicked Join (a hint, not a record of who was there)` : ""}
+                </span>
                 <button className="btn btn-primary" type="submit">Save attendance</button>
               </div>
             </form>

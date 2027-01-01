@@ -38,11 +38,12 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
     .sort((x, y) => Date.parse(y.s.starts_at) - Date.parse(x.s.starts_at))
     .slice(0, 20);
 
-  // Only what the timetable draws is handed to the browser. A class without a link of its own uses the batch's link.
+  // Only what the timetable draws is handed to the browser; the meeting link itself stays on the server. A class without a link of its own uses the batch's link.
   const rows = batches
     .flatMap((b) => upcomingSessions(b.sessions, now).map((s) => ({
       id: s.id, title: s.title, batch_name: b.batch.name, academy_name: b.academy.name, note: s.note,
-      join_url: s.join_url ?? b.batch.join_url, starts_at: s.starts_at, ends_at: s.ends_at,
+      has_link: Boolean(s.join_url ?? b.batch.join_url), starts_at: s.starts_at, ends_at: s.ends_at,
+      attend_href: href(locale, `/my-classes/${b.batch.id}/attendance/${s.id}`),
     })))
     .sort((x, y) => Date.parse(x.starts_at) - Date.parse(y.starts_at))
     .slice(0, 40);
@@ -101,9 +102,10 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                 <div className="mt-4"><EmptyState title="No classes scheduled">When the academy schedules a class for your batch, it shows here with the link to join.</EmptyState></div>
               ) : (
                 <ClassTimetable
-                  rows={rows} tag={tag} several={several} now={now}
+                  rows={rows} tag={tag} several={several} now={now} role="teacher" joinBase={href(locale, "/join")}
                   labels={{
                     today: "Today", tomorrow: "Tomorrow", live: "Live now", join: "Join class", noLink: "No link yet",
+                    opensAt: "Opens at {time}", ended: "Class ended", start: "Start class", attendance: "Take attendance",
                     pakistan: "Times are shown in Pakistan time.", yourZone: "Times are shown in your time zone: {zone}.",
                   }}
                 />
@@ -127,9 +129,9 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                     </div>
                     <p className="mt-3 text-sm">
                       <strong>{roster.length}</strong> <span className="text-ink-soft">{roster.length === 1 ? "student" : "students"}</span>
-                      {batch.join_url && (
-                        <> &middot; <a className="font-semibold text-primary underline" href={batch.join_url} target="_blank" rel="noopener noreferrer">Class link</a></>
-                      )}
+                      {batch.join_url
+                        ? <> &middot; <span className="text-ink-soft">Class link is set</span></>
+                        : <> &middot; <span className="font-semibold text-danger">No class link yet. Ask the academy to add one.</span></>}
                     </p>
                     {roster.length > 0 && (
                       <details className="mt-3">

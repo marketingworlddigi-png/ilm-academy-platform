@@ -153,10 +153,11 @@ describe("who sees a batch", () => {
 function stranger() { return "00000000-0000-0000-0000-00000000dead"; }
 
 describe("class sessions", () => {
-  it("the assigned teacher can add a class and it inherits the batch link", async () => {
+  it("the assigned teacher can add a class and it follows the batch link (migration 68: it is not copied)", async () => {
     const id = await newSession(teacher, batch, hoursFromNow(-48), { title: "Past class" });
-    const row = (await q(owner, `select join_url, ends_at - starts_at as len from class_sessions where id=$1`, [id]))[0];
-    expect(row.join_url).toBe("https://meet.example.com/sarf");
+    const row = (await q(owner, `select s.join_url, coalesce(s.join_url, b.join_url) as effective from class_sessions s join academy_batches b on b.id = s.batch_id where s.id=$1`, [id]))[0];
+    expect(row.join_url).toBeNull();
+    expect(row.effective).toBe("https://meet.example.com/sarf");
   });
 
   it("another teacher, a fees helper and students cannot add one", async () => {
@@ -218,10 +219,11 @@ describe("weekly timetable", () => {
     const n = (await schedule(owner))[0].n as number;
     expect(n).toBeGreaterThanOrEqual(7);
     expect(n).toBeLessThanOrEqual(9);
-    const rows = await q(owner, `select (starts_at at time zone 'Asia/Karachi')::time t, extract(isodow from starts_at at time zone 'Asia/Karachi')::int d,
-      extract(epoch from ends_at - starts_at)/60 m, join_url from class_sessions where batch_id=$1`, [tt]);
+    const rows = await q(owner, `select (s.starts_at at time zone 'Asia/Karachi')::time t, extract(isodow from s.starts_at at time zone 'Asia/Karachi')::int d,
+      extract(epoch from s.ends_at - s.starts_at)/60 m, s.join_url, coalesce(s.join_url, b.join_url) as effective
+      from class_sessions s join academy_batches b on b.id = s.batch_id where s.batch_id=$1`, [tt]);
     expect(rows).toHaveLength(n);
-    for (const r of rows) { expect(r.t).toBe("17:30:00"); expect([1, 3]).toContain(r.d); expect(Number(r.m)).toBe(45); expect(r.join_url).toBe("https://meet.example.com/tt"); }
+    for (const r of rows) { expect(r.t).toBe("17:30:00"); expect([1, 3]).toContain(r.d); expect(Number(r.m)).toBe(45); expect(r.join_url).toBeNull(); expect(r.effective).toBe("https://meet.example.com/tt"); }
   });
 
   it("running it again adds nothing", async () => {

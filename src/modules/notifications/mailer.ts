@@ -94,8 +94,15 @@ export function renderEmail(row: QueuedEmail, from: string, zone?: string | null
   const settings = absoluteUrl(href(locale, "/learn/notifications"));
   const zoneUrl = absoluteUrl(href(locale, "/learn/notifications")) + "#time-zone";
   // A class reminder carries the class link itself, so one tap gets the learner in. Only a plain https address is ever shown as a link.
+  // The button goes through the platform (migration 68): it checks the sign-in and the time, then sends the person to the batch's current
+  // link. A reminder queued before the migration has no session id and still carries the raw link, so that one keeps working.
   const joinRaw = (row.params ?? {}).join_url;
-  const join = !guest && row.kind === "class_reminder" && isHttps(typeof joinRaw === "string" ? joinRaw : null) ? String(joinRaw) : null;
+  const sessionId = (row.params ?? {}).session_id;
+  const join = guest || row.kind !== "class_reminder"
+    ? null
+    : typeof sessionId === "string" && UUID.test(sessionId)
+      ? absoluteUrl(href(locale, `/join/${sessionId}`))
+      : isHttps(typeof joinRaw === "string" ? joinRaw : null) ? String(joinRaw) : null;
   const timed = !guest && (row.kind === "class_reminder" || row.kind === "class_cancelled");
   const openLabel = guest ? "" : t("Open");
   const off = guest ? "" : t("Turn off emails");

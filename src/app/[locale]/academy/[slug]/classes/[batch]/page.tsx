@@ -46,6 +46,9 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
   const minutesOf = (s: SessionRow) => Math.round((new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 60_000);
   const today = toLocalInput(new Date().toISOString()).slice(0, 10);
   const full = batch.capacity !== null && batch.students >= batch.capacity;
+  // A class follows the batch link unless it has its own (migration 68). No link at either level means nobody can join.
+  const hasLink = (s: SessionRow) => Boolean(s.join_url ?? batch.join_url);
+  const noLink = upcoming.filter((s) => s.status === "scheduled" && !hasLink(s)).length;
 
   const row = (s: SessionRow, canMark: boolean) => (
     <li key={s.id} className="px-4 py-3">
@@ -55,6 +58,8 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
           <span className="block text-[0.82rem] text-ink-soft">{fmtDateTime(s.starts_at)} · {minutesOf(s)} min</span>
         </span>
         {s.status === "cancelled" ? <Pill tone="bad">Cancelled</Pill> : s.status === "held" ? <Pill tone="ok">Held</Pill> : <Pill tone="info">Scheduled</Pill>}
+        {s.status === "scheduled" && !hasLink(s) && new Date(s.ends_at).getTime() > nowMs ? <Pill tone="warn">No link</Pill> : null}
+        {s.status !== "cancelled" && s.join_url && s.join_url !== batch.join_url ? <Pill tone="neutral">Own link</Pill> : null}
         {canMark && s.status !== "cancelled" && (
           <Link className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]" href={p(`/classes/${batch.id}/attendance/${s.id}`)}>{s.status === "held" ? "Attendance" : "Take attendance"}</Link>
         )}
@@ -83,7 +88,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
             <div><label className="label" htmlFor={`e-t-${s.id}`}>Class title</label><input className="field" id={`e-t-${s.id}`} name="title" required minLength={2} maxLength={140} defaultValue={s.title} /></div>
             <div><label className="label" htmlFor={`e-at-${s.id}`}>Date and time <span className="font-normal text-ink-soft">(Pakistan time)</span></label><input className="field" id={`e-at-${s.id}`} name="starts_at" type="datetime-local" required defaultValue={toLocalInput(s.starts_at)} /></div>
             <div><label className="label" htmlFor={`e-m-${s.id}`}>Length (minutes)</label><input className="field" id={`e-m-${s.id}`} name="minutes" type="number" min={10} max={480} required defaultValue={minutesOf(s)} /></div>
-            <div><label className="label" htmlFor={`e-u-${s.id}`}>Class link</label><input className="field" id={`e-u-${s.id}`} name="join_url" type="url" maxLength={500} dir="ltr" placeholder="https://" defaultValue={s.join_url ?? ""} /></div>
+            <div><label className="label" htmlFor={`e-u-${s.id}`}>Class link <span className="font-normal text-ink-soft">(empty follows the batch link)</span></label><input className="field" id={`e-u-${s.id}`} name="join_url" type="url" maxLength={500} dir="ltr" placeholder="https://" defaultValue={s.join_url ?? ""} /></div>
             <div className="sm:col-span-2"><label className="label" htmlFor={`e-n-${s.id}`}>Note for students <span className="font-normal text-ink-soft">(optional)</span></label><input className="field" id={`e-n-${s.id}`} name="note" maxLength={500} defaultValue={s.note ?? ""} /></div>
             <div className="sm:col-span-2"><button className="btn btn-primary" type="submit">{s.status === "cancelled" ? "Put back on the timetable" : "Save changes"}</button></div>
           </form>
@@ -102,6 +107,12 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Panel title="Upcoming classes" hint="Times are in Pakistan time; students see them in their own time zone." flush>
+            {noLink > 0 ? (
+              <p className="mx-4 mb-3 rounded-lg border border-gold bg-[#fdefd0] px-4 py-3 text-[0.9rem] text-ink" role="status">
+                {noLink === 1 ? "1 upcoming class has no class link" : `${noLink} upcoming classes have no class link`}, so the teacher and the students will see &ldquo;There is no class link yet&rdquo;.
+                Add the link under Edit batch: every class without a link of its own follows it.
+              </p>
+            ) : null}
             {upcoming.length === 0 ? <p className="px-5 pb-5 text-[0.92rem] text-ink-soft">No classes ahead. Add a weekly timetable below.</p> : <ul className="divide-y divide-line">{upcoming.map((s) => row(s, true))}</ul>}
           </Panel>
 

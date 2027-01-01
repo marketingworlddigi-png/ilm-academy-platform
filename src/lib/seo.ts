@@ -45,7 +45,7 @@ export function alternatesOnHost(locale: Locale, host: string) {
 
 /** Private or per-user areas: kept out of search results (robots.txt here, X-Robots-Tag in the middleware). */
 export const DISALLOWED_PATHS = [
-  ...["account", "admin", "login", "signup", "forgot-password", "reset-password", "checkout", "academy", "my-classes"].map((p) => `/*/${p}`),
+  ...["account", "admin", "login", "signup", "forgot-password", "reset-password", "checkout", "academy", "my-classes", "join"].map((p) => `/*/${p}`),
   "/*/books/*/read",
   "/*/certificates/",
   "/*/courses/*/*/lessons/",
@@ -60,7 +60,7 @@ export const DISALLOWED_PATHS = [
  */
 export function disallowedPaths(): string[] {
   if (!isAcademyMode()) return DISALLOWED_PATHS;
-  const own = ["account", "admin", "login", "signup", "forgot-password", "reset-password", "academy", "learn", "my-classes", "parent", "invite"].map((p) => `/${p}`);
+  const own = ["account", "admin", "login", "signup", "forgot-password", "reset-password", "academy", "learn", "my-classes", "join", "parent", "invite"].map((p) => `/${p}`);
   // A hidden platform page answers 404 and says noindex itself, so it is not listed here: the other private paths stay.
   const hidden = (p: string) => PLATFORM_ONLY_SEGMENTS.some((s) => new RegExp(`^(?:/\\*)?/${s}(?:/|$)`).test(p));
   return [...own, ...DISALLOWED_PATHS.filter((p) => !hidden(p))];

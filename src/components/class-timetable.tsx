@@ -1,11 +1,15 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ACADEMY_ZONE, dayLabelIn, groupByDay, timeIn, usableZone, zoneLabel } from "@/lib/class-times";
+import { classIsOver, joinHref, joinPhase, opensAt, teacherStartIsMain } from "@/lib/class-window";
 
+/** The meeting link itself is never sent to the browser: `has_link` says whether the join page will have somewhere to send people. */
 export type TimetableRow = {
-  id: string; title: string; batch_name: string; academy_name: string; note: string | null; join_url: string | null; starts_at: string; ends_at: string;
+  id: string; title: string; batch_name: string; academy_name: string; note: string | null; has_link: boolean; starts_at: string; ends_at: string;
+  /** Teachers only: where "Take attendance" goes once the class is over. */
+  attend_href?: string;
 };
 
 export type TimetableLabels = {
@@ -14,6 +18,13 @@ export type TimetableLabels = {
   pakistan: string;
   /** Contains {zone}, which is replaced by the device's zone name. */
   yourZone: string;
+  /** Contains {time}: the button before the class opens ("Opens at 4:50 pm"). */
+  opensAt: string;
+  /** Shown instead of the button once the class is over (students). */
+  ended: string;
+  /** Teachers: the button before and during the class, and the one after it. */
+  start?: string;
+  attendance?: string;
 };
 
 const subscribe = () => () => {};
@@ -21,12 +32,31 @@ const deviceZone = (): string | null => usableZone(Intl.DateTimeFormat().resolve
 const beforeHydration = (): string | null => null;
 
 /**
- * The student's timetable, in the clock of the device it is read on. The server draws it in Pakistan time (and says so); as soon as
- * the browser reports its zone the same list is drawn again in that zone, with the zone named above it. The server's `now` is used
- * for "live now" so the first and second drawing agree.
+ * The page's clock. It starts at the time the server drew the page (so the first and second drawing agree) and moves on every 30 seconds,
+ * so a button opens, and "Start class" turns into "Take attendance", without anyone reloading.
  */
-export function ClassTimetable({ rows, tag, several, now, labels }: { rows: TimetableRow[]; tag: string; several: boolean; now: number; labels: TimetableLabels }) {
+function useClock(serverNow: number): number {
+  const [now, setNow] = useState(serverNow);
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+/**
+ * The timetable, in the clock of the device it is read on. The server draws it in Pakistan time (and says so); as soon as the browser
+ * reports its zone the same list is drawn again in that zone, with the zone named above it.
+ *
+ * Every join button goes through the join page (`joinBase` is `href(locale, "/join")`), which checks the person and reads the current
+ * link. A student's button works from 10 minutes before the start until the class ends; a teacher's Start button is never locked, it just
+ * becomes the main button 15 minutes before and turns into Take attendance once the class is over.
+ */
+export function ClassTimetable({ rows, tag, several, now: serverNow, labels, role = "student", joinBase }: {
+  rows: TimetableRow[]; tag: string; several: boolean; now: number; labels: TimetableLabels; role?: "student" | "teacher"; joinBase: string;
+}) {
   const device = useSyncExternalStore(subscribe, deviceZone, beforeHydration);
+  const now = useClock(serverNow);
   const zone = device ?? ACADEMY_ZONE;
   const groups = groupByDay(rows, zone, now);
   const [before, after] = labels.yourZone.split("{zone}");
@@ -46,6 +76,26 @@ export function ClassTimetable({ rows, tag, several, now, labels }: { rows: Time
               <ul className="divide-y divide-line">
                 {g.items.map((c) => {
                   const live = new Date(c.starts_at).getTime() <= now && now < new Date(c.ends_at).getTime();
+                  const phase = joinPhase(now, c.starts_at, c.ends_at);
+                  const href = joinHref(joinBase, c.id);
+                  let action;
+                  if (role === "teacher") {
+                    if (classIsOver(now, c.ends_at) && c.attend_href) action = <a className="btn btn-primary" href={c.attend_href}>{labels.attendance ?? "Take attendance"}</a>;
+                    else if (!c.has_link) action = <span className="text-sm text-ink-soft">{labels.noLink}</span>;
+                    else {
+                      const main = teacherStartIsMain(now, c.starts_at, c.ends_at);
+                      action = <a className={main ? "btn btn-primary" : "btn btn-ghost"} href={href} target="_blank" rel="noopener noreferrer">{labels.start ?? "Start class"}</a>;
+                    }
+                  } else if (phase === "ended") {
+                    action = <span className="text-sm text-ink-soft">{labels.ended}</span>;
+                  } else if (!c.has_link) {
+                    action = <span className="text-sm text-ink-soft">{labels.noLink}</span>;
+                  } else if (phase === "early") {
+                    const at = timeIn(tag, zone, new Date(opensAt(c.starts_at)).toISOString());
+                    action = <button type="button" className="btn btn-ghost" disabled><bdi dir="ltr">{labels.opensAt.replace("{time}", at)}</bdi></button>;
+                  } else {
+                    action = <a className="btn btn-primary" href={href} target="_blank" rel="noopener noreferrer">{labels.join}</a>;
+                  }
                   return (
                     <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-4 sm:p-5">
                       <div className="min-w-0">
@@ -56,9 +106,7 @@ export function ClassTimetable({ rows, tag, several, now, labels }: { rows: Time
                       </div>
                       <div className="flex items-center gap-3">
                         {live && <Badge tone="green">{labels.live}</Badge>}
-                        {c.join_url
-                          ? <a className="btn btn-primary" href={c.join_url} target="_blank" rel="noopener noreferrer">{labels.join}</a>
-                          : <span className="text-sm text-ink-soft">{labels.noLink}</span>}
+                        {action}
                       </div>
                     </li>
                   );
