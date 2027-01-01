@@ -47,7 +47,7 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
 
   const left = billing.state === "trial" ? daysUntil(billing.trial_ends_at) : daysUntil(billing.paid_through);
   const inv = billing.invoice;
-  const ownerOnly = <p className="text-[0.9rem] text-ink-soft">Only the academy owner can change the plan or pay invoices.</p>;
+  const ownerOnly = <p className="text-[0.9rem] text-ink-soft">Only the super admin can change the plan or pay invoices.</p>;
 
   return (
     <Page>

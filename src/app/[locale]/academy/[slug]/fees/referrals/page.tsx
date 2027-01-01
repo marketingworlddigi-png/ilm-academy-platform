@@ -77,7 +77,7 @@ export default async function ReferralsPage({ params, searchParams }: PageProps<
               <button className="btn btn-primary" type="submit">Save</button>
             </form>
           ) : (
-            <p className="text-sm text-ink-soft">Referrals are {program.enabled ? "on" : "off"}, at {program.percent}% off one month of fees for each family. Only the owner or a full administrator can change this.</p>
+            <p className="text-sm text-ink-soft">Referrals are {program.enabled ? "on" : "off"}, at {program.percent}% off one month of fees for each family. Only the super admin or a full administrator can change this.</p>
           )}
           <p className="mt-4 text-[0.8rem] text-ink-soft">A credit lasts 12 months. A student uses it on one fee that has no discount and no payment sent yet, and it can never make a fee free. A family cannot refer itself, and a family that has already paid cannot be referred.</p>
         </Panel>

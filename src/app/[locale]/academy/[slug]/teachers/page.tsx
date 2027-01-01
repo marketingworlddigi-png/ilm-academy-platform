@@ -21,7 +21,7 @@ const TICK = "h-4 w-4 accent-[var(--primary)]";
 
 /** What to call a team member: their job title when they have one, otherwise the kind of access. */
 function roleOf(m: Pick<TeamRow, "role" | "scopes" | "staff_title">): { label: string; tone: Tone } {
-  if (m.role === "academy_owner") return { label: "Owner", tone: "gold" };
+  if (m.role === "academy_owner") return { label: "Super admin", tone: "gold" };
   if (m.role === "instructor") return { label: "Teacher", tone: "neutral" };
   if (m.scopes && m.scopes.length > 0) return { label: m.staff_title ?? "Helper", tone: "ok" };
   return { label: m.staff_title ?? "Administrator", tone: "info" };
@@ -115,7 +115,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
   return (
     <Page>
       <PageHead kicker="Team" title="Your team"
-        intro="Teachers mark student work and answer questions. An accountant or assistant is a helper who sees only the areas you choose, so you can hand over fees or admissions without handing over everything. Only you, the owner, can add a full administrator." />
+        intro="Teachers mark student work and answer questions. An accountant or assistant is a helper who sees only the areas you choose, so you can hand over fees or admissions without handing over everything. Only you, the super admin, can add a full administrator." />
       <Flash error={error} notice={notice} />
 
       {inviteUrl && (
@@ -209,7 +209,7 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
                 {isOwner && (
                   <label className="flex items-start gap-2.5 text-[0.9rem]">
                     <input type="radio" name="kind" value="admin" className={`mt-1 ${TICK}`} />
-                    <span><span className="font-medium">Full administrator</span><span className="block text-[0.8rem] text-ink-soft">Everything you can do except what only the owner can</span></span>
+                    <span><span className="font-medium">Full administrator</span><span className="block text-[0.8rem] text-ink-soft">Everything you can do except what only the super admin can</span></span>
                   </label>
                 )}
                 <div className="hidden rounded-xl border border-line bg-sheet/60 p-4 group-has-[input[value=custom]:checked]/kind:block">

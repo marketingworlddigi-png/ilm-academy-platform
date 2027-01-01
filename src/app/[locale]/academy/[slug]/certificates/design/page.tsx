@@ -85,7 +85,7 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
     return (
       <Page>
         <PageHead kicker="Certificates" title="Certificate design" actions={<Link className="btn btn-ghost" href={back}>Back to certificates</Link>} />
-        <Empty icon="lock" title="Only the owner or a full administrator can change this">Ask the owner of the academy to change how the certificates look.</Empty>
+        <Empty icon="lock" title="Only the super admin or a full administrator can change this">Ask the super admin of the academy to change how the certificates look.</Empty>
       </Page>
     );
   }

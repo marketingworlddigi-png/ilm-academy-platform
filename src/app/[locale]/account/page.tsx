@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/account"
 const currentTime = () => Date.now();
 
 const ROLE_LABEL: Record<string, string> = {
-  academy_owner: msg("Academy owner"), academy_admin: msg("Academy admin"), instructor: msg("Instructor"), student: msg("Student"),
+  academy_owner: msg("Super admin"), academy_admin: msg("Academy admin"), instructor: msg("Instructor"), student: msg("Student"),
 };
 const MEMBER_STATUS: Record<string, string> = {
   pending: msg("pending"), active: msg("active"), suspended: msg("suspended"), removed: msg("removed"),

@@ -578,6 +578,29 @@ select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronames
 ```
 - Paste file: `supabase/combined-migrations-68.sql`. Safe to run twice.
 
+### Migration 69: students put in a batch before migration 67 are enrolled in the batch's course
+- **The problem it repairs.** Before migration 67, "Add students" on a batch page wrote only the batch roster. Those students are in the batch but not in the course, so the course's **Enrolled** number on the Courses screen is too low (for example 1 when three students are in its batch) and the course does not show in their account.
+- **What it does, once.** Enrols every student who is active in a batch (not archived) with a live course and who has **no enrolment row at all** for that course. Anyone who withdrew or was removed from the course has a row, so they are left exactly as they are. If the course is full or the student's membership is suspended, that one student is skipped and the rest carry on. Nobody is moved between batches. No email is sent.
+- **What it adds.** `repair_batch_enrollments(academy)`, runnable only from the SQL editor (not by anyone signed in to the site). Passing `null` does every academy. It answers `enrolled | left_alone`. Run `select * from public.repair_batch_enrollments(null);` any time to repeat it; the second run answers `0 | 0`.
+- **If it is not run yet.** Nothing breaks: the Enrolled number stays low and those students' courses stay missing until it is run.
+- Check that it ran (the number of students in a batch but not in its course should be 0, apart from anyone left alone):
+```sql
+select count(distinct (b.course_id, bs.student_id)) as in_batch_not_enrolled
+from public.batch_students bs
+join public.academy_batches b on b.id = bs.batch_id and b.status <> 'archived' and b.course_id is not null
+join public.courses c on c.id = b.course_id and c.deleted_at is null
+where bs.status = 'active'
+  and not exists (select 1 from public.enrollments e where e.course_id = b.course_id and e.user_id = bs.student_id);
+-- 0
+```
+- Paste file: `supabase/combined-migrations-69.sql`. Safe to run twice.
+
+### Migration 70: a teacher's Start class opens ten minutes before the lesson, like a student's Join
+- **The problem.** Migration 68 never held back a teacher or an administrator, so "Start class" worked days before the lesson. It now opens **10 minutes before the start** for everyone. Before that the button is greyed out and says when it opens.
+- **What changes.** `class_join` answers `early` to a teacher or administrator before the window, exactly as it does to a student. A student is still shut out once the class ends; a teacher or administrator is not, so a lesson that runs over can be re-entered. Who may ask, what is recorded and what is returned are unchanged.
+- **If it is not run yet.** The buttons on the teacher's My classes page are already greyed out before the window. Until this is run, someone who types or bookmarks the join address of a class could still be let in early; the join page falls back to the same rule in the site code only while the database function is missing.
+- Paste file: `supabase/combined-migrations-70.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

@@ -7,7 +7,7 @@ import { call } from "./data";
 export type JoinResult = {
   state: JoinState | "not_found";
   link: string | null;
-  /** The person teaches this batch or runs classes for the academy: the clock never holds them back. */
+  /** The person teaches this batch or runs classes for the academy. They wait for the window like a student, but are not shut out once the class is over. */
   host: boolean;
   title: string | null;
   batch: string | null;

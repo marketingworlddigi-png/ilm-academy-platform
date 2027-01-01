@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { as, createDb, newUser, type Db } from "./harness";
 
 // Migration 68: joining a class goes through the platform, and a class reads its batch's link instead of copying it.
+// Migration 70: a teacher or an administrator waits for the same ten-minute window as a student.
 
 let db: Db;
 let owner: string, classesHelper: string, feesHelper: string, teacher: string, otherTeacher: string, s1: string, s2: string, s3: string, outsider: string, otherOwner: string, platform: string;
@@ -78,13 +79,32 @@ describe("class_join: who is let in, and when", () => {
     for (const u of [s1, teacher, owner, platform]) expect(await join(u, id), String(u)).toMatchObject({ state: "cancelled", link: null });
   });
 
-  it("the batch's teacher, an academy admin with classes scope and a platform admin are never held back by the clock", async () => {
-    const early = await session(batch, 600);
-    const over = await session(batch, -600, { minutes: 30 });
+  it("the batch's teacher, an academy admin with classes scope and a platform admin wait for the same window as a student", async () => {
+    const days = await session(batch, 60 * 24 * 3);
+    const hours = await session(batch, 600);
+    const justBefore = await session(batch, 11);
     for (const u of [teacher, classesHelper, owner, platform]) {
-      expect(await join(u, early), `early ${u}`).toMatchObject({ state: "open", host: true, link: "https://meet.example.com/evening" });
-      expect(await join(u, over), `over ${u}`).toMatchObject({ state: "open", host: true });
+      for (const [name, id] of [["days", days], ["hours", hours], ["eleven minutes", justBefore]] as const) {
+        const held = await join(u, id);
+        expect(held, `${name} ${u}`).toMatchObject({ state: "early", host: true, link: null });
+        expect(held.starts_at, `${name} ${u}`).toBeTruthy();
+      }
     }
+  });
+
+  it("they are let in from ten minutes before, and while the class runs", async () => {
+    const opening = await session(batch, 9);
+    const running = await session(batch, -10, { minutes: 30 });
+    for (const u of [teacher, classesHelper, owner, platform]) {
+      expect(await join(u, opening), `opening ${u}`).toMatchObject({ state: "open", host: true, link: "https://meet.example.com/evening" });
+      expect(await join(u, running), `running ${u}`).toMatchObject({ state: "open", host: true, link: "https://meet.example.com/evening" });
+    }
+  });
+
+  it("a teacher is not shut out once the class is over, because a lesson can overrun, but a student is", async () => {
+    const over = await session(batch, -600, { minutes: 30 });
+    for (const u of [teacher, classesHelper, owner, platform]) expect(await join(u, over), `over ${u}`).toMatchObject({ state: "open", host: true });
+    expect(await join(s1, over)).toMatchObject({ state: "ended", link: null });
   });
 
   it("people with no part in the batch find nothing, and it looks the same as a class that does not exist", async () => {

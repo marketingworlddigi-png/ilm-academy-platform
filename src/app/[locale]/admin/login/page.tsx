@@ -50,7 +50,7 @@ export default async function StaffLoginPage({ params, searchParams }: PageProps
     <AuthShell
       eyebrow="Staff sign-in"
       title={codeStep ? rich("One more *step.*", "gold-shimmer pe-2") : rich("Welcome back to *your dashboard.*", "gold-shimmer pe-2")}
-      lead={codeStep ? "Your account asks for a code each time you sign in." : `For the owner and administrators of ${BRAND_NAME}.`}
+      lead={codeStep ? "Your account asks for a code each time you sign in." : `For the super admin and administrators of ${BRAND_NAME}.`}
       points={["Students, classes, fees and requests in one place.", "Admissions, teachers and announcements.", "Reports, receipts and your public pages."]}
       note="Students and teachers sign in from the Student login page. This page is only for the people who run the academy."
     >

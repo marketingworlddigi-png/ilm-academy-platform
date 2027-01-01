@@ -123,7 +123,7 @@ export default async function StudentClassesPage({ params, searchParams }: PageP
           </p>
         )}
         {m.courseId && !canBatches && (
-          <p className="mt-3 text-[0.84rem] text-ink-soft">Putting a student in a batch needs the Classes permission. Ask the owner if you need it.</p>
+          <p className="mt-3 text-[0.84rem] text-ink-soft">Putting a student in a batch needs the Classes permission. Ask the super admin if you need it.</p>
         )}
       </li>
     );

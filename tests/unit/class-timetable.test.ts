@@ -62,22 +62,27 @@ describe("a student's button", () => {
 });
 
 describe("a teacher's button", () => {
-  it("is 'Start class', through the join page, and quiet until fifteen minutes before", () => {
-    const html = render([row("aaa", 120)], "teacher");
-    expect(html).toContain('href="/join/aaa"');
+  it("is 'Start class', through the join page, and opens a new tab, from ten minutes before", () => {
+    const html = render([row("aaa", 10)], "teacher");
+    expect(html).toContain('class="btn btn-primary" href="/join/aaa"');
     expect(html).toContain("Start class");
-    expect(html).toContain("btn btn-ghost");
-    expect(html).not.toContain("btn btn-primary");
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
   });
 
-  it("becomes the main button from fifteen minutes before", () => {
-    expect(render([row("aaa", 15)], "teacher")).toContain('class="btn btn-primary" href="/join/aaa"');
-    expect(render([row("aaa", 16)], "teacher")).not.toContain("btn btn-primary");
+  it("stays open while the class is running", () => {
+    expect(render([row("aaa", 5)], "teacher")).toContain('href="/join/aaa"');
     expect(render([row("aaa", -10)], "teacher")).toContain('class="btn btn-primary" href="/join/aaa"');
   });
 
-  it("is never locked: it works long before the start", () => {
-    expect(render([row("aaa", 60 * 24)], "teacher")).toContain('href="/join/aaa"');
+  it("is locked before the window, and says when it opens", () => {
+    for (const startsIn of [11, 16, 120, 60 * 24 * 3]) {
+      const html = render([row("aaa", startsIn)], "teacher");
+      expect(html, String(startsIn)).toContain("disabled");
+      expect(html, String(startsIn)).toMatch(/Opens at \d{1,2}:\d{2}/);
+      expect(html, String(startsIn)).not.toContain("/join/aaa");
+      expect(html, String(startsIn)).not.toContain("Start class");
+    }
   });
 
   it("turns into 'Take attendance' after the class, pointing at the attendance sheet", () => {

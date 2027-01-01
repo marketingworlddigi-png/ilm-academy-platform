@@ -144,7 +144,7 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
               ["Online payment", !config ? "Not set up" : on ? "On" : "Off"],
               ["Mode", config ? (config.mode === "live" ? "Live" : "Test") : "-"],
             ]} />
-            <p className="text-[0.85rem] text-ink-soft">Only the academy owner can change this.</p>
+            <p className="text-[0.85rem] text-ink-soft">Only the super admin can change this.</p>
           </>
         )}
       </div>

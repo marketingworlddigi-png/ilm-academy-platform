@@ -55,7 +55,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
     const mine = areas.filter((a) => can(access, a.scope));
     return (
       <Page>
-        <PageHead kicker={access.title ?? "Team member"} title={academy.name} intro="You help run this academy. These are the areas the owner has given you." />
+        <PageHead kicker={access.title ?? "Team member"} title={academy.name} intro="You help run this academy. These are the areas the super admin has given you." />
         <Flash error={error} notice={notice} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {mine.map((a) => (

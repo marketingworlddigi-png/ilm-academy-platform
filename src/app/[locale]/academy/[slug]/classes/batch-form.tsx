@@ -1,17 +1,25 @@
 import { saveBatch } from "../../../academy-classroom-actions";
 import type { BatchRow } from "@/modules/academy-platform/classroom";
+import { EditLock } from "@/components/dash/edit-lock";
 
-/** Creates a batch, or edits one when `batch` is given. Plain server-rendered form. */
+/**
+ * Creates a batch, or edits one when `batch` is given. Creating is a plain form. Editing starts locked: the fields are read-only
+ * until Edit is pressed, so a saved batch cannot be changed by a stray click or keystroke.
+ */
 export function BatchForm({ locale, academyId, courses, teachers, batch, autoFill = false }: {
   locale: string; academyId: string; courses: { id: string; title: string }[]; teachers: { user_id: string; full_name: string | null }[]; batch?: BatchRow;
   /** Migration 50 has been run, so the "fill automatically" switch can be shown. */
   autoFill?: boolean;
 }) {
   const id = batch ? `b-${batch.id}` : "b-new";
-  return (
-    <form action={saveBatch} className="space-y-3">
+  const hidden = (
+    <>
       <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academyId} />
       {batch && <input type="hidden" name="batch_id" value={batch.id} />}
+    </>
+  );
+  const fields = (
+    <>
       <div>
         <label className="label" htmlFor={`${id}-name`}>Batch name</label>
         <input className="field" id={`${id}-name`} name="name" required minLength={2} maxLength={80} defaultValue={batch?.name ?? ""} placeholder="Hifz evening, Class 6 girls" />
@@ -80,7 +88,17 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
           </select>
         </div>
       )}
-      <button className="btn btn-primary" type="submit">{batch ? "Save batch" : "Create batch"}</button>
+    </>
+  );
+
+  if (batch) {
+    return <EditLock action={saveBatch} hidden={hidden} saveLabel="Save batch">{fields}</EditLock>;
+  }
+  return (
+    <form action={saveBatch} className="space-y-3">
+      {hidden}
+      {fields}
+      <button className="btn btn-primary" type="submit">Create batch</button>
     </form>
   );
 }

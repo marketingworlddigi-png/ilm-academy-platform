@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ACADEMY_ZONE, dayLabelIn, groupByDay, timeIn, usableZone, zoneLabel } from "@/lib/class-times";
-import { classIsOver, joinHref, joinPhase, opensAt, teacherStartIsMain } from "@/lib/class-window";
+import { classIsOver, joinHref, joinPhase, opensAt } from "@/lib/class-window";
 
 /** The meeting link itself is never sent to the browser: `has_link` says whether the join page will have somewhere to send people. */
 export type TimetableRow = {
@@ -49,8 +49,8 @@ function useClock(serverNow: number): number {
  * reports its zone the same list is drawn again in that zone, with the zone named above it.
  *
  * Every join button goes through the join page (`joinBase` is `href(locale, "/join")`), which checks the person and reads the current
- * link. A student's button works from 10 minutes before the start until the class ends; a teacher's Start button is never locked, it just
- * becomes the main button 15 minutes before and turns into Take attendance once the class is over.
+ * link. The button of a class works from 10 minutes before the start, for students and teachers alike; before that it is greyed out and
+ * says when it opens. A student's button stops when the class ends; a teacher's Start turns into Take attendance once the class is over.
  */
 export function ClassTimetable({ rows, tag, several, now: serverNow, labels, role = "student", joinBase }: {
   rows: TimetableRow[]; tag: string; several: boolean; now: number; labels: TimetableLabels; role?: "student" | "teacher"; joinBase: string;
@@ -82,9 +82,11 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
                   if (role === "teacher") {
                     if (classIsOver(now, c.ends_at) && c.attend_href) action = <a className="btn btn-primary" href={c.attend_href}>{labels.attendance ?? "Take attendance"}</a>;
                     else if (!c.has_link) action = <span className="text-sm text-ink-soft">{labels.noLink}</span>;
-                    else {
-                      const main = teacherStartIsMain(now, c.starts_at, c.ends_at);
-                      action = <a className={main ? "btn btn-primary" : "btn btn-ghost"} href={href} target="_blank" rel="noopener noreferrer">{labels.start ?? "Start class"}</a>;
+                    else if (phase === "early") {
+                      const at = timeIn(tag, zone, new Date(opensAt(c.starts_at)).toISOString());
+                      action = <button type="button" className="btn btn-ghost" disabled><bdi dir="ltr">{labels.opensAt.replace("{time}", at)}</bdi></button>;
+                    } else {
+                      action = <a className="btn btn-primary" href={href} target="_blank" rel="noopener noreferrer">{labels.start ?? "Start class"}</a>;
                     }
                   } else if (phase === "ended") {
                     action = <span className="text-sm text-ink-soft">{labels.ended}</span>;

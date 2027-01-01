@@ -73,7 +73,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           <Facts rows={[
             ["Web address", <bdi key="s" dir="ltr">{academy.slug}</bdi>],
             ["Registered", fmtDay(academy.created_at)],
-            ["Your role", isOwner ? "Owner" : "Administrator"],
+            ["Your role", isOwner ? "Super admin" : "Administrator"],
           ]} />
         </Panel>
       </div>

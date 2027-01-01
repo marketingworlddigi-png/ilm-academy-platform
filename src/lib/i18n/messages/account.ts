@@ -51,7 +51,7 @@ export const ACCOUNT: readonly Entry[] = [
   ["Resume lesson", "سبق جاری رکھیں", "تابع الدرس"],
   ["Join a course and your lessons show up here.", "کسی کورس میں شامل ہوں تو آپ کے اسباق یہاں نظر آئیں گے۔", "انضمّ إلى دورة وستظهر دروسك هنا."],
   ["Join a course and your progress shows up here.", "کسی کورس میں شامل ہوں تو آپ کی پیش رفت یہاں نظر آئے گی۔", "انضمّ إلى دورة وسيظهر تقدّمك هنا."],
-  ["Academy owner", "ادارے کے مالک", "مالك الأكاديمية"],
+  ["Super admin", "سپر ایڈمن", "المشرف العام"],
   ["Academy admin", "ادارے کے منتظم", "مشرف الأكاديمية"],
   ["Instructor", "استاذ", "مدرّس"],
   ["Student", "طالب علم", "طالب"],

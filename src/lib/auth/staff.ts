@@ -56,7 +56,7 @@ export const STAFF_ERRORS: Readonly<Record<string, string>> = {
   fields: "Enter your email and password.",
   creds: "Incorrect email or password.",
   confirm: "Please confirm your email first.",
-  notstaff: "This sign-in is for the owner and administrators. Students and teachers sign in from the Student login page.",
+  notstaff: "This sign-in is for the super admin and administrators. Students and teachers sign in from the Student login page.",
   digits: "Enter the six digits shown in your authenticator app.",
   code: "That code did not work. Check your authenticator app and try again.",
   timeout: "Your sign-in timed out. Please sign in again.",
