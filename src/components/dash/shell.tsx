@@ -24,13 +24,13 @@ export function DashShell({ locale, title, kicker, logoUrl, mark, markNode, nav,
   const signOutForm = (
     <form action={signOut}>
       <input type="hidden" name="locale" value={locale} />
-      <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[0.92rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
-        <Icon name="logout" className="h-[1.15rem] w-[1.15rem] text-white/55" /> {signOutLabel}
+      <button type="submit" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[0.84rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
+        <Icon name="logout" className="h-[1.05rem] w-[1.05rem] text-white/55" /> {signOutLabel}
       </button>
     </form>
   );
   return (
-    <div className="dash-root min-h-screen bg-surface text-ink lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="dash-root min-h-screen bg-surface text-ink lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="sb-dark flex flex-col bg-primary-dark text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden">
         <div className="flex items-center gap-3 px-4 pb-3 pt-4 lg:px-5 lg:pb-5 lg:pt-6">
           {markNode ? <span className="shrink-0">{markNode}</span> : (
@@ -39,8 +39,8 @@ export function DashShell({ locale, title, kicker, logoUrl, mark, markNode, nav,
             </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 break-words font-display text-[1.06rem] leading-tight">{title}</span>
-            <span className="block truncate text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-gold">{kicker}</span>
+            <span className="line-clamp-2 break-words font-display text-[1rem] leading-tight">{title}</span>
+            <span className="block truncate text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-gold">{kicker}</span>
           </span>
           <span className="flex items-center gap-1 lg:hidden">
             {switchHref && <Link href={switchHref} aria-label={switchLabel ?? "Switch dashboard"} className="grid h-9 w-9 place-items-center rounded-lg text-gold hover:bg-white/10"><Icon name="layers" className="h-[1.1rem] w-[1.1rem]" /></Link>}
@@ -51,26 +51,26 @@ export function DashShell({ locale, title, kicker, logoUrl, mark, markNode, nav,
         <DashNav items={nav} label={navLabel} />
         <div className="hidden shrink-0 border-t border-white/10 p-3 lg:block">
           {switchHref && (
-            <Link href={switchHref} className="mb-2 flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-[0.92rem] font-semibold text-gold transition-colors hover:bg-white/[0.07]">
-              <Icon name="layers" className="h-[1.15rem] w-[1.15rem]" /> {switchLabel ?? "Switch dashboard"}
+            <Link href={switchHref} className="mb-2 flex items-center gap-2.5 rounded-lg border border-gold/40 px-3 py-2 text-[0.84rem] font-semibold text-gold transition-colors hover:bg-white/[0.07]">
+              <Icon name="layers" className="h-[1.05rem] w-[1.05rem]" /> {switchLabel ?? "Switch dashboard"}
             </Link>
           )}
           {viewHref && (
-            <Link href={viewHref} className="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.92rem] font-medium text-gold transition-colors hover:bg-white/[0.07]">
-              <Icon name="external" className="h-[1.15rem] w-[1.15rem]" /> {viewLabel ?? "View public page"}
+            <Link href={viewHref} className="mb-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.84rem] font-medium text-gold transition-colors hover:bg-white/[0.07]">
+              <Icon name="external" className="h-[1.05rem] w-[1.05rem]" /> {viewLabel ?? "View public page"}
             </Link>
           )}
           {footerLinks ? footerLinks.map((l) => (
-            <Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.92rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
-              <Icon name={l.icon} className="h-[1.15rem] w-[1.15rem] text-white/55" /> {l.label}
+            <Link key={l.href} href={l.href} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.84rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
+              <Icon name={l.icon} className="h-[1.05rem] w-[1.05rem] text-white/55" /> {l.label}
             </Link>
           )) : (
-            <Link href={href(isLocale(locale) ? locale : defaultLocale, "/admin/security")} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.92rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
-              <Icon name="lock" className="h-[1.15rem] w-[1.15rem] text-white/55" /> Sign-in security
+            <Link href={href(isLocale(locale) ? locale : defaultLocale, "/admin/security")} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.84rem] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white">
+              <Icon name="lock" className="h-[1.05rem] w-[1.05rem] text-white/55" /> Sign-in security
             </Link>
           )}
           {signOutForm}
-          {who && <p className="mt-2 truncate px-3 pb-1 text-[0.8rem] text-white/55">{who}</p>}
+          {who && <p className="mt-2 truncate px-3 pb-1 text-[0.74rem] text-white/55">{who}</p>}
         </div>
       </aside>
       <div className="min-w-0">{children}</div>
