@@ -11,7 +11,7 @@ export function StorageMeter({ s }: { s: StorageSummary }) {
   const lib = s.limit_bytes ? Math.min(100, (s.library_bytes / s.limit_bytes) * 100) : 0;
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.85rem]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.8rem]">
         <span className="font-semibold">Storage</span>
         <span className="text-ink-soft">{fmtBytes(used)} of {fmtBytes(s.limit_bytes)} used</span>
       </div>
@@ -19,7 +19,7 @@ export function StorageMeter({ s }: { s: StorageSummary }) {
         <div className={`h-full ${near ? "bg-gold-deep" : "bg-primary"}`} style={{ width: `${used ? Math.max(lib, 2) : 0}%` }} />
         <div className="h-full bg-primary/45" style={{ width: `${Math.max(0, Math.min(pct, 100) - lib)}%` }} />
       </div>
-      <p className="mt-1.5 text-[0.84rem] text-ink-soft">
+      <p className="mt-1.5 text-[0.8rem] text-ink-soft">
         Library files {fmtBytes(s.library_bytes)} ({s.files.toLocaleString("en-PK")} {s.files === 1 ? "file" : "files"}), student recordings {fmtBytes(s.recitation_bytes)}.
         {near && " You are close to the limit. Delete files you no longer need, or ask us for a bigger plan."}
       </p>

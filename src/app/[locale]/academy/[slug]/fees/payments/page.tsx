@@ -41,7 +41,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
       <nav aria-label="Payment status" className="mb-4 flex flex-wrap gap-2">
         {TABS.map(([k, label]) => (
           <Link key={k} href={tab(k)} aria-current={status === k ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-[0.88rem] font-semibold transition-colors ${status === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
+            className={`rounded-full border px-4 py-1.5 text-[0.84rem] font-semibold transition-colors ${status === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
             {label}{k === "pending" && summary?.pending_count ? ` (${summary.pending_count})` : ""}
           </Link>
         ))}
@@ -57,7 +57,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
         <ul className="space-y-3">{rows.map((p) => <PaymentCard key={p.payment_id} p={p} locale={locale} base={base} />)}</ul>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.85rem] text-ink-soft">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.8rem] text-ink-soft">
         <span>{total === 0 ? "" : `Showing ${(page - 1) * PAGE_SIZE + 1} to ${Math.min(page * PAGE_SIZE, total)} of ${total}`}</span>
         <span className="flex gap-2">
           {page > 1 && <Link className="btn btn-ghost !py-1.5" href={`${base}/payments?status=${status}&page=${page - 1}`}>Previous</Link>}
@@ -75,22 +75,22 @@ function PaymentCard({ p, locale, base }: { p: PaymentRow; locale: Locale; base:
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="font-semibold">{p.student_name} <span className="font-normal text-ink-soft">paid</span> {formatMoney(p.amount_paisa, p.currency ?? "PKR")}</p>
-          <p className="text-[0.85rem] text-ink-soft">{p.fee_title}{part}</p>
+          <p className="text-[0.8rem] text-ink-soft">{p.fee_title}{part}</p>
         </div>
         <Pill tone={PAYMENT_TONE[p.status]}>{PAYMENT_LABEL[p.status]}</Pill>
       </div>
-      <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[0.88rem] sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[0.84rem] sm:grid-cols-2 lg:grid-cols-4">
         <div><dt className="text-ink-soft">Paid on</dt><dd className="font-medium">{fmtDay(p.paid_on)}</dd></div>
         <div><dt className="text-ink-soft">How</dt><dd className="font-medium">{METHOD_LABEL[p.method]}</dd></div>
         <div><dt className="text-ink-soft">Transaction ID</dt><dd className="break-all font-medium" dir="ltr">{p.reference ?? "-"}</dd></div>
         <div><dt className="text-ink-soft">{p.source === "student" ? "Sent by the student" : p.source === "gateway" ? "Paid online" : "Recorded by the academy"}</dt><dd className="font-medium">{p.receipt_no ? `Receipt ${p.receipt_no}` : fmtDay(p.created_at)}</dd></div>
       </dl>
-      {p.note && <p className="mt-2 text-[0.88rem] text-ink-soft">Note: {p.note}</p>}
-      {p.reject_reason && <p className="mt-2 text-[0.88rem] text-danger">{p.status === "voided" ? "Voided because" : "Rejected because"}: {p.reject_reason}</p>}
+      {p.note && <p className="mt-2 text-[0.84rem] text-ink-soft">Note: {p.note}</p>}
+      {p.reject_reason && <p className="mt-2 text-[0.84rem] text-danger">{p.status === "voided" ? "Voided because" : "Rejected because"}: {p.reject_reason}</p>}
 
       <div className="mt-3 flex flex-wrap items-start gap-x-5 gap-y-3">
-        {p.proof_path && <a className="btn btn-ghost !py-1.5 text-[0.85rem]" href={`${base}/proof?path=${encodeURIComponent(p.proof_path)}`} target="_blank" rel="noopener noreferrer">View the screenshot</a>}
-        {(p.status === "approved" || p.status === "voided") && <Link className="btn btn-ghost !py-1.5 text-[0.85rem]" href={href(locale, `/receipt/${p.payment_id}`)} target="_blank">Open receipt</Link>}
+        {p.proof_path && <a className="btn btn-ghost !py-1.5 text-[0.8rem]" href={`${base}/proof?path=${encodeURIComponent(p.proof_path)}`} target="_blank" rel="noopener noreferrer">View the screenshot</a>}
+        {(p.status === "approved" || p.status === "voided") && <Link className="btn btn-ghost !py-1.5 text-[0.8rem]" href={href(locale, `/receipt/${p.payment_id}`)} target="_blank">Open receipt</Link>}
       </div>
 
       {p.status === "pending" && (
@@ -106,8 +106,8 @@ function PaymentCard({ p, locale, base }: { p: PaymentRow; locale: Locale; base:
       )}
       {p.status === "approved" && (
         <details className="mt-3 border-t border-line pt-3">
-          <summary className="cursor-pointer text-[0.85rem] font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">{p.source === "gateway" ? "Void this online payment" : "Entered by mistake? Void this payment"}</summary>
-          {p.source === "gateway" && <p className="mt-2 text-[0.85rem] text-ink-soft">To give the money back, refund it in your gateway account. When the gateway confirms the refund, this payment is voided here by itself. Void it by hand only for a practice payment.</p>}
+          <summary className="cursor-pointer text-[0.8rem] font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">{p.source === "gateway" ? "Void this online payment" : "Entered by mistake? Void this payment"}</summary>
+          {p.source === "gateway" && <p className="mt-2 text-[0.8rem] text-ink-soft">To give the money back, refund it in your gateway account. When the gateway confirms the refund, this payment is voided here by itself. Void it by hand only for a practice payment.</p>}
           <form action={voidPayment} className="mt-3 flex flex-wrap items-end gap-3">
             <input type="hidden" name="locale" value={locale} /><input type="hidden" name="payment_id" value={p.payment_id} />
             <div className="min-w-48 flex-1">

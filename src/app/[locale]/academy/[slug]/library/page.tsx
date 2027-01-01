@@ -110,7 +110,7 @@ export default async function LibraryPage({ params, searchParams }: PageProps<"/
                   <div>
                     <label className="label" htmlFor="lnk-url">Link address</label>
                     <input className="field" id="lnk-url" name="url" type="url" inputMode="url" required maxLength={2000} autoComplete="off" placeholder="https://drive.google.com/file/d/..." />
-                    <p className="mt-1 text-[0.85rem] text-ink-soft">
+                    <p className="mt-1 text-[0.8rem] text-ink-soft">
                       In Google Drive, set sharing to &ldquo;Anyone with the link&rdquo; and the role to Viewer, or your students will be asked for access.
                       Anyone who has the address can open the file, so share only what you are happy for them to pass on. Students open it on its own site, in a new tab.
                     </p>

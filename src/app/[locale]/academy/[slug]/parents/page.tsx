@@ -73,7 +73,7 @@ export default async function ParentsPage({ params, searchParams }: PageProps<"/
                   <tbody className="divide-y divide-line">
                     {active.map((l) => (
                       <tr key={l.link_id}>
-                        <td className={TD}><span className="block font-semibold">{l.parent_name || "Parent"}</span><span className="text-[0.82rem] text-ink-soft">{RELATION_LABEL[l.relation]}</span></td>
+                        <td className={TD}><span className="block font-semibold">{l.parent_name || "Parent"}</span><span className="text-[0.78rem] text-ink-soft">{RELATION_LABEL[l.relation]}</span></td>
                         <td className={TD}>{l.student_name}</td>
                         <td className={TD}>{fmtDay(l.claimed_at)}</td>
                         <td className={`${TD} text-end`}>
@@ -99,7 +99,7 @@ export default async function ParentsPage({ params, searchParams }: PageProps<"/
                   <li key={l.link_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="block font-mono text-lg font-bold tracking-[0.14em]">{l.code ? showCode(l.code) : ""}</span>
-                      <span className="block truncate text-[0.82rem] text-ink-soft">{RELATION_LABEL[l.relation]} of {l.student_name} · valid until {fmtDay(l.expires_at)}</span>
+                      <span className="block truncate text-[0.78rem] text-ink-soft">{RELATION_LABEL[l.relation]} of {l.student_name} · valid until {fmtDay(l.expires_at)}</span>
                     </span>
                     {l.code && <CopyButton text={words(l.student_name, l.code)} label="Copy message" />}
                     <form action={endParentLink}>
@@ -143,7 +143,7 @@ export default async function ParentsPage({ params, searchParams }: PageProps<"/
                 </select>
               </div>
               <button className="btn btn-primary" type="submit" disabled={!allowed}>Make a code</button>
-              {!allowed && <p className="text-[0.84rem] text-ink-soft">Not available on your current plan.</p>}
+              {!allowed && <p className="text-[0.8rem] text-ink-soft">Not available on your current plan.</p>}
             </form>
           )}
         </Panel>

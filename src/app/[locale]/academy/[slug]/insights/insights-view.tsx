@@ -52,12 +52,12 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
       <div className="mt-6 space-y-6">
         <Panel title="Needs your attention" hint="Things that have been left waiting, or students who may be slipping away.">
           {attention.length === 0 ? (
-            <p className="flex items-center gap-2 text-[0.95rem]"><Pill tone="ok">All clear</Pill> No application or question has waited more than 3 days, and no student is missing most of their classes.</p>
+            <p className="flex items-center gap-2 text-[0.9rem]"><Pill tone="ok">All clear</Pill> No application or question has waited more than 3 days, and no student is missing most of their classes.</p>
           ) : (
             <ul className="divide-y divide-line">
               {attention.map((x) => (
                 <li key={x.text}>
-                  <Link href={x.to} className="group flex items-center justify-between gap-4 py-3 text-[0.95rem] first:pt-0 last:pb-0">
+                  <Link href={x.to} className="group flex items-center justify-between gap-4 py-3 text-[0.9rem] first:pt-0 last:pb-0">
                     <span>{x.text}</span>
                     <Icon name="arrow" className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
                   </Link>
@@ -77,20 +77,20 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
           <TableView caption="Class attendance each week" head={["Week starting", "Present or late", "Marked", "Rate"]}
             rows={w.map((x) => [week(x.week), x.present, x.marked, x.marked ? `${percent(x.present, x.marked)}%` : "-"])} />
 
-          <h3 className="mt-7 font-display text-[1.1rem] text-primary-dark">Batch by batch</h3>
-          <p className="text-[0.85rem] text-ink-soft">The last 8 weeks, lowest attendance first.</p>
+          <h3 className="mt-7 font-display text-[1.02rem] text-primary-dark">Batch by batch</h3>
+          <p className="text-[0.8rem] text-ink-soft">The last 8 weeks, lowest attendance first.</p>
           {ins.batches.length === 0 ? (
-            <p className="mt-3 text-[0.92rem] text-ink-soft">No batch has had attendance marked in the last 8 weeks.</p>
+            <p className="mt-3 text-[0.88rem] text-ink-soft">No batch has had attendance marked in the last 8 weeks.</p>
           ) : (
             <ul className="mt-3 divide-y divide-line">
               {ins.batches.map((b) => (
                 <li key={b.id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                     <p className="min-w-0 font-semibold">{b.name}{b.course ? <span className="font-normal text-ink-soft"> &middot; {b.course}</span> : null}</p>
-                    <p className="text-[0.85rem] text-ink-soft"><span className="text-[1rem] font-semibold text-ink">{b.rate}%</span> attended</p>
+                    <p className="text-[0.8rem] text-ink-soft"><span className="text-[0.94rem] font-semibold text-ink">{b.rate}%</span> attended</p>
                   </div>
                   <div className="mt-1.5"><RateBar rate={b.rate} label={`${b.name} attendance`} /></div>
-                  <p className="mt-1 text-[0.84rem] text-ink-soft">{plural(b.classes, "class", "classes")} &middot; {plural(b.students, "student", "students")} now &middot; {b.present} of {b.marked} marks present or late</p>
+                  <p className="mt-1 text-[0.8rem] text-ink-soft">{plural(b.classes, "class", "classes")} &middot; {plural(b.students, "student", "students")} now &middot; {b.present} of {b.marked} marks present or late</p>
                 </li>
               ))}
             </ul>
@@ -99,13 +99,13 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
 
         <Panel id="check-in" title="Students to check on" hint="Absent from at least 3 of their last 5 marked classes in a batch. A call or message from the teacher often brings a student back.">
           {ins.check_in.length === 0 ? (
-            <p className="text-[0.95rem] text-ink-soft">No student is missing most of their classes. Students with fewer than 3 marked classes are not counted yet.</p>
+            <p className="text-[0.9rem] text-ink-soft">No student is missing most of their classes. Students with fewer than 3 marked classes are not counted yet.</p>
           ) : (
             <ul className="divide-y divide-line">
               {ins.check_in.map((s) => (
                 <li key={`${s.student_id}-${s.batch}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
                   <p className="min-w-0"><span className="font-semibold">{s.name}</span> <span className="text-ink-soft">&middot; {s.batch}</span></p>
-                  <p className="flex flex-wrap items-center gap-2 text-[0.88rem]">
+                  <p className="flex flex-wrap items-center gap-2 text-[0.84rem]">
                     <span>Absent {s.absent} of the last {s.of}</span>
                     {s.overdue_paisa > 0 && <Pill tone="warn">{money(s.overdue_paisa)} overdue</Pill>}
                   </p>
@@ -118,13 +118,13 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
         <Panel title="Applications and questions" hint="Applications that arrived in the last 90 days, and where they stand now.">
           <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div>
-              <p className="mb-1 text-[0.85rem] font-semibold text-ink-soft">Applications each week</p>
+              <p className="mb-1 text-[0.8rem] font-semibold text-ink-soft">Applications each week</p>
               <ColumnChart points={applications} partialLast ariaLabel={`Applications each week: ${sumOf(w, "applications")} in 12 weeks`} empty="No applications in the last 12 weeks." />
               <TableView caption="Applications and questions each week" head={["Week starting", "Applications", "Questions"]} rows={w.map((x) => [week(x.week), x.applications, x.questions])} />
             </div>
             <div>
-              <p className="mb-3 text-[0.85rem] font-semibold text-ink-soft">{a.received ? `${plural(a.received, "application", "applications")} in 90 days` : "Applications in 90 days"}</p>
-              {a.received === 0 ? <p className="text-[0.92rem] text-ink-soft">None yet. Open admissions in Settings and share your page.</p> : (
+              <p className="mb-3 text-[0.8rem] font-semibold text-ink-soft">{a.received ? `${plural(a.received, "application", "applications")} in 90 days` : "Applications in 90 days"}</p>
+              {a.received === 0 ? <p className="text-[0.88rem] text-ink-soft">None yet. Open admissions in Settings and share your page.</p> : (
                 <SplitBar ariaLabel="Where the applications stand" parts={[
                   { label: "Waiting for a reply", value: a.waiting, color: "bg-gold-deep" },
                   { label: "Being followed up", value: a.contacted, color: "bg-gold" },
@@ -151,22 +151,22 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
               ["Overdue now", f.overdue_fees ? `${money(f.overdue_paisa)} on ${plural(f.overdue_fees, "fee", "fees")}` : "Nothing"],
               ["Students with overdue fees", f.overdue_students.toLocaleString("en-PK")],
             ]} />
-            <p className="mt-4 text-[0.88rem]"><Link href={p("/fees/reports")} className="font-semibold text-primary underline underline-offset-2">Month-by-month fee reports</Link></p>
+            <p className="mt-4 text-[0.84rem]"><Link href={p("/fees/reports")} className="font-semibold text-primary underline underline-offset-2">Month-by-month fee reports</Link></p>
           </Panel>
           <Panel title="Student reviews">
             {ins.reviews.count === 0 ? (
-              <p className="text-[0.95rem] text-ink-soft">No reviews yet. Students can review the academy after their first week.</p>
+              <p className="text-[0.9rem] text-ink-soft">No reviews yet. Students can review the academy after their first week.</p>
             ) : (
               <Facts rows={[
                 ["Average", `${ins.reviews.average} out of 5`],
                 ["Reviews shown", ins.reviews.count.toLocaleString("en-PK")],
               ]} />
             )}
-            <p className="mt-4 text-[0.88rem]"><Link href={p("/reviews")} className="font-semibold text-primary underline underline-offset-2">Read and answer reviews</Link></p>
+            <p className="mt-4 text-[0.84rem]"><Link href={p("/reviews")} className="font-semibold text-primary underline underline-offset-2">Read and answer reviews</Link></p>
           </Panel>
         </div>
 
-        <p className="text-[0.85rem] leading-relaxed text-ink-soft">
+        <p className="text-[0.8rem] leading-relaxed text-ink-soft">
           What this page cannot tell you: the platform does not record who visits your public page, so there are no visitor or sign-up rate figures. Everything above comes from the classes, applications, fees and reviews you already keep.
         </p>
       </div>

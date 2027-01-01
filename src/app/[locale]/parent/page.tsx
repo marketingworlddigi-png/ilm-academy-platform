@@ -30,7 +30,7 @@ export default async function ParentHomePage({ params, searchParams }: PageProps
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Parent view")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("Follow your child")}</h1>
+          <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{t("Follow your child")}</h1>
           <p className="mt-2 max-w-2xl text-white/75">{t("See your child's attendance, fees and report cards. You can look, but you cannot change anything.")}</p>
         </div>
       </section>
@@ -43,7 +43,7 @@ export default async function ParentHomePage({ params, searchParams }: PageProps
         ) : (
           <>
             <section aria-labelledby="code-h">
-              <h2 id="code-h" className="text-2xl font-bold">{t("Enter the code from the academy")}</h2>
+              <h2 id="code-h" className="text-xl font-bold">{t("Enter the code from the academy")}</h2>
               <Card className="mt-4 p-4 sm:p-5">
                 <form action={claimParentCode} className="flex flex-wrap items-end gap-3">
                   <input type="hidden" name="locale" value={locale} />
@@ -59,7 +59,7 @@ export default async function ParentHomePage({ params, searchParams }: PageProps
             </section>
 
             <section aria-labelledby="kids-h">
-              <h2 id="kids-h" className="text-2xl font-bold">{t("Your children")}</h2>
+              <h2 id="kids-h" className="text-xl font-bold">{t("Your children")}</h2>
               {children.length === 0 ? (
                 <div className="mt-4">
                   <EmptyState title={t("No child linked yet")}>{t("When an academy gives you a code, enter it above and your child appears here.")}</EmptyState>

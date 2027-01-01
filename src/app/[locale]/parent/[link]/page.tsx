@@ -63,7 +63,7 @@ export default async function ParentChildPage({ params, searchParams }: PageProp
       <section className="khatam page-hero text-white">
         <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Parent view")} &middot; {t(RELATION_MSG[child.relation])}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl"><bdi>{child.student_name}</bdi></h1>
+          <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl"><bdi>{child.student_name}</bdi></h1>
           <p className="mt-2 max-w-2xl text-white/75"><bdi>{child.academy_name}</bdi></p>
         </div>
       </section>
@@ -77,7 +77,7 @@ export default async function ParentChildPage({ params, searchParams }: PageProp
         ) : (
           <>
             <section aria-labelledby="att-h">
-              <h2 id="att-h" className="text-2xl font-bold">{t("Attendance")}</h2>
+              <h2 id="att-h" className="text-xl font-bold">{t("Attendance")}</h2>
               {attendance.length === 0 ? (
                 <div className="mt-4"><EmptyState title={t("No attendance yet")}>{t("Attendance appears here once your child's classes have started.")}</EmptyState></div>
               ) : (
@@ -108,12 +108,12 @@ export default async function ParentChildPage({ params, searchParams }: PageProp
             </section>
 
             <section aria-labelledby="fee-h">
-              <h2 id="fee-h" className="text-2xl font-bold">{t("Fees")}</h2>
+              <h2 id="fee-h" className="text-xl font-bold">{t("Fees")}</h2>
               {fees.length === 0 ? (
                 <div className="mt-4"><EmptyState title={t("No fees yet")}>{t("When the academy charges a fee, it shows here.")}</EmptyState></div>
               ) : (
                 <>
-                  <p role="status" className="mt-3 text-[0.95rem] text-ink-soft">
+                  <p role="status" className="mt-3 text-[0.9rem] text-ink-soft">
                     {owed > 0
                       ? <>{t("Still to pay")}: <strong className="text-ink"><bdi>{owedText}</bdi></strong>{overdue > 0 ? <> &middot; <span className="font-semibold text-danger">{t.n(overdue, "{n} fee is overdue", "{n} fees are overdue")}</span></> : null}</>
                       : t("Nothing is owed right now.")}
@@ -131,7 +131,7 @@ export default async function ParentChildPage({ params, searchParams }: PageProp
                             </div>
                             <Badge tone={FEE_STATE_BADGE[f.state]}>{t(FEE_STATE_MSG[f.state])}</Badge>
                           </div>
-                          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.9rem] sm:grid-cols-4">
+                          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.86rem] sm:grid-cols-4">
                             <div><dt className="text-ink-soft">{t("Fee")}</dt><dd className="font-medium"><bdi>{money(f.net_paisa)}</bdi></dd></div>
                             <div><dt className="text-ink-soft">{t("Paid")}</dt><dd className="font-medium"><bdi>{money(f.paid_paisa)}</bdi></dd></div>
                             <div><dt className="text-ink-soft">{t("Waiting for approval")}</dt><dd className="font-medium"><bdi>{money(f.pending_paisa)}</bdi></dd></div>
@@ -149,13 +149,13 @@ export default async function ParentChildPage({ params, searchParams }: PageProp
 
             {hifz.length > 0 && (
               <section aria-labelledby="hz-h" className="space-y-4">
-                <h2 id="hz-h" className="text-2xl font-bold">{t("Hifz diary")}</h2>
+                <h2 id="hz-h" className="text-xl font-bold">{t("Hifz diary")}</h2>
                 <HifzDiary entries={hifz} t={t} locale={locale} today={dayKey(new Date(currentTime()).toISOString())} />
               </section>
             )}
 
             <section aria-labelledby="rc-h" className="space-y-6">
-              <h2 id="rc-h" className="text-2xl font-bold">{t("Report cards")}</h2>
+              <h2 id="rc-h" className="text-xl font-bold">{t("Report cards")}</h2>
               {cards.length === 0 ? (
                 <EmptyState title={t("No report cards yet")}>{t("When the academy publishes the results of a term, the report card appears here.")}</EmptyState>
               ) : (

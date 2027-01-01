@@ -75,7 +75,7 @@ export default async function DomainPage({ params, searchParams }: PageProps<"/[
               row && <p className="font-semibold" dir="ltr">{row.hostname}</p>
             )}
             {row && row.status !== "active" && (
-              <p className="mt-3 text-[0.85rem] text-ink-soft">Changing the address starts the check again. The old address stops working.</p>
+              <p className="mt-3 text-[0.8rem] text-ink-soft">Changing the address starts the check again. The old address stops working.</p>
             )}
           </Panel>
 
@@ -85,15 +85,15 @@ export default async function DomainPage({ params, searchParams }: PageProps<"/[
               <ol className="space-y-4">
                 {records.map((r, i) => (
                   <li key={r.type} className="rounded-xl border border-line p-4">
-                    <p className="flex flex-wrap items-center gap-2 text-[0.9rem]">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[0.84rem] font-bold text-white">{i + 1}</span>
+                    <p className="flex flex-wrap items-center gap-2 text-[0.86rem]">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[0.8rem] font-bold text-white">{i + 1}</span>
                       <span className="font-semibold">{r.type} record</span>
                       <span className="text-ink-soft">{r.purpose}</span>
                     </p>
-                    <dl className="mt-3 grid gap-x-4 gap-y-2 text-[0.88rem] sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+                    <dl className="mt-3 grid gap-x-4 gap-y-2 text-[0.84rem] sm:grid-cols-[6.5rem_minmax(0,1fr)]">
                       <dt className="text-ink-soft">Name</dt>
                       <dd className="min-w-0"><code dir="ltr" className="select-all break-all rounded bg-paper-2 px-1.5 py-0.5">{relativeName(r.name, row.hostname)}</code>
-                        <span className="ms-2 text-[0.84rem] text-ink-soft">(full name <bdi dir="ltr">{r.name}</bdi>)</span></dd>
+                        <span className="ms-2 text-[0.8rem] text-ink-soft">(full name <bdi dir="ltr">{r.name}</bdi>)</span></dd>
                       <dt className="text-ink-soft">Value</dt>
                       <dd className="min-w-0"><code dir="ltr" className="select-all break-all rounded bg-paper-2 px-1.5 py-0.5">{r.value}</code></dd>
                     </dl>
@@ -101,32 +101,32 @@ export default async function DomainPage({ params, searchParams }: PageProps<"/[
                 ))}
               </ol>
               {!target && (
-                <p className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-[0.88rem]">
+                <p className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-[0.84rem]">
                   The second record (CNAME) is not shown yet because the platform has not set its connection address. Add the first record now; the platform team will tell you the second.
                 </p>
               )}
               {isApexDomain(row.hostname) && (
-                <p className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-[0.88rem]">
+                <p className="mt-4 rounded-lg border border-line bg-paper-2 p-3 text-[0.84rem]">
                   <strong>{row.hostname}</strong> is a main domain. Many registrars do not allow a CNAME record on a main domain. If yours does not, connect a subdomain instead, such as <bdi dir="ltr">learn.{row.hostname}</bdi>.
                 </p>
               )}
-              <p className="mt-4 text-[0.85rem] text-ink-soft">DNS changes can take a few minutes, sometimes a few hours, to spread. If your domain is on Cloudflare, set the CNAME to &ldquo;DNS only&rdquo; (grey cloud).</p>
+              <p className="mt-4 text-[0.8rem] text-ink-soft">DNS changes can take a few minutes, sometimes a few hours, to spread. If your domain is on Cloudflare, set the CNAME to &ldquo;DNS only&rdquo; (grey cloud).</p>
             </Panel>
           )}
 
           {row && (
             <Panel title="Status" action={<Pill tone={TONE[row.status]}>{STATUS_LABEL[row.status]}</Pill>}>
               {row.status === "active" ? (
-                <p className="text-[0.92rem]">Your academy is live at <a className="font-semibold text-primary underline" dir="ltr" href={link ?? undefined} target="_blank" rel="noopener noreferrer">{row.hostname}</a>. Students who open it see your name, your logo and your colours.</p>
+                <p className="text-[0.88rem]">Your academy is live at <a className="font-semibold text-primary underline" dir="ltr" href={link ?? undefined} target="_blank" rel="noopener noreferrer">{row.hostname}</a>. Students who open it see your name, your logo and your colours.</p>
               ) : (
                 <>
-                  <p className="text-[0.92rem]">
+                  <p className="text-[0.88rem]">
                     {row.status === "verified" ? "Your domain is confirmed. The secure certificate is being set up, which usually takes a few minutes."
                       : row.status === "failed" ? "Something needs fixing before your address can go live."
                         : "Waiting for the records above to show up in DNS."}
                   </p>
-                  {row.last_error && <p className="mt-2 rounded-lg bg-paper-2 px-3 py-2 text-[0.9rem]">{row.last_error}</p>}
-                  {row.checked_at && <p className="mt-2 text-[0.82rem] text-ink-soft">Last checked {ago(row.checked_at)}.</p>}
+                  {row.last_error && <p className="mt-2 rounded-lg bg-paper-2 px-3 py-2 text-[0.86rem]">{row.last_error}</p>}
+                  {row.checked_at && <p className="mt-2 text-[0.78rem] text-ink-soft">Last checked {ago(row.checked_at)}.</p>}
                 </>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -141,15 +141,15 @@ export default async function DomainPage({ params, searchParams }: PageProps<"/[
                 )}
               </div>
               <details className="mt-4">
-                <summary className="cursor-pointer text-[0.88rem] font-semibold text-ink-soft underline-offset-2 hover:underline">Remove this address</summary>
+                <summary className="cursor-pointer text-[0.84rem] font-semibold text-ink-soft underline-offset-2 hover:underline">Remove this address</summary>
                 <form action={disconnectDomain} className="mt-3 rounded-xl border border-line p-4">
                   <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} />
-                  <p className="text-[0.88rem]">{row.status === "active" ? "Your own address stops working straight away. Students can still use your page on the platform." : "This forgets the address and its records. You can connect another one afterwards."}</p>
+                  <p className="text-[0.84rem]">{row.status === "active" ? "Your own address stops working straight away. Students can still use your page on the platform." : "This forgets the address and its records. You can connect another one afterwards."}</p>
                   <button className="btn btn-ghost mt-3" type="submit">Yes, remove it</button>
                 </form>
               </details>
               {row.status === "active" && (
-                <p className="mt-3 text-[0.85rem] text-ink-soft">Students sign in on this address too. Emails from the platform still link to the platform&apos;s own address.</p>
+                <p className="mt-3 text-[0.8rem] text-ink-soft">Students sign in on this address too. Emails from the platform still link to the platform&apos;s own address.</p>
               )}
             </Panel>
           )}

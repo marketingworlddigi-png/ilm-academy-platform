@@ -86,7 +86,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
         {resume && lastRow && (
           <Card className="flex flex-wrap items-center justify-between gap-4 border-primary p-5">
             <div className="min-w-0">
-              <p className="text-[0.85rem] font-bold uppercase tracking-wider text-primary">{t("Resume")}</p>
+              <p className="text-[0.8rem] font-bold uppercase tracking-wider text-primary">{t("Resume")}</p>
               <p className="mt-1 text-lg font-bold">{lessonRow?.title ?? resume.title}</p>
               <p className="text-sm text-muted">{resume.title} &middot; {resume.academy}</p>
               <ProgressBar value={resume.percent} className="mt-3 w-64 max-w-full" label={t("Course progress")} />
@@ -114,7 +114,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
         )}
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-[1.6rem] leading-tight text-primary-dark">{t("My courses")}</h2>
+            <h2 className="font-display text-[1.4rem] leading-tight text-primary-dark">{t("My courses")}</h2>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <Link href={href(locale, "/learn/notifications")} className="text-sm font-semibold text-primary hover:underline">{t("Notifications")}</Link>
               <Link href={href(locale, "/account")} className="text-sm font-semibold text-primary hover:underline">{t("Account")} <Arrow /></Link>
@@ -129,7 +129,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
                   <Link href={href(locale, c.base)} className="font-semibold leading-snug text-ink hover:text-primary">{c.title}</Link>
                   <p className="text-sm text-muted">{c.academy}</p>
                   <ProgressBar value={c.percent} className="mt-4" label={t("{title} progress", { title: c.title })} />
-                  <p className="mt-1 text-[0.85rem] text-muted">{t("{done} of {total} lessons", { done: c.done, total: c.total })} &middot; {c.percent}%</p>
+                  <p className="mt-1 text-[0.8rem] text-muted">{t("{done} of {total} lessons", { done: c.done, total: c.total })} &middot; {c.percent}%</p>
                   <CourseClasses rows={batchesByCourse ? (batchesByCourse.get(c.id) ?? []) : null} tell={isAcademyMode()} locale={locale} tag={tag} t={t} />
                 </Card>
               ))}

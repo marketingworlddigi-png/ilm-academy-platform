@@ -41,7 +41,7 @@ export default async function MyReviewPage({ params, searchParams }: PageProps<"
       <PageHead kicker={t("Student area")} title={t("Review my academy")} intro={t("Tell other families what studying here is like. You can write one review for each academy and change it whenever you like.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {academies.length === 0 ? (
@@ -53,7 +53,7 @@ export default async function MyReviewPage({ params, searchParams }: PageProps<"
             const review = state.review;
             return (
               <section key={a.id} aria-labelledby={`rv-${a.id}`} className="space-y-5">
-                <h2 id={`rv-${a.id}`} className="text-2xl font-bold"><bdi>{a.name}</bdi></h2>
+                <h2 id={`rv-${a.id}`} className="text-xl font-bold"><bdi>{a.name}</bdi></h2>
 
                 {review && (
                   <Card className="space-y-3 p-4 sm:p-5">

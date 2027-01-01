@@ -35,14 +35,14 @@ export default async function MyReportCardsPage({ params }: PageProps<"/[locale]
       <PageHead kicker={t("Student area")} title={t("My report cards")} intro={t("Your results for each term, with your attendance and your teacher's remarks.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {shown.length === 0 ? (
           <EmptyState title={t("No report cards yet")}>{t("When your academy publishes the results of a term, your report card appears here.")}</EmptyState>
         ) : (
           shown.map(({ a, cards: list }) => (
             <section key={a.id} aria-labelledby={`rc-${a.id}`} className="space-y-8">
-              <h2 id={`rc-${a.id}`} className={several ? "text-2xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
+              <h2 id={`rc-${a.id}`} className={several ? "text-xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
               {list.map((c) => (
                 <div key={c.term_id}>
                   <div className="mb-3 flex justify-end">

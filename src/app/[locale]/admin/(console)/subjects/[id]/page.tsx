@@ -21,7 +21,7 @@ export default async function SubjectDetail({ params, searchParams }: PageProps<
 
   return (
     <Page narrow>
-      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/subjects")}>All subjects</Link></p>
+      <p className="mb-3 text-[0.9rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/subjects")}>All subjects</Link></p>
       <PageHead title={subject.name_en} />
       <Flash error={error} notice={notice} />
       <Panel title="Subject details" className="mt-8">

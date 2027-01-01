@@ -57,7 +57,7 @@ export default async function ImportStudentsPage({ params, searchParams }: PageP
 
       <div className="mt-6 space-y-6">
         <Panel title="Add students" hint="Not sure how the file should look? Download the example, replace the lines with your students and upload it.">
-          <p className="mb-4 text-[0.88rem]">
+          <p className="mb-4 text-[0.84rem]">
             <a className="font-semibold text-primary underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE)}`} download="students-example.csv">Download an example file</a>
           </p>
           <ImportForm locale={locale} academyId={academy.id} courses={courses.map((c) => ({ id: c.id, label: c.status === "published" ? c.title : `${c.title} (${c.status})` }))}
@@ -66,7 +66,7 @@ export default async function ImportStudentsPage({ params, searchParams }: PageP
 
         <Panel title="Waiting to sign up" hint="Students on your list who have no account yet. They join your academy, with the course and batch you chose, the first time they sign in with that email address.">
           {waiting.length === 0 ? (
-            <p className="text-[0.9rem] text-ink-soft">Nobody is waiting. Everyone you import who already has an account joins straight away.</p>
+            <p className="text-[0.86rem] text-ink-soft">Nobody is waiting. Everyone you import who already has an account joins straight away.</p>
           ) : (
             <>
               <ul className="divide-y divide-line">
@@ -74,8 +74,8 @@ export default async function ImportStudentsPage({ params, searchParams }: PageP
                   <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{w.full_name ?? "No name given"}</p>
-                      <p className="break-all text-[0.82rem] text-ink-soft" dir="ltr">{w.email}</p>
-                      <p className="text-[0.82rem] text-ink-soft">
+                      <p className="break-all text-[0.78rem] text-ink-soft" dir="ltr">{w.email}</p>
+                      <p className="text-[0.78rem] text-ink-soft">
                         Added {fmtDay(w.created_at)}
                         {w.course_id && courseName.get(w.course_id) ? ` · ${courseName.get(w.course_id)}` : ""}
                         {w.batch_id && batchName.get(w.batch_id) ? ` · ${batchName.get(w.batch_id)}` : ""}
@@ -83,12 +83,12 @@ export default async function ImportStudentsPage({ params, searchParams }: PageP
                     </div>
                     <form action={cancelPreregistration}>
                       <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="id" value={w.id} />
-                      <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem] text-danger" type="submit" aria-label={`Take ${w.full_name ?? w.email} off the waiting list`}>Take off the list</button>
+                      <button className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem] text-danger" type="submit" aria-label={`Take ${w.full_name ?? w.email} off the waiting list`}>Take off the list</button>
                     </form>
                   </li>
                 ))}
               </ul>
-              {waitingTotal > waiting.length && <p className="mt-3 text-[0.82rem] text-ink-soft">Showing the latest {waiting.length} of {waitingTotal.toLocaleString("en-PK")}.</p>}
+              {waitingTotal > waiting.length && <p className="mt-3 text-[0.78rem] text-ink-soft">Showing the latest {waiting.length} of {waitingTotal.toLocaleString("en-PK")}.</p>}
             </>
           )}
         </Panel>

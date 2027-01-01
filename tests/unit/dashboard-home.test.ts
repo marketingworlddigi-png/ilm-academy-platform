@@ -135,7 +135,7 @@ describe("the older console pages share the dashboard page frame", () => {
   }
   it("the notices on those pages are no smaller than body text", () => {
     const ui = read("src/components/admin/ui.tsx");
-    expect(ui).toContain('p-3 text-[0.95rem]">{tr(notice)}');
-    expect(ui).toContain('p-3 text-[0.95rem] text-danger">{tr(error)}');
+    expect(ui).toContain('p-3 text-[0.9rem]">{tr(notice)}');
+    expect(ui).toContain('p-3 text-[0.9rem] text-danger">{tr(error)}');
   });
 });

@@ -49,16 +49,16 @@ export default async function AcademyCertificates({ params, searchParams }: Page
                       <span className="font-semibold">{c.recipient_name}</span>
                       <Pill tone={c.revoked_at ? "warn" : "ok"}>{c.revoked_at ? "Withdrawn" : "Valid"}</Pill>
                     </p>
-                    <p className="text-[0.9rem] text-ink-soft">{c.course_title}</p>
+                    <p className="text-[0.86rem] text-ink-soft">{c.course_title}</p>
                   </div>
-                  <p className="text-[0.85rem] text-ink-soft sm:text-end">
+                  <p className="text-[0.8rem] text-ink-soft sm:text-end">
                     Issued {fmtDay(c.issued_at)}{c.revoked_at ? <><br />Withdrawn {fmtDay(c.revoked_at)}</> : null}
                     <br /><Link className="font-mono text-primary underline" href={href(locale, `/certificates/${c.code}`)}>{c.code}</Link>
                   </p>
                 </div>
                 {!c.revoked_at && (
                   <details className="group mt-2">
-                    <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-[0.85rem] font-semibold text-danger hover:underline [&::-webkit-details-marker]:hidden">Withdraw this certificate</summary>
+                    <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-[0.8rem] font-semibold text-danger hover:underline [&::-webkit-details-marker]:hidden">Withdraw this certificate</summary>
                     <form action={revokeCertificate} className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                       <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy" value={academy.slug} /><input type="hidden" name="code" value={c.code} />
                       <div><label className="label" htmlFor={`r-${c.id}`}>Reason for withdrawing</label><input className="field" id={`r-${c.id}`} name="reason" required minLength={3} maxLength={300} /></div>

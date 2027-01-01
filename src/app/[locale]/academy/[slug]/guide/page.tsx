@@ -26,10 +26,10 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/academy
         <nav aria-label="Jump to an option" className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {GUIDE_GROUPS.map((g) => (
             <div key={g}>
-              <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{g}</p>
+              <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{g}</p>
               <ul className="mt-1.5 space-y-1">
                 {GUIDE_TOPICS.filter((t) => t.group === g).map((t) => (
-                  <li key={t.id}><a href={`#${t.id}`} className="text-[0.92rem] font-medium text-primary-dark underline-offset-4 hover:underline">{t.title}</a></li>
+                  <li key={t.id}><a href={`#${t.id}`} className="text-[0.88rem] font-medium text-primary-dark underline-offset-4 hover:underline">{t.title}</a></li>
                 ))}
               </ul>
             </div>
@@ -40,17 +40,17 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/academy
       <div className="space-y-14">
         {GUIDE_GROUPS.map((g) => (
           <div key={g}>
-            <h2 className="mb-6 border-b border-line pb-2 font-display text-[1.7rem] leading-tight text-primary-dark">{g}</h2>
+            <h2 className="mb-6 border-b border-line pb-2 font-display text-[1.45rem] leading-tight text-primary-dark">{g}</h2>
             <div className="space-y-12">
               {GUIDE_TOPICS.filter((t) => t.group === g).map((t) => (
                 <section key={t.id} id={t.id} className="scroll-mt-20">
                   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                     <div className="min-w-0 max-w-2xl">
-                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{t.where}</p>
-                      <h3 className="font-display text-[1.4rem] leading-tight text-primary-dark">{t.title}</h3>
-                      <p className="mt-1 text-[0.94rem] leading-relaxed text-ink-soft">{t.what}</p>
+                      <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{t.where}</p>
+                      <h3 className="font-display text-[1.25rem] leading-tight text-primary-dark">{t.title}</h3>
+                      <p className="mt-1 text-[0.9rem] leading-relaxed text-ink-soft">{t.what}</p>
                     </div>
-                    <Link href={open(t.path)} className="btn btn-ghost inline-flex items-center gap-2 !px-3 !py-1.5 text-[0.85rem]">Open this page</Link>
+                    <Link href={open(t.path)} className="btn btn-ghost inline-flex items-center gap-2 !px-3 !py-1.5 text-[0.8rem]">Open this page</Link>
                   </div>
                   <GuideClip clip={t.clip} label={t.title} />
                 </section>

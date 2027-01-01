@@ -25,7 +25,7 @@ export function TermForm({ locale, academyId, term }: { locale: string; academyI
       <div>
         <label className="label" htmlFor={`${id}-pass`}>Pass mark (percent)</label>
         <input className="field" id={`${id}-pass`} name="pass_percent" type="number" inputMode="numeric" min={1} max={100} required defaultValue={term?.pass_percent ?? 40} />
-        <p className="mt-1 text-[0.84rem] text-ink-soft">A student whose overall percentage is below this is shown as not passed. Attendance on the card is counted between the first and last day.</p>
+        <p className="mt-1 text-[0.8rem] text-ink-soft">A student whose overall percentage is below this is shown as not passed. Attendance on the card is counted between the first and last day.</p>
       </div>
       <button className="btn btn-primary" type="submit">{term ? "Save term" : "Create term"}</button>
     </form>

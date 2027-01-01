@@ -57,12 +57,12 @@ export function EditLock({ action, hidden, children, className = "space-y-3", ed
           <>
             <button className="btn btn-primary" type="submit">{saveLabel}</button>
             <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>{cancelLabel}</button>
-            <p className="text-[0.82rem] text-ink-soft">{editingHint}</p>
+            <p className="text-[0.78rem] text-ink-soft">{editingHint}</p>
           </>
         ) : (
           <>
             <button className="btn btn-ghost" type="button" onClick={() => setEditing(true)}>{editLabel}</button>
-            <p className="inline-flex items-center gap-1.5 text-[0.82rem] text-ink-soft"><Icon name="lock" className="h-3.5 w-3.5" />{lockedHint}</p>
+            <p className="inline-flex items-center gap-1.5 text-[0.78rem] text-ink-soft"><Icon name="lock" className="h-3.5 w-3.5" />{lockedHint}</p>
           </>
         )}
       </div>

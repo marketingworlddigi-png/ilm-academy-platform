@@ -50,7 +50,7 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
       />
 
       <div className="space-y-6">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={back}>Back to my classes</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={back}>Back to my classes</Link></p>
         <Flash error={error} notice={notice} />
 
         {session.status === "cancelled" ? (
@@ -73,9 +73,9 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                     <input type="hidden" name="student_id" value={r.student_id} />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <span className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}<bdi>{r.full_name}</bdi></span>
+                        <span className="truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.78rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}<bdi>{r.full_name}</bdi></span>
                         {joined.has(r.student_id) ? (
-                          <span className="rounded-full bg-[#e1f2e8] px-2 py-0.5 text-[0.84rem] font-bold uppercase tracking-wide text-[#14623a]" title="This student clicked Join for this class">Joined</span>
+                          <span className="rounded-full bg-[#e1f2e8] px-2 py-0.5 text-[0.8rem] font-bold uppercase tracking-wide text-[#14623a]" title="This student clicked Join for this class">Joined</span>
                         ) : null}
                       </span>
                       <fieldset className="flex flex-wrap gap-1.5">
@@ -83,7 +83,7 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                         {OPTIONS.map((o) => (
                           <label key={o} className="cursor-pointer">
                             <input type="radio" name={`status_${r.student_id}`} value={o} defaultChecked={(r.status ?? "present") === o} className="peer sr-only" />
-                            <span className={`inline-flex min-h-11 min-w-[4.5rem] items-center justify-center rounded-full border border-line px-3 py-1.5 text-[0.85rem] font-semibold text-ink-soft transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
+                            <span className={`inline-flex min-h-11 min-w-[4.5rem] items-center justify-center rounded-full border border-line px-3 py-1.5 text-[0.8rem] font-semibold text-ink-soft transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
                               o === "present" ? "peer-checked:border-[#14623a] peer-checked:bg-[#e1f2e8] peer-checked:text-[#14623a]"
                               : o === "late" ? "peer-checked:border-gold-deep peer-checked:bg-[#fdefd0] peer-checked:text-gold-deep"
                               : o === "absent" ? "peer-checked:border-danger peer-checked:bg-[#fbe3df] peer-checked:text-danger"
@@ -92,7 +92,7 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                         ))}
                       </fieldset>
                     </div>
-                    <input className="field mt-2 !py-1.5 text-[0.88rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
+                    <input className="field mt-2 !py-1.5 text-[0.84rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
                   </li>
                 ))}
               </ul>

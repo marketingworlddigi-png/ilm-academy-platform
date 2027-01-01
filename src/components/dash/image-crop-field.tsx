@@ -93,7 +93,7 @@ async function renderCrop(source: Source, rot: Rotation, view: View, shape: Crop
 }
 
 const iconBtn = "inline-flex size-10 items-center justify-center rounded-lg border border-line bg-paper text-ink hover:border-muted disabled:opacity-50";
-const smallBtn = "btn btn-ghost !px-3.5 !py-2 !text-[0.88rem]";
+const smallBtn = "btn btn-ghost !px-3.5 !py-2 !text-[0.84rem]";
 
 /**
  * A file picker for the logo or the cover that lets the academy move, zoom, turn and crop the picture before it is
@@ -365,7 +365,7 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
       >
         {shown
           ? <img src={shown} alt={pending ? `New ${noun}` : `Current ${noun}`} className="absolute inset-0 h-full w-full object-cover" />
-          : <span className="px-3 text-center text-[0.84rem] text-ink-soft"><Icon name="image" className="mx-auto mb-1 h-6 w-6" />{remove ? `The ${noun} will be removed` : `No ${noun} yet. Drop a picture here.`}</span>}
+          : <span className="px-3 text-center text-[0.8rem] text-ink-soft"><Icon name="image" className="mx-auto mb-1 h-6 w-6" />{remove ? `The ${noun} will be removed` : `No ${noun} yet. Drop a picture here.`}</span>}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -376,13 +376,13 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
         {pending && <button type="button" className={smallBtn} onClick={discard}>Undo the new picture</button>}
       </div>
 
-      <p className="mt-2 text-[0.84rem] text-ink-soft">{hint}</p>
-      <p role="status" aria-live="polite" className={`mt-1.5 min-h-[1.1rem] text-[0.84rem] ${status?.tone === "error" ? "text-danger" : "text-primary-dark"}`}>
+      <p className="mt-2 text-[0.8rem] text-ink-soft">{hint}</p>
+      <p role="status" aria-live="polite" className={`mt-1.5 min-h-[1.1rem] text-[0.8rem] ${status?.tone === "error" ? "text-danger" : "text-primary-dark"}`}>
         {status?.text ?? (pending ? `New ${noun} ready: ${pending.text}. It is saved when you press Save branding.` : "")}
       </p>
 
       {currentUrl && (
-        <label className="mt-1 flex items-center gap-2 text-[0.85rem]">
+        <label className="mt-1 flex items-center gap-2 text-[0.8rem]">
           <input type="checkbox" name={`remove_${kind}`} checked={remove} onChange={(e) => toggleRemove(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
           Remove the current {noun}
         </label>
@@ -399,8 +399,8 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
           <div className="flex max-h-[94dvh] flex-col">
             <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
               <div className="min-w-0">
-                <h2 id={`${uid}-title`} className="font-display text-[1.25rem] leading-tight text-primary-dark">Crop your {noun}</h2>
-                <p className="mt-0.5 text-[0.84rem] text-ink-soft">Drag the picture to move it. Use the slider to zoom.</p>
+                <h2 id={`${uid}-title`} className="font-display text-[1.14rem] leading-tight text-primary-dark">Crop your {noun}</h2>
+                <p className="mt-0.5 text-[0.8rem] text-ink-soft">Drag the picture to move it. Use the slider to zoom.</p>
               </div>
               <button type="button" className={iconBtn} onClick={cancelEdit} aria-label="Close without using this picture"><Icon name="x" className="h-5 w-5" /></button>
             </header>
@@ -411,7 +411,7 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
                   <legend className="label">Shape</legend>
                   <div className="flex flex-wrap gap-2">
                     {shapes.map((s) => (
-                      <label key={s.id} className={`cursor-pointer rounded-lg border px-3 py-2 text-[0.88rem] font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--primary)] ${s.id === shape.id ? "border-primary bg-primary text-white" : "border-line bg-paper text-ink hover:border-muted"}`}>
+                      <label key={s.id} className={`cursor-pointer rounded-lg border px-3 py-2 text-[0.84rem] font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--primary)] ${s.id === shape.id ? "border-primary bg-primary text-white" : "border-line bg-paper text-ink hover:border-muted"}`}>
                         <input type="radio" name={`${uid}-shape`} className="sr-only" checked={s.id === shape.id} onChange={() => chooseShape(s)} />
                         {s.label}
                       </label>
@@ -447,7 +447,7 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
                     <button type="button" className={iconBtn} aria-label="Zoom in" onClick={() => zoomTo(view.zoom * 1.15)} disabled={view.zoom >= MAX_ZOOM}>
                       <Icon name="plus" className="h-5 w-5" />
                     </button>
-                    <span className="w-12 text-end text-[0.85rem] tabular-nums text-ink-soft" dir="ltr">{Math.round(view.zoom * 100)}%</span>
+                    <span className="w-12 text-end text-[0.8rem] tabular-nums text-ink-soft" dir="ltr">{Math.round(view.zoom * 100)}%</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -458,16 +458,16 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
               </div>
 
               {kind === "cover" && (
-                <label className="flex items-center gap-2 text-[0.88rem]">
+                <label className="flex items-center gap-2 text-[0.84rem]">
                   <input type="checkbox" checked={showPhone} onChange={(e) => setShowPhone(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
                   Show the part that phones display (keep the important part inside the dashed lines)
                 </label>
               )}
-              {soft && <p role="status" className="rounded-lg bg-paper-2 p-3 text-[0.85rem] text-gold-deep">This part of the picture is small, so it may look soft. Zoom out or choose a larger picture.</p>}
+              {soft && <p role="status" className="rounded-lg bg-paper-2 p-3 text-[0.8rem] text-gold-deep">This part of the picture is small, so it may look soft. Zoom out or choose a larger picture.</p>}
             </div>
 
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
-              <p className="text-[0.84rem] text-ink-soft" aria-live="polite">{finished ? <>Saved as <span dir="ltr">{finished.width} by {finished.height}</span> pixels.</> : ""}</p>
+              <p className="text-[0.8rem] text-ink-soft" aria-live="polite">{finished ? <>Saved as <span dir="ltr">{finished.width} by {finished.height}</span> pixels.</> : ""}</p>
               <div className="flex gap-2">
                 <button type="button" className="btn btn-ghost" onClick={cancelEdit}>Cancel</button>
                 <button type="button" className="btn btn-primary" onClick={() => void applyCrop()} disabled={busy}>{busy ? "Preparing..." : "Use this picture"}</button>

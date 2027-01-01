@@ -65,7 +65,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
           : a.status === "active" && partnerPage ? <Link className="btn btn-ghost" href={partnerPage}><Icon name="external" className="h-4 w-4" /> View public page</Link> : undefined} />
       <Flash error={error} notice={notice} />
       {own && (
-        <p role="note" className="mt-4 rounded-xl border border-primary/25 bg-[#e8f4f6] px-4 py-3 text-[0.9rem] text-primary-dark">
+        <p role="note" className="mt-4 rounded-xl border border-primary/25 bg-[#e8f4f6] px-4 py-3 text-[0.86rem] text-primary-dark">
           <strong>This is your own academy.</strong> It has no plan, trial or billing, and it cannot be suspended or rejected from here. Run it from its own dashboard.
         </p>
       )}
@@ -82,7 +82,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {!own && <Panel title={reviewing ? "Review this academy" : "Status"} hint={reviewing ? "Approving starts its free trial and puts its page live. Anything else needs a note the academy can read." : "Change the outcome at any time. The academy sees your note, and the decision is recorded."}>
-            {extra?.status_note && <p className="mb-4 rounded-lg bg-paper-2 px-3 py-2 text-[0.9rem]"><strong>Current note:</strong> {extra.status_note}</p>}
+            {extra?.status_note && <p className="mb-4 rounded-lg bg-paper-2 px-3 py-2 text-[0.86rem]"><strong>Current note:</strong> {extra.status_note}</p>}
             <form action={reviewAcademy} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="back" value={back} />
               <div>
@@ -173,7 +173,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                   </select>
                   <button className="btn btn-ghost shrink-0" type="submit">Change</button>
                 </div>
-                <p className="mt-1.5 text-[0.85rem] text-ink-soft">As an administrator you may move an academy even if it is over the new plan&apos;s limits.</p>
+                <p className="mt-1.5 text-[0.8rem] text-ink-soft">As an administrator you may move an academy even if it is over the new plan&apos;s limits.</p>
               </form>
 
               <form action={extendAcademy} className="mt-5 border-t border-line pt-4">
@@ -186,7 +186,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                   <input className="field" id="why" name="note" maxLength={200} placeholder="Reason" />
                   <button className="btn btn-ghost" type="submit">Add days</button>
                 </div>
-                <p className="mt-1.5 text-[0.85rem] text-ink-soft">Extends the free trial, or the paid period if the academy is already paying.</p>
+                <p className="mt-1.5 text-[0.8rem] text-ink-soft">Extends the free trial, or the paid period if the academy is already paying.</p>
               </form>
             </Panel>
           )}
@@ -220,7 +220,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                       <input className="field" id="dnote" name="note" maxLength={300} placeholder="Note shown to the academy" />
                       <button className="btn btn-ghost" type="submit">Save</button>
                     </div>
-                    <p className="mt-1.5 text-[0.85rem] text-ink-soft">Use this when the certificate service is not connected: add the hostname in Cloudflare yourself, then switch it to Live here. Only a live address is served.</p>
+                    <p className="mt-1.5 text-[0.8rem] text-ink-soft">Use this when the certificate service is not connected: add the hostname in Cloudflare yourself, then switch it to Live here. Only a live address is served.</p>
                   </form>
                 </>
               ) : <p className="text-sm text-ink-soft">No address connected.</p>}
@@ -237,7 +237,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
               ["Registered", fmtDay(a.created_at)],
               ["Web address", <span key="s" dir="ltr">/a/{a.slug}</span>],
             ]} />
-            {extra?.description && <p className="mt-4 border-t border-line pt-4 text-[0.9rem] leading-relaxed text-ink-soft">{extra.description}</p>}
+            {extra?.description && <p className="mt-4 border-t border-line pt-4 text-[0.86rem] leading-relaxed text-ink-soft">{extra.description}</p>}
           </Panel>
         </div>
       </div>

@@ -31,7 +31,7 @@ export default async function PaymentMethodsPage({ params, searchParams }: PageP
               <textarea className="field min-h-24" id={`ins-${m.code}`} name="instructions" defaultValue={m.instructions ?? ""} maxLength={1500} />
             </div>
             <Field label="Sort order" name="sort_order" type="number" defaultValue={m.sort_order} />
-            <label className="flex items-center gap-2 text-[0.95rem] sm:self-end"><input type="checkbox" name="is_active" defaultChecked={m.is_active} /> Offer this method at checkout</label>
+            <label className="flex items-center gap-2 text-[0.9rem] sm:self-end"><input type="checkbox" name="is_active" defaultChecked={m.is_active} /> Offer this method at checkout</label>
             <div><button className="btn btn-primary" type="submit">Save</button></div>
           </form>
         </Panel>

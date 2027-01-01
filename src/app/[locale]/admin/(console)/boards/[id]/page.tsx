@@ -24,7 +24,7 @@ export default async function BoardDetail({ params, searchParams }: PageProps<"/
 
   return (
     <Page narrow>
-      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/boards")}>All boards</Link></p>
+      <p className="mb-3 text-[0.9rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/boards")}>All boards</Link></p>
       <PageHead title={board.name_en} />
       <Flash error={error} notice={notice} />
 
@@ -43,7 +43,7 @@ export default async function BoardDetail({ params, searchParams }: PageProps<"/
       </Panel>
 
       <Panel title="Levels" className="mt-8">
-        <ul className="divide-y divide-line text-[0.95rem]">
+        <ul className="divide-y divide-line text-[0.9rem]">
           {(levels ?? []).length === 0 && <li className="py-3 text-ink-soft">No levels yet (for example years, grades or stages). Add one below.</li>}
           {(levels ?? []).map((lv) => (
             <li key={lv.id} className="flex flex-wrap items-center justify-between gap-2 py-3">

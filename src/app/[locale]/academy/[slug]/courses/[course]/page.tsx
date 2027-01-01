@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Manage course", robots: { index: fal
 
 const TONE: Record<string, Tone> = { published: "ok", draft: "gold", archived: "neutral" };
 const REVIEW_TONE: Record<string, Tone> = { submitted: "info", changes_requested: "warn", approved: "ok" };
-const SMALL_BTN = "!px-3 !py-1.5 text-[0.85rem]";
+const SMALL_BTN = "!px-3 !py-1.5 text-[0.8rem]";
 
 type Terms = { enrollment_mode: "open" | "admission"; fee_paisa: number; fee_period: "one_time" | "monthly"; seats: number | null; starts_on: string | null };
 
@@ -85,7 +85,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
 
   return (
     <Page>
-      <p className="mb-3 text-[0.88rem]">
+      <p className="mb-3 text-[0.84rem]">
         <Link href={p("/courses")} className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"><Icon name="arrow" className="h-4 w-4 rotate-180 rtl:rotate-0" /> All courses</Link>
       </p>
       <PageHead kicker="Course" title={c.title}
@@ -93,7 +93,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
           <span className="flex flex-wrap items-center gap-2">
             <Pill tone={TONE[c.status] ?? "neutral"}>{COURSE_STATUS_LABEL[c.status]?.split(" (")[0] ?? c.status}</Pill>
             {c.status !== "published" && <Pill tone={REVIEW_TONE[c.review_status] ?? "neutral"}>{REVIEW_LABEL[c.review_status] ?? c.review_status}</Pill>}
-            {terms && <span className="text-[0.88rem]">{terms.enrollment_mode === "admission" ? "By admission" : "Open to join"} · {feeText(terms.fee_paisa, terms.fee_period)}</span>}
+            {terms && <span className="text-[0.84rem]">{terms.enrollment_mode === "admission" ? "By admission" : "Open to join"} · {feeText(terms.fee_paisa, terms.fee_period)}</span>}
           </span>
         )}
         actions={(
@@ -109,7 +109,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
       <Flash error={error} notice={notice} />
 
       {c.review_status === "changes_requested" && c.review_note && (
-        <p role="status" className="mb-5 rounded-xl border border-line bg-[#fdefd0] p-4 text-[0.92rem]"><strong>The reviewer asked for changes:</strong> {c.review_note}</p>
+        <p role="status" className="mb-5 rounded-xl border border-line bg-[#fdefd0] p-4 text-[0.88rem]"><strong>The reviewer asked for changes:</strong> {c.review_note}</p>
       )}
 
       {stat && (
@@ -131,7 +131,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                 <div>
                   <label className="label" htmlFor="slug">Web address</label>
                   <input className="field" id="slug" name="slug" defaultValue={c.slug} required dir="ltr" />
-                  {c.status === "published" && <p className="mt-1 text-[0.84rem] text-ink-soft">Unpublish before changing the web address.</p>}
+                  {c.status === "published" && <p className="mt-1 text-[0.8rem] text-ink-soft">Unpublish before changing the web address.</p>}
                 </div>
               </div>
               <div><label className="label" htmlFor="summary">Summary</label><input className="field" id="summary" name="summary" defaultValue={c.summary ?? ""} maxLength={300} /></div>
@@ -143,11 +143,11 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
           {wantsPage && (
             <Panel title="Website page" hint="How this course looks on your public website. A box you leave empty is left off the page; nothing is filled in for you.">
               {!siteReady ? (
-                <p className="text-[0.92rem] text-ink-soft">The website page settings need the latest database update (migration 52). Once it is applied, you set them here.</p>
+                <p className="text-[0.88rem] text-ink-soft">The website page settings need the latest database update (migration 52). Once it is applied, you set them here.</p>
               ) : (
                 <form action={saveSitePage} className="space-y-4">
                   {hidden("id")}
-                  <p className="text-[0.9rem] text-ink-soft">
+                  <p className="text-[0.86rem] text-ink-soft">
                     {c.status === "published"
                       ? <>This course is live on your website at <Link className="font-semibold text-primary hover:underline" href={href(locale, `/courses/${c.slug}`)}>{`/courses/${c.slug}`}</Link>. Changes show within a minute.</>
                       : "This page appears on your website as soon as the course is published. Until then it is only here in the dashboard."}
@@ -179,15 +179,15 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                           </label>
                         ))}
                       </div>
-                      <p className="mt-1 text-[0.84rem] text-ink-soft">Tick every group the course is for. They show as tags on the course card. Every lesson is {LESSON_MINUTES} minutes.</p>
+                      <p className="mt-1 text-[0.8rem] text-ink-soft">Tick every group the course is for. They show as tags on the course card. Every lesson is {LESSON_MINUTES} minutes.</p>
                     </fieldset>
                     <div><label className="label" htmlFor="sp-level">Level</label><input className="field" id="sp-level" name="level" maxLength={60} defaultValue={sitePage.level ?? ""} placeholder="For example: Beginner to intermediate" /></div>
                   </div>
                   <div><label className="label" htmlFor="sp-suits">Who it suits (one line each, up to 8)</label><textarea className="field min-h-24" id="sp-suits" name="suits" defaultValue={(sitePage.suits ?? []).join("\n")} /></div>
-                  <div><label className="label" htmlFor="sp-work">What students work on (one line each, up to 12)</label><textarea className="field min-h-24" id="sp-work" name="work" defaultValue={(sitePage.work ?? []).join("\n")} /><p className="mt-1 text-[0.84rem] text-ink-soft">Leave empty to use your lesson titles.</p></div>
+                  <div><label className="label" htmlFor="sp-work">What students work on (one line each, up to 12)</label><textarea className="field min-h-24" id="sp-work" name="work" defaultValue={(sitePage.work ?? []).join("\n")} /><p className="mt-1 text-[0.8rem] text-ink-soft">Leave empty to use your lesson titles.</p></div>
                   <div><label className="label" htmlFor="sp-lesson">What a lesson looks like</label><textarea className="field min-h-24" id="sp-lesson" name="lesson" maxLength={600} defaultValue={sitePage.lesson ?? ""} /></div>
                   <div><label className="label" htmlFor="sp-time">How long it takes</label><textarea className="field min-h-20" id="sp-time" name="time" maxLength={400} defaultValue={sitePage.time ?? ""} /></div>
-                  <div><label className="label" htmlFor="sp-faq">Questions and answers (one per line, up to 8)</label><textarea className="field min-h-28" id="sp-faq" name="faq" defaultValue={faqToText(sitePage.faq)} placeholder="Is it suitable for beginners? | Yes. We start from the first letter." /><p className="mt-1 text-[0.84rem] text-ink-soft">Write the question, a bar, then the answer.</p></div>
+                  <div><label className="label" htmlFor="sp-faq">Questions and answers (one per line, up to 8)</label><textarea className="field min-h-28" id="sp-faq" name="faq" defaultValue={faqToText(sitePage.faq)} placeholder="Is it suitable for beginners? | Yes. We start from the first letter." /><p className="mt-1 text-[0.8rem] text-ink-soft">Write the question, a bar, then the answer.</p></div>
                   <button className="btn btn-primary" type="submit">Save website page</button>
                 </form>
               )}
@@ -212,7 +212,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                 <div>
                   <label className="label" htmlFor="fee_rupees">Fee in rupees</label>
                   <input className="field" id="fee_rupees" name="fee_rupees" type="number" inputMode="numeric" min={0} max={10000000} step={1} defaultValue={Math.round(terms.fee_paisa / 100)} />
-                  <p className="mt-1 text-[0.84rem] text-ink-soft">Enter 0 for a free course. You collect fees from students yourself.</p>
+                  <p className="mt-1 text-[0.8rem] text-ink-soft">Enter 0 for a free course. You collect fees from students yourself.</p>
                 </div>
                 <div>
                   <label className="label" htmlFor="fee_period">Charged</label>
@@ -228,13 +228,13 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                 <div className="flex items-end"><button className="btn btn-primary" type="submit">Save joining terms</button></div>
               </form>
             ) : (
-              <p className="text-[0.92rem] text-ink-soft">Fees, seats and admission need the latest database update. Once it is applied, you set them here.</p>
+              <p className="text-[0.88rem] text-ink-soft">Fees, seats and admission need the latest database update. Once it is applied, you set them here.</p>
             )}
           </Panel>
 
           <div>
-            <h2 className="mb-3 font-display text-[1.5rem] text-primary-dark">Modules and lessons</h2>
-            {allModules.length === 0 && <p className="mb-3 rounded-2xl border border-dashed border-line px-5 py-6 text-center text-[0.92rem] text-ink-soft">No modules yet. A module groups lessons, for example one unit or one month. Add the first one below.</p>}
+            <h2 className="mb-3 font-display text-[1.3rem] text-primary-dark">Modules and lessons</h2>
+            {allModules.length === 0 && <p className="mb-3 rounded-2xl border border-dashed border-line px-5 py-6 text-center text-[0.88rem] text-ink-soft">No modules yet. A module groups lessons, for example one unit or one month. Add the first one below.</p>}
             <div className="space-y-4">
               {allModules.map((m, mi) => {
                 const own = allLessons.filter((l) => l.module_id === m.id);
@@ -244,27 +244,27 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                     <div className="space-y-2">
                       {own.map((l) => (
                         <details key={l.id} className="group rounded-xl border border-line bg-paper-2/40 open:bg-sheet">
-                          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[0.92rem] font-semibold">
+                          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[0.88rem] font-semibold">
                             <Icon name={l.video_url ? "play" : "book"} className="h-4 w-4 shrink-0 text-primary" />
                             <span className="min-w-0 flex-1">{l.title}</span>
                             {l.is_preview && <Pill tone="info">Free preview</Pill>}
-                            <span aria-hidden="true" className="text-[0.84rem] font-medium text-ink-soft group-open:hidden">Edit</span>
+                            <span aria-hidden="true" className="text-[0.8rem] font-medium text-ink-soft group-open:hidden">Edit</span>
                           </summary>
                           <div className="border-t border-line px-4 pb-4 pt-3">
                             <form action={updateLesson} className="space-y-3">
                               {hidden("id", l.id)}
                               <div><label className="label" htmlFor={`t-${l.id}`}>Title</label><input className="field" id={`t-${l.id}`} name="title" defaultValue={l.title} required minLength={2} maxLength={160} /></div>
                               <div><label className="label" htmlFor={`b-${l.id}`}>Lesson text (plain text)</label><textarea className="field min-h-40" id={`b-${l.id}`} name="body" defaultValue={l.body ?? ""} maxLength={20000} /></div>
-                              <div><label className="label" htmlFor={`v-${l.id}`}>Video link (optional)</label><input className="field" id={`v-${l.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." defaultValue={l.video_url ?? ""} /><p className="mt-1 text-[0.84rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
+                              <div><label className="label" htmlFor={`v-${l.id}`}>Video link (optional)</label><input className="field" id={`v-${l.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." defaultValue={l.video_url ?? ""} /><p className="mt-1 text-[0.8rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
                               <div><label className="label">Linked book</label>{bookSelect(l.resource_id)}</div>
                               <div className="flex flex-wrap items-center gap-4">
-                                <label className="flex items-center gap-2 text-[0.9rem]"><input type="checkbox" name="is_preview" defaultChecked={l.is_preview} /> Free preview</label>
-                                <label className="flex items-center gap-2 text-[0.9rem]">Order <input className="field !w-20" type="number" name="position" min={0} max={9999} defaultValue={l.position} /></label>
+                                <label className="flex items-center gap-2 text-[0.86rem]"><input type="checkbox" name="is_preview" defaultChecked={l.is_preview} /> Free preview</label>
+                                <label className="flex items-center gap-2 text-[0.86rem]">Order <input className="field !w-20" type="number" name="position" min={0} max={9999} defaultValue={l.position} /></label>
                               </div>
                               <button className="btn btn-primary" type="submit">Save lesson</button>
                             </form>
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                              <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.88rem]">
+                              <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.84rem]">
                                 <Link className="font-semibold text-primary hover:underline" href={p(`/courses/${c.slug}/lessons/${l.id}/quiz`)}>Quiz for this lesson</Link>
                                 <Link className="font-semibold text-primary hover:underline" href={p(`/courses/${c.slug}/lessons/${l.id}/assignment`)}>Assignment and marking</Link>
                               </p>
@@ -275,14 +275,14 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                       ))}
                     </div>
                     <details className="mt-3 rounded-xl border border-dashed border-line">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[0.92rem] font-semibold text-primary"><Icon name="plus" className="h-4 w-4" /> Add a lesson</summary>
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[0.88rem] font-semibold text-primary"><Icon name="plus" className="h-4 w-4" /> Add a lesson</summary>
                       <form action={addLesson} className="space-y-3 border-t border-line px-4 pb-4 pt-3">
                         {hidden()}<input type="hidden" name="module_id" value={m.id} />
                         <div><label className="label" htmlFor={`nt-${m.id}`}>Title</label><input className="field" id={`nt-${m.id}`} name="title" required minLength={2} maxLength={160} /></div>
                         <div><label className="label" htmlFor={`nb-${m.id}`}>Lesson text (plain text)</label><textarea className="field min-h-32" id={`nb-${m.id}`} name="body" maxLength={20000} /></div>
-                        <div><label className="label" htmlFor={`nv-${m.id}`}>Video link (optional)</label><input className="field" id={`nv-${m.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." /><p className="mt-1 text-[0.84rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
+                        <div><label className="label" htmlFor={`nv-${m.id}`}>Video link (optional)</label><input className="field" id={`nv-${m.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." /><p className="mt-1 text-[0.8rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
                         <div><label className="label">Linked book</label>{bookSelect(null)}</div>
-                        <label className="flex items-center gap-2 text-[0.9rem]"><input type="checkbox" name="is_preview" /> Free preview</label>
+                        <label className="flex items-center gap-2 text-[0.86rem]"><input type="checkbox" name="is_preview" /> Free preview</label>
                         <button className="btn btn-primary" type="submit">Add lesson</button>
                       </form>
                     </details>
@@ -303,7 +303,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
 
         <aside className="space-y-6 lg:sticky lg:top-24">
           <Panel title="Before you publish" hint={ready ? "Everything is in place." : "A complete course is easier to approve."}>
-            <ul className="space-y-2 text-[0.92rem]">
+            <ul className="space-y-2 text-[0.88rem]">
               {checklist.map(([label, ok]) => (
                 <li key={label} className="flex items-center gap-2.5">
                   <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${ok ? "bg-[#e1f2e8] text-[#14623a]" : "border border-line text-transparent"}`}><Icon name="check" className="h-3 w-3" /></span>
@@ -312,18 +312,18 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
               ))}
             </ul>
             {c.status === "draft" && c.review_status !== "submitted" && (
-              <p className="mt-4 text-[0.85rem] text-ink-soft">When you submit, the platform team reviews the course and publishes it on your page.</p>
+              <p className="mt-4 text-[0.8rem] text-ink-soft">When you submit, the platform team reviews the course and publishes it on your page.</p>
             )}
           </Panel>
 
           <Panel title="Share this course" hint={onWebsite ? "This is the course's page on your website." : terms?.enrollment_mode === "admission" ? "Students who open this link go straight to the application." : "Students who open this link see the course page."}>
             {c.status === "published" || onWebsite ? (
               <div className="space-y-3">
-                <input readOnly value={shareUrl} dir="ltr" aria-label="Course link" className="field !text-[0.85rem]" />
+                <input readOnly value={shareUrl} dir="ltr" aria-label="Course link" className="field !text-[0.8rem]" />
                 <CopyButton text={shareUrl} label="Copy course link" />
               </div>
             ) : (
-              <p className="text-[0.9rem] text-ink-soft">The link works once the course is published.</p>
+              <p className="text-[0.86rem] text-ink-soft">The link works once the course is published.</p>
             )}
           </Panel>
         </aside>

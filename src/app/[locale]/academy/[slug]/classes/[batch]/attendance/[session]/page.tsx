@@ -49,13 +49,13 @@ export default async function AttendancePage({ params, searchParams }: PageProps
                 <li key={r.student_id} className="px-4 py-3 sm:px-5">
                   <input type="hidden" name="student_id" value={r.student_id} />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="min-w-0 flex-1 basis-40 truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}{r.full_name}</span>
+                    <span className="min-w-0 flex-1 basis-40 truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.78rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}{r.full_name}</span>
                     <fieldset className="flex flex-wrap gap-1.5">
                       <legend className="sr-only">Attendance for {r.full_name}</legend>
                       {OPTIONS.map((o) => (
                         <label key={o} className="cursor-pointer">
                           <input type="radio" name={`status_${r.student_id}`} value={o} defaultChecked={(r.status ?? "present") === o} className="peer sr-only" />
-                          <span className={`inline-flex min-w-[4.5rem] justify-center rounded-full border border-line px-3 py-1.5 text-[0.85rem] font-semibold text-ink-soft transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
+                          <span className={`inline-flex min-w-[4.5rem] justify-center rounded-full border border-line px-3 py-1.5 text-[0.8rem] font-semibold text-ink-soft transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
                             o === "present" ? "peer-checked:border-[#14623a] peer-checked:bg-[#e1f2e8] peer-checked:text-[#14623a]"
                             : o === "late" ? "peer-checked:border-gold-deep peer-checked:bg-[#fdefd0] peer-checked:text-gold-deep"
                             : o === "absent" ? "peer-checked:border-danger peer-checked:bg-[#fbe3df] peer-checked:text-danger"
@@ -64,7 +64,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
                       ))}
                     </fieldset>
                   </div>
-                  <input className="field mt-2 !py-1.5 text-[0.88rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
+                  <input className="field mt-2 !py-1.5 text-[0.84rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
                 </li>
               ))}
             </ul>

@@ -63,7 +63,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
         actions={<span className="flex flex-wrap gap-2"><a className="btn btn-ghost" href="#templates">From a template</a><a className="btn btn-primary" href="#new-course"><Icon name="plus" className="h-4 w-4" /> New course</a></span>} />
       <Flash error={error} notice={notice} />
       {academy.status !== "active" && (
-        <p role="status" className="mb-4 rounded-xl border border-line bg-paper-2 p-4 text-[0.92rem]">You can draft courses now. Publishing opens once your academy is approved.</p>
+        <p role="status" className="mb-4 rounded-xl border border-line bg-paper-2 p-4 text-[0.88rem]">You can draft courses now. Publishing opens once your academy is approved.</p>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -79,7 +79,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
         <section aria-labelledby="site-courses" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/25 bg-[#e8f4f6] p-5">
           <div className="min-w-0 max-w-[46rem]">
             <h2 id="site-courses" className="font-semibold text-primary-dark">Your website&apos;s courses</h2>
-            <p className="mt-1 text-[0.92rem]">
+            <p className="mt-1 text-[0.88rem]">
               {have.size === 0 ? "Your website describes " : "Your website also describes "}
               {missing.length === 1 ? "one course that is" : `${missing.length} courses that are`} not in this dashboard yet.
               Adding them creates a draft for each, with the website&apos;s description and an outline of what it covers. Nothing is published
@@ -94,7 +94,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
       )}
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
+        <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
           <span>Course</span><span>How students join</span><span>Enrolled</span><span>Lessons</span><span className="text-end">Open</span>
         </div>
         {rows.length === 0 ? (
@@ -116,15 +116,15 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
                     {house && showsOnWebsite(c.slug, c.status === "published") && <Pill tone="info">On your website</Pill>}
                   </span>
                 </div>
-                <p className="text-[0.9rem]">
+                <p className="text-[0.86rem]">
                   <span className="block font-medium">{c.enrollment_mode === "admission" ? "By admission" : "Open to join"}</span>
-                  <span className="block text-[0.82rem] text-ink-soft">{feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.seats} seats` : ""}</span>
+                  <span className="block text-[0.78rem] text-ink-soft">{feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.seats} seats` : ""}</span>
                 </p>
-                <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Enrolled: </span>{c.enrolled}</p>
-                <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Lessons: </span>{c.lesson_count}</p>
+                <p className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Enrolled: </span>{c.enrolled}</p>
+                <p className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Lessons: </span>{c.lesson_count}</p>
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                  {c.view && <Link href={c.view} className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]">{house ? "View on site" : "View"}</Link>}
-                  <Link href={p(`/courses/${c.slug}`)} className="btn btn-primary !px-3 !py-1.5 text-[0.85rem]">Manage</Link>
+                  {c.view && <Link href={c.view} className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem]">{house ? "View on site" : "View"}</Link>}
+                  <Link href={p(`/courses/${c.slug}`)} className="btn btn-primary !px-3 !py-1.5 text-[0.8rem]">Manage</Link>
                 </div>
               </li>
             ))}
@@ -144,10 +144,10 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
             <div>
               <label className="label" htmlFor="slug">Web address</label>
               <input className="field" id="slug" name="slug" required minLength={3} maxLength={60} placeholder="arabic-grammar" dir="ltr" />
-              <p className="mt-1 text-[0.84rem] text-ink-soft">Lowercase letters, numbers and hyphens.</p>
+              <p className="mt-1 text-[0.8rem] text-ink-soft">Lowercase letters, numbers and hyphens.</p>
             </div>
             <div className="sm:col-span-2">
-              {atLimit && <p role="status" className="mb-3 text-[0.88rem] text-gold-deep">Your plan allows {billing?.plan.max_courses} courses and you have reached it. Upgrade under Billing to add more.</p>}
+              {atLimit && <p role="status" className="mb-3 text-[0.84rem] text-gold-deep">Your plan allows {billing?.plan.max_courses} courses and you have reached it. Upgrade under Billing to add more.</p>}
               <button className="btn btn-primary" type="submit">Create draft</button>
             </div>
           </form>
@@ -165,11 +165,11 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
                       <input type="radio" name="template" value={t.id} required className="mt-1.5 shrink-0" />
                       <span className="min-w-0">
                         <span className="block font-semibold text-primary-dark">{t.name}</span>
-                        <span className="block text-[0.82rem] text-ink-soft">{t.outline.length} modules, {lessonCount(t)} lessons</span>
-                        <span className="mt-1 block text-[0.9rem]">{t.blurb}</span>
+                        <span className="block text-[0.78rem] text-ink-soft">{t.outline.length} modules, {lessonCount(t)} lessons</span>
+                        <span className="mt-1 block text-[0.86rem]">{t.blurb}</span>
                       </span>
                     </label>
-                    <details className="border-t border-line px-3.5 py-2 text-[0.88rem]">
+                    <details className="border-t border-line px-3.5 py-2 text-[0.84rem]">
                       <summary className="cursor-pointer font-medium text-primary">See the outline</summary>
                       <ol className="mt-2 list-decimal space-y-1 ps-5">
                         {t.outline.map((m) => <li key={m.title}>{m.title} <span className="text-ink-soft">({m.lessons.length})</span></li>)}
@@ -189,7 +189,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
                 <input className="field" id="tpl-slug" name="slug" maxLength={60} placeholder="Made for you" dir="ltr" />
               </div>
             </div>
-            {atLimit && <p role="status" className="text-[0.88rem] text-gold-deep">Your plan allows {billing?.plan.max_courses} courses and you have reached it. Upgrade under Billing to add more.</p>}
+            {atLimit && <p role="status" className="text-[0.84rem] text-gold-deep">Your plan allows {billing?.plan.max_courses} courses and you have reached it. Upgrade under Billing to add more.</p>}
             <button className="btn btn-primary" type="submit">Create draft from template</button>
           </form>
         </Panel>
@@ -199,10 +199,10 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
           {billing ? (
             <div className="space-y-4">
               <Meter label="Courses" used={billing.usage.courses} max={billing.plan.max_courses} />
-              <Link href={p("/billing")} className="inline-flex items-center gap-1.5 text-[0.88rem] font-semibold text-primary hover:underline">See plans and billing</Link>
+              <Link href={p("/billing")} className="inline-flex items-center gap-1.5 text-[0.84rem] font-semibold text-primary hover:underline">See plans and billing</Link>
             </div>
           ) : (
-            <p className="text-[0.9rem] text-ink-soft">Plan usage shows here once the latest database update is applied.</p>
+            <p className="text-[0.86rem] text-ink-soft">Plan usage shows here once the latest database update is applied.</p>
           )}
         </Panel>
       </div>

@@ -33,14 +33,14 @@ export default async function MyHifzPage({ params }: PageProps<"/[locale]/learn/
       <PageHead kicker={t("Student area")} title={t("My Hifz diary")} intro={t("What you recited in class: the new lesson, recent revision and older revision, as your teacher wrote it.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {shown.length === 0 ? (
           <EmptyState title={t("No diary entries yet")}>{t("When your teacher writes your Hifz diary, it appears here.")}</EmptyState>
         ) : (
           shown.map(({ a, entries }) => (
             <section key={a.id} aria-labelledby={`hz-${a.id}`} className="space-y-4">
-              <h2 id={`hz-${a.id}`} className={several ? "text-2xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
+              <h2 id={`hz-${a.id}`} className={several ? "text-xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
               <HifzDiary entries={entries} t={t} locale={locale} today={today} />
             </section>
           ))

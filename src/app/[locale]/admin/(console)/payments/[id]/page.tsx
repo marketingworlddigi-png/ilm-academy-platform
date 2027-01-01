@@ -44,13 +44,13 @@ export default async function PaymentReview({ params, searchParams }: PageProps<
 
   return (
     <Page narrow>
-      <p className="mb-3 text-[0.95rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/payments")}>All payments</Link></p>
+      <p className="mb-3 text-[0.9rem]"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/payments")}>All payments</Link></p>
       <PageHead title={`${p.plan_name}: ${formatPkr(p.amount_paisa)}`} intro={<>Code <strong className="text-ink">{p.code}</strong> · {statusLabel(p.status)}</>} />
       <Flash error={error} notice={notice} />
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Panel title="Payment">
-          <dl className="space-y-2 text-[0.95rem]">
+          <dl className="space-y-2 text-[0.9rem]">
             <div><dt className="text-ink-soft">Payer</dt><dd>{profile?.full_name ?? "Unnamed"}{own && " (you)"}</dd></div>
             <div><dt className="text-ink-soft">Method</dt><dd>{p.method_code.replace("_", " ")}</dd></div>
             <div><dt className="text-ink-soft">Transaction ID (as typed)</dt><dd className="font-mono">{p.reference ?? "Not submitted yet"}</dd></div>
@@ -65,20 +65,20 @@ export default async function PaymentReview({ params, searchParams }: PageProps<
         </Panel>
 
         <Panel title="Proof">
-          {!proofUrl ? <p className="text-[0.95rem] text-ink-soft">No proof uploaded yet.</p> : isImageProof(p.proof_path) ? (
+          {!proofUrl ? <p className="text-[0.9rem] text-ink-soft">No proof uploaded yet.</p> : isImageProof(p.proof_path) ? (
             <a href={proofUrl} target="_blank" rel="noopener noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={proofUrl} alt="Payment proof uploaded by the payer" className="max-h-96 w-full rounded-lg border border-line object-contain" />
             </a>
           ) : <a className="btn btn-ghost" href={proofUrl} target="_blank" rel="noopener noreferrer">Open proof (PDF)</a>}
-          {proofUrl && <p className="mt-2 text-[0.85rem] text-ink-soft">The link expires after a few minutes. Reload the page for a new one.</p>}
+          {proofUrl && <p className="mt-2 text-[0.8rem] text-ink-soft">The link expires after a few minutes. Reload the page for a new one.</p>}
         </Panel>
       </div>
 
       {reviewable && !own && (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <Panel title="Approve">
-            <p className="text-[0.95rem] text-ink-soft">Check the amount and transaction ID against the bank or wallet statement first. This grants Premium and cannot be undone here.</p>
+            <p className="text-[0.9rem] text-ink-soft">Check the amount and transaction ID against the bank or wallet statement first. This grants Premium and cannot be undone here.</p>
             <form action={approvePayment} className="mt-3 space-y-3">
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} />
               <div><label className="label" htmlFor="note">Note (optional)</label><input className="field" id="note" name="note" maxLength={500} /></div>
@@ -101,10 +101,10 @@ export default async function PaymentReview({ params, searchParams }: PageProps<
           </Panel>
         </div>
       )}
-      {reviewable && own && <p className="mt-8 rounded-xl border border-line p-4 text-[0.95rem] text-ink-soft">This is your own payment, so another administrator has to review it.</p>}
+      {reviewable && own && <p className="mt-8 rounded-xl border border-line p-4 text-[0.9rem] text-ink-soft">This is your own payment, so another administrator has to review it.</p>}
 
       <Panel title="History" className="mt-8">
-        <ul className="space-y-1 text-[0.95rem]">
+        <ul className="space-y-1 text-[0.9rem]">
           {(log ?? []).length === 0 && <li className="text-ink-soft">No events yet.</li>}
           {(log ?? []).map((e) => <li key={e.id}><span className="text-ink-soft">{when(e.created_at)}</span> {e.action.replace("payment.", "").replaceAll("_", " ")}</li>)}
         </ul>

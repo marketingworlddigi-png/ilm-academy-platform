@@ -53,13 +53,13 @@ export default async function MarksPage({ params, searchParams }: PageProps<"/[l
                         <label className="sr-only" htmlFor={`m-${r.student_id}`}>Marks for {r.full_name}, out of {max}</label>
                         <input className="field !w-24 text-end tabular-nums" id={`m-${r.student_id}`} name={`marks_${r.student_id}`} type="text" inputMode="decimal" autoComplete="off"
                           defaultValue={r.marks === null ? "" : figure(r.marks)} placeholder="-" dir="ltr" />
-                        <span className="text-[0.9rem] text-ink-soft" dir="ltr">/ {max}</span>
+                        <span className="text-[0.86rem] text-ink-soft" dir="ltr">/ {max}</span>
                       </div>
-                      <label className="flex cursor-pointer items-center gap-2 text-[0.88rem] font-medium">
+                      <label className="flex cursor-pointer items-center gap-2 text-[0.84rem] font-medium">
                         <input type="checkbox" name={`absent_${r.student_id}`} value="1" defaultChecked={r.absent} className="h-4 w-4 accent-[var(--primary)]" /> Absent
                       </label>
                     </div>
-                    <input className="field mt-2 !py-1.5 text-[0.88rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
+                    <input className="field mt-2 !py-1.5 text-[0.84rem]" name={`note_${r.student_id}`} maxLength={200} defaultValue={r.note ?? ""} placeholder="Note (optional)" aria-label={`Note for ${r.full_name}`} />
                   </li>
                 ))}
               </ul>

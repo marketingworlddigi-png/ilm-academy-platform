@@ -68,29 +68,29 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
               <div className="divide-y divide-line">
                 {subjects.map((subject) => (
                   <section key={subject} className="px-5 py-3">
-                    <h3 className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{subject}</h3>
+                    <h3 className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{subject}</h3>
                     <ul className="mt-1 divide-y divide-line">
                       {tests.filter((a) => a.subject === subject).map((a) => (
                         <li key={a.id} className="py-2.5">
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                             <span className="min-w-0 flex-1 basis-44">
                               <span className="block truncate font-medium">{a.title}</span>
-                              <span className="block text-[0.82rem] text-ink-soft">
+                              <span className="block text-[0.78rem] text-ink-soft">
                                 Out of {figure(a.max_marks)}{a.held_on ? ` · ${fmtDay(a.held_on)}` : ""}{a.batch_id ? ` · ${batchName.get(a.batch_id) ?? "one batch"}` : ""}
                               </span>
                             </span>
-                            <span className="text-[0.85rem] text-ink-soft">{a.marked} marked</span>
-                            <Link className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]" href={p(`/${term.id}/marks/${a.id}`)}>Enter marks</Link>
+                            <span className="text-[0.8rem] text-ink-soft">{a.marked} marked</span>
+                            <Link className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem]" href={p(`/${term.id}/marks/${a.id}`)}>Enter marks</Link>
                           </div>
                           {draft && (
                             <details className="mt-2 rounded-xl border border-line">
-                              <summary className="cursor-pointer px-3 py-2 text-[0.85rem] font-semibold text-primary">Edit or remove this test</summary>
+                              <summary className="cursor-pointer px-3 py-2 text-[0.8rem] font-semibold text-primary">Edit or remove this test</summary>
                               <div className="space-y-3 border-t border-line p-3">
                                 <TestForm locale={locale} termId={term.id} batches={batchOptions} subjects={subjects} test={a} />
                                 <form action={deleteAssessment} className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
                                   {hidden}<input type="hidden" name="assessment_id" value={a.id} />
                                   <ConfirmSubmit className="btn btn-ghost text-danger" message="Remove this test and the marks entered for it? This cannot be undone.">Remove this test</ConfirmSubmit>
-                                  <span className="text-[0.84rem] text-ink-soft">This also removes every mark entered for it.</span>
+                                  <span className="text-[0.8rem] text-ink-soft">This also removes every mark entered for it.</span>
                                 </form>
                               </div>
                             </details>
@@ -109,12 +109,12 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
               <div className="px-5 pb-5"><Empty icon="users" title="No marks entered yet">Open a test above and enter the marks. The results appear here.</Empty></div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] text-[0.92rem]">
+                <table className="w-full min-w-[34rem] text-[0.88rem]">
                   <thead><tr className="border-b border-line"><th className={TH}>Student</th><th className={`${TH} text-end`}>Marks</th><th className={`${TH} text-end`}>Percent</th><th className={`${TH} text-end`}>Grade</th><th className={TH}>Result</th><th className={TH}><span className="sr-only">Card</span></th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {results.map((r) => (
                       <tr key={r.student_id}>
-                        <td className={`${TD} font-medium`}>{r.full_name}{!r.has_remark && <span className="ms-2 text-[0.84rem] font-normal text-ink-soft">no remark</span>}</td>
+                        <td className={`${TD} font-medium`}>{r.full_name}{!r.has_remark && <span className="ms-2 text-[0.8rem] font-normal text-ink-soft">no remark</span>}</td>
                         <td className={`${TD} text-end tabular-nums`}>{figure(r.marks_total)} / {figure(r.max_total)}</td>
                         <td className={`${TD} text-end tabular-nums`}>{r.percent === null ? "-" : `${figure(r.percent)}%`}</td>
                         <td className={`${TD} text-end font-semibold`}>{r.grade ?? "-"}</td>
@@ -140,7 +140,7 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
             </>
           ) : (
             <Panel title="Published">
-              <p className="text-[0.92rem] text-ink-soft">The tests and term details are locked while students can see the report cards. Marks can still be corrected from each test. Take the term back to draft above to change anything else.</p>
+              <p className="text-[0.88rem] text-ink-soft">The tests and term details are locked while students can see the report cards. Marks can still be corrected from each test. Take the term back to draft above to change anything else.</p>
             </Panel>
           )}
         </div>

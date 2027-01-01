@@ -83,14 +83,14 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
       <PageHead kicker={t("Student area")} title={t("My fees")} intro={t("What you owe your academy, what you have paid, and your receipts.")} />
 
       <div className="space-y-8">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {books.length === 0 ? (
           <EmptyState title={t("No fees yet")}>{t("When your academy charges you a fee, it shows here with how to pay it.")}</EmptyState>
         ) : (
           <>
-            <p role="status" className="text-[0.95rem] text-ink-soft">
+            <p role="status" className="text-[0.9rem] text-ink-soft">
               {owed > 0
                 ? <>{t("You still owe")} <strong className="text-ink"><bdi>{owedText}</bdi></strong>{overdue > 0 ? <> &middot; <span className="font-semibold text-danger">{t.n(overdue, "{n} fee is overdue", "{n} fees are overdue")}</span></> : null}</>
                 : t("You owe nothing right now.")}
@@ -100,14 +100,14 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
               const open = fees.some((f) => f.balance_paisa - f.pending_paisa > 0);
               return (
                 <section key={a.id} aria-labelledby={`h-${a.id}`} className="space-y-4">
-                  <h2 id={`h-${a.id}`} className="text-xl font-bold"><bdi>{a.name}</bdi></h2>
+                  <h2 id={`h-${a.id}`} className="text-lg font-bold"><bdi>{a.name}</bdi></h2>
 
                   {open && (
                     <Card className="p-4 sm:p-5">
                       <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{t("How to pay")}</h3>
                       {instructions
-                        ? <p className="mt-2 whitespace-pre-line text-[0.95rem]"><bdi>{instructions}</bdi></p>
-                        : <p className="mt-2 text-[0.95rem] text-ink-soft">{t("Ask {academy} how to pay, then send the proof here.", { academy: a.name })}</p>}
+                        ? <p className="mt-2 whitespace-pre-line text-[0.9rem]"><bdi>{instructions}</bdi></p>
+                        : <p className="mt-2 text-[0.9rem] text-ink-soft">{t("Ask {academy} how to pay, then send the proof here.", { academy: a.name })}</p>}
                       <p className="mt-2 text-sm text-ink-soft">{t("After you pay, open the fee below and send the transaction ID with a screenshot. The academy checks it and sends your receipt.")}</p>
                     </Card>
                   )}
@@ -115,7 +115,7 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                   {credits.length > 0 && (
                     <Card className="border-gold/40 p-4 sm:p-5">
                       <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{t("Your referral credit")}</h3>
-                      <p className="mt-2 text-[0.95rem]">
+                      <p className="mt-2 text-[0.9rem]">
                         {t.n(credits.length, "You have {n} referral credit. Open a fee below that has no discount and no payment yet, and choose Use a referral credit.", "You have {n} referral credits. Open a fee below that has no discount and no payment yet, and choose Use a referral credit.")}
                       </p>
                     </Card>
@@ -141,7 +141,7 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                                 </div>
                                 <Badge tone={FEE_STATE_BADGE[f.state]}>{t(FEE_STATE_MSG[f.state])}</Badge>
                               </div>
-                              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.9rem] sm:grid-cols-4">
+                              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.86rem] sm:grid-cols-4">
                                 <div><dt className="text-ink-soft">{t("Fee")}</dt><dd className="font-medium"><bdi>{money(f.net_paisa)}</bdi></dd></div>
                                 <div><dt className="text-ink-soft">{t("Paid")}</dt><dd className="font-medium"><bdi>{money(f.paid_paisa)}</bdi></dd></div>
                                 <div><dt className="text-ink-soft">{t("Waiting for approval")}</dt><dd className="font-medium"><bdi>{money(f.pending_paisa)}</bdi></dd></div>
@@ -218,7 +218,7 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
                       <Card className="overflow-hidden">
                         <ul className="divide-y divide-line">
                           {payments.map((p) => (
-                            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.92rem]">
+                            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.88rem]">
                               <div className="min-w-0">
                                 <p className="font-semibold"><bdi>{formatMoney(p.amount_paisa, p.currency)}</bdi> <span className="font-normal text-ink-soft">&middot; {t(METHOD_MSG[p.method])} &middot; {day(p.paid_on)}</span></p>
                                 <p className="text-sm text-ink-soft"><bdi>{p.fee_title}</bdi>{p.receipt_no ? <> &middot; {t("Receipt")} <bdi dir="ltr">{p.receipt_no}</bdi></> : null}</p>

@@ -61,7 +61,7 @@ export default async function FeeReportsPage({ params, searchParams }: PageProps
             <div className="px-5 pb-5"><Empty icon="chart" title="No figures yet">Once you charge students and record payments, each month shows here.</Empty></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-[0.9rem]">
+              <table className="w-full min-w-[30rem] text-[0.86rem]">
                 <thead><tr className="border-b border-line bg-paper-2/60"><th className={TH}>Month</th><th className={TH}>Fell due</th><th className={TH}>Collected</th><th className={`${TH} w-[34%]`}><span className="sr-only">Bar</span></th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {[...months].reverse().map((m) => (
@@ -79,11 +79,11 @@ export default async function FeeReportsPage({ params, searchParams }: PageProps
               </table>
             </div>
           )}
-          <p className="px-5 pb-4 pt-3 text-[0.84rem] text-ink-soft">The grey bar is what fell due, the green bar is what was collected.</p>
+          <p className="px-5 pb-4 pt-3 text-[0.8rem] text-ink-soft">The grey bar is what fell due, the green bar is what was collected.</p>
         </Panel>
 
         <Panel title="Download" hint="Spreadsheets you can open in Excel or Google Sheets">
-          <ul className="space-y-2.5 text-[0.92rem]">
+          <ul className="space-y-2.5 text-[0.88rem]">
             <li><a className="btn btn-ghost w-full justify-start" href={`${base}/export?kind=ledger&state=all`}><Icon name="upload" className="h-4 w-4 rotate-180" /> Every fee and what is left on it</a></li>
             <li><a className="btn btn-ghost w-full justify-start" href={`${base}/export?kind=ledger&state=overdue`}><Icon name="upload" className="h-4 w-4 rotate-180" /> Overdue fees only</a></li>
             <li><a className="btn btn-ghost w-full justify-start" href={`${base}/export?kind=payments&from=${from}&to=${to}`}><Icon name="upload" className="h-4 w-4 rotate-180" /> Receipts book for this period</a></li>

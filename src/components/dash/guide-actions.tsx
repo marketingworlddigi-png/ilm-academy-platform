@@ -18,7 +18,7 @@ export function GuideActions({ children }: { children?: ReactNode }) {
     <div className="flex flex-wrap items-center gap-2">
       {children}
       {split && topic && (
-        <Link href={`${split[0]}/guide#${topic}`} className="btn btn-ghost inline-flex items-center gap-2 !px-3 !py-1.5 text-[0.85rem]">
+        <Link href={`${split[0]}/guide#${topic}`} className="btn btn-ghost inline-flex items-center gap-2 !px-3 !py-1.5 text-[0.8rem]">
           <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
           Watch how
         </Link>

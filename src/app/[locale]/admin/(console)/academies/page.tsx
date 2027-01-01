@@ -55,13 +55,13 @@ export default async function AcademiesAdmin({ params, searchParams }: PageProps
 
       {showHouse && house && (
         <section aria-label="Your academy" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-[#e8f4f6] to-sheet px-5 py-4">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-dark font-display text-[1rem] text-gold">{initials(house.name)}</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-dark font-display text-[0.94rem] text-gold">{initials(house.name)}</span>
           <span className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
             <span className="flex flex-wrap items-center gap-2">
-              <Link href={href(locale, `/admin/academies/${house.id}`)} className="truncate font-display text-[1.2rem] leading-tight text-primary-dark hover:underline">{house.name}</Link>
+              <Link href={href(locale, `/admin/academies/${house.id}`)} className="truncate font-display text-[1.1rem] leading-tight text-primary-dark hover:underline">{house.name}</Link>
               <Pill tone="gold">Your academy</Pill>
             </span>
-            <span className="mt-0.5 block text-[0.82rem] text-ink-soft">
+            <span className="mt-0.5 block text-[0.78rem] text-ink-soft">
               <span dir="ltr">/{house.slug}</span>{full ? ` · ${house.students.toLocaleString("en-PK")} students · ${house.courses_published} live course${house.courses_published === 1 ? "" : "s"}` : ""}
             </span>
           </span>
@@ -81,7 +81,7 @@ export default async function AcademiesAdmin({ params, searchParams }: PageProps
             <div><label className="label" htmlFor="add-name">Academy name</label><input className="field" id="add-name" name="name" required minLength={2} maxLength={120} /></div>
             <div><label className="label" htmlFor="add-slug">Web address</label><input className="field" id="add-slug" name="slug" required minLength={3} maxLength={40} pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" dir="ltr" placeholder="noor-academy" /></div>
             <div><label className="label" htmlFor="add-owner">Owner&apos;s email</label><input className="field" id="add-owner" name="owner_email" type="email" required maxLength={254} dir="ltr" autoComplete="off" /></div>
-            <p className="text-[0.82rem] text-ink-soft sm:col-span-3">The owner must already have an account on this site. The academy starts active on the starting plan with its free trial, and the owner can open it from their account. The web address uses lowercase letters, numbers and hyphens, 3 to 40 characters.</p>
+            <p className="text-[0.78rem] text-ink-soft sm:col-span-3">The owner must already have an account on this site. The academy starts active on the starting plan with its free trial, and the owner can open it from their account. The web address uses lowercase letters, numbers and hyphens, 3 to 40 characters.</p>
             <div className="sm:col-span-3"><button className="btn btn-primary" type="submit">Add academy</button></div>
           </form>
         </details>
@@ -99,7 +99,7 @@ export default async function AcademiesAdmin({ params, searchParams }: PageProps
         <Empty icon="building" title={q ? "No academy matches that search" : rows.length ? "Nothing here" : "No partner academies yet"}>{q ? "Try a shorter word, or choose All." : rows.length ? "Academies that fit this filter will appear here." : "Use Add academy to host another academy, or wait for one to register."}</Empty>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-sheet">
-          <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
+          <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
             <span>Academy</span><span>Status and plan</span><span>Students</span><span title="Live courses out of all courses">Courses</span><span>Last active</span>
           </div>
           <ul className="divide-y divide-line">
@@ -107,10 +107,10 @@ export default async function AcademiesAdmin({ params, searchParams }: PageProps
               <li key={a.id}>
                 <Link href={href(locale, `/admin/academies/${a.id}`)} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-paper-2/50 md:grid ${GRID}`}>
                   <span className="flex min-w-0 items-center gap-3 max-md:basis-full">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-dark font-display text-[0.95rem] text-gold">{initials(a.name)}</span>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-dark font-display text-[0.9rem] text-gold">{initials(a.name)}</span>
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-ink">{a.name}</span>
-                      <span className="block truncate text-[0.84rem] text-ink-soft"><span dir="ltr">/{a.slug}</span>{a.owner_name ? ` · ${a.owner_name}` : ""}{a.city ? ` · ${a.city}` : ""}</span>
+                      <span className="block truncate text-[0.8rem] text-ink-soft"><span dir="ltr">/{a.slug}</span>{a.owner_name ? ` · ${a.owner_name}` : ""}{a.city ? ` · ${a.city}` : ""}</span>
                     </span>
                   </span>
                   <span className="min-w-0 max-md:basis-full">
@@ -118,11 +118,11 @@ export default async function AcademiesAdmin({ params, searchParams }: PageProps
                       <Pill tone={ACADEMY_STATUS_TONE[a.status] ?? "neutral"}>{ACADEMY_STATUS_LABEL[a.status] ?? a.status}</Pill>
                       {a.status === "active" && a.billing_state && <Pill tone={BILLING_TONE[a.billing_state]}>{BILLING_LABEL[a.billing_state]}</Pill>}
                     </span>
-                    {full && a.status === "active" && <span className="mt-1 block truncate text-[0.84rem] text-ink-soft">{a.plan_name ? `${a.plan_name} · ` : ""}{billingLine(a)}</span>}
+                    {full && a.status === "active" && <span className="mt-1 block truncate text-[0.8rem] text-ink-soft">{a.plan_name ? `${a.plan_name} · ` : ""}{billingLine(a)}</span>}
                   </span>
-                  <span className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Students </span>{full ? a.students.toLocaleString("en-PK") : "-"}</span>
-                  <span className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Courses live </span>{full ? `${a.courses_published}/${a.courses_total}` : "-"}</span>
-                  <span className="text-[0.82rem] text-ink-soft">{full ? ago(a.last_active) : `Registered ${ago(a.created_at)}`}</span>
+                  <span className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Students </span>{full ? a.students.toLocaleString("en-PK") : "-"}</span>
+                  <span className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Courses live </span>{full ? `${a.courses_published}/${a.courses_total}` : "-"}</span>
+                  <span className="text-[0.78rem] text-ink-soft">{full ? ago(a.last_active) : `Registered ${ago(a.created_at)}`}</span>
                 </Link>
               </li>
             ))}

@@ -43,12 +43,12 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
         <div>
           <label className="label" htmlFor="add-email">Email address</label>
           <input id="add-email" name="email" type="email" className="field" dir="ltr" defaultValue={v.email} maxLength={254} autoComplete="off" required />
-          <p className="mt-1.5 text-[0.82rem] text-ink-soft">They sign in with this address.</p>
+          <p className="mt-1.5 text-[0.78rem] text-ink-soft">They sign in with this address.</p>
         </div>
         <div>
           <label className="label" htmlFor="add-phone">Phone or WhatsApp <span className="font-normal text-ink-soft">(optional)</span></label>
           <input id="add-phone" name="phone" type="tel" className="field" dir="ltr" defaultValue={v.phone} maxLength={20} autoComplete="off" />
-          <p className="mt-1.5 text-[0.82rem] text-ink-soft">Start with + and the country code, for example +44 7700 900123.</p>
+          <p className="mt-1.5 text-[0.78rem] text-ink-soft">Start with + and the country code, for example +44 7700 900123.</p>
         </div>
         <div>
           <label className="label" htmlFor="add-gender">Brother or sister <span className="font-normal text-ink-soft">(optional)</span></label>
@@ -57,7 +57,7 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
             <option value="male">Brother (male)</option>
             <option value="female">Sister (female)</option>
           </select>
-          <p className="mt-1.5 text-[0.82rem] text-ink-soft">Counts them in the Brothers or Sisters card on the Students page. You can change it there later.</p>
+          <p className="mt-1.5 text-[0.78rem] text-ink-soft">Counts them in the Brothers or Sisters card on the Students page. You can change it there later.</p>
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
             <option value="">No course</option>
             {courses.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
-          <p className="mt-1.5 text-[0.82rem] text-ink-soft">Leave this empty to add them to the academy only. A course marked (draft) cannot be opened by the student until you publish it.</p>
+          <p className="mt-1.5 text-[0.78rem] text-ink-soft">Leave this empty to add them to the academy only. A course marked (draft) cannot be opened by the student until you publish it.</p>
         </div>
         {batches && (
           <div>
@@ -82,22 +82,22 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
       </div>
 
       {request && (
-        <label className="flex items-start gap-3 rounded-xl border border-line bg-paper-2/60 p-3.5 text-[0.92rem]">
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-paper-2/60 p-3.5 text-[0.88rem]">
           <input type="checkbox" name="mark_answered" value="1" defaultChecked={request.waiting} className="mt-1 size-4 shrink-0" />
-          <span>Also mark this request as answered<span className="block text-[0.82rem] text-ink-soft">It moves to the answered list with the note &ldquo;Added as a student&rdquo;.</span></span>
+          <span>Also mark this request as answered<span className="block text-[0.78rem] text-ink-soft">It moves to the answered list with the note &ldquo;Added as a student&rdquo;.</span></span>
         </label>
       )}
 
-      <label className="flex items-start gap-3 rounded-xl border border-line bg-paper-2/60 p-3.5 text-[0.92rem]">
+      <label className="flex items-start gap-3 rounded-xl border border-line bg-paper-2/60 p-3.5 text-[0.88rem]">
         <input type="checkbox" name="send_welcome" value="1" checked={welcome} onChange={(e) => setWelcome(e.target.checked)} className="mt-1 size-4 shrink-0" />
-        <span>Send a welcome email<span className="block text-[0.82rem] text-ink-soft">Goes to the email address above, after they are added. It says how to sign in, or how to create the account, and what happens before the first class.</span></span>
+        <span>Send a welcome email<span className="block text-[0.78rem] text-ink-soft">Goes to the email address above, after they are added. It says how to sign in, or how to create the account, and what happens before the first class.</span></span>
       </label>
 
       {choosing ? (
         <div className="space-y-4 rounded-2xl border border-gold/60 bg-gold/10 p-4 sm:p-5" role="group" aria-labelledby="add-choose-title">
           <div>
             <h3 id="add-choose-title" className="font-semibold text-ink">This email address is already used in your academy</h3>
-            <p className="mt-1 text-[0.92rem] text-ink-soft">
+            <p className="mt-1 text-[0.88rem] text-ink-soft">
               On this address: {choosing.sharing.map(whoIs).join("; ")}. You typed <strong className="font-semibold text-ink">{v.name}</strong>, who is not on that list.
               Is this the same person, or someone else who shares the email address, such as a child or a husband or wife?
             </p>
@@ -108,7 +108,7 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
               <option value="" disabled>Choose one</option>
               {FAMILY_RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
-            <p className="mt-1.5 text-[0.82rem] text-ink-soft">Related to the person who owns the email address. They become their own student, with their own classes, attendance and fees.</p>
+            <p className="mt-1.5 text-[0.78rem] text-ink-soft">Related to the person who owns the email address. They become their own student, with their own classes, attendance and fees.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button className="btn btn-primary" type="submit" name="decision" value="different" disabled={pending}>
@@ -116,18 +116,18 @@ export function AddStudentForm({ locale, academyId, initial, courses, batches, r
             </button>
             <button className="btn btn-ghost" type="submit" name="decision" value="same" formNoValidate disabled={pending}>It is the same person</button>
           </div>
-          <p className="text-[0.82rem] text-ink-soft">&ldquo;The same person&rdquo; adds the course and batch to the student already on this address. Their name stays as it is.</p>
+          <p className="text-[0.78rem] text-ink-soft">&ldquo;The same person&rdquo; adds the course and batch to the student already on this address. Their name stays as it is.</p>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Adding..." : "Add student"}</button>
-          <p className="text-[0.82rem] text-ink-soft">With an account, they join straight away. Without one, they join the first time they sign in with that email. If the address is already used here, you are asked whether this is a different person.</p>
+          <p className="text-[0.78rem] text-ink-soft">With an account, they join straight away. Without one, they join the first time they sign in with that email. If the address is already used here, you are asked whether this is a different person.</p>
         </div>
       )}
 
       <div role="status" aria-live="polite">
         {state.status === "error" && (
-          <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[0.92rem] text-danger">{state.message}</p>
+          <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-[0.88rem] text-danger">{state.message}</p>
         )}
       </div>
     </form>

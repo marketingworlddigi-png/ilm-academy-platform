@@ -54,7 +54,7 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
       <nav aria-label="Filter applications" className="mt-5 flex flex-wrap gap-2">
         {FILTERS.map(([k, label]) => (
           <Link key={k} href={p(`/admissions${k === "open" ? "" : `?show=${k}`}`)} aria-current={filter === k ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-[0.88rem] font-semibold transition-colors ${filter === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
+            className={`rounded-full border px-4 py-1.5 text-[0.84rem] font-semibold transition-colors ${filter === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
             {label} <span className={filter === k ? "text-white/75" : "text-muted"}>{count(k)}</span>
           </Link>
         ))}
@@ -72,10 +72,10 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
           return (
             <details key={a.id} open={rows.length <= 2 && !decided} className="group rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
               <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 [&::-webkit-details-marker]:hidden sm:px-5">
-                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dff0f3] font-display text-[1.05rem] text-primary-dark">{initials(a.full_name)}</span>
+                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dff0f3] font-display text-[0.97rem] text-primary-dark">{initials(a.full_name)}</span>
                 <span className="min-w-0 flex-1 basis-48">
                   <span className="block truncate font-semibold">{a.full_name}</span>
-                  <span className="block truncate text-[0.82rem] text-ink-soft">{a.courses?.title ?? "General enquiry"} · {ago(a.created_at)}</span>
+                  <span className="block truncate text-[0.78rem] text-ink-soft">{a.courses?.title ?? "General enquiry"} · {ago(a.created_at)}</span>
                 </span>
                 {a.whatsapp_verified && <Pill tone="ok">WhatsApp verified</Pill>}
                 <Pill tone={TONE[a.status] ?? "neutral"}>{ADMISSION_LABEL[a.status] ?? a.status}</Pill>
@@ -92,23 +92,23 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
                   ]} />
                   {a.message && (
                     <div>
-                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Their message</p>
-                      <p className="mt-1 whitespace-pre-wrap rounded-lg bg-paper-2 p-3 text-[0.92rem]">{a.message}</p>
+                      <p className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Their message</p>
+                      <p className="mt-1 whitespace-pre-wrap rounded-lg bg-paper-2 p-3 text-[0.88rem]">{a.message}</p>
                     </div>
                   )}
                   {a.staff_note && (
                     <div>
-                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Your note</p>
-                      <p className="mt-1 whitespace-pre-wrap text-[0.92rem]">{a.staff_note}</p>
+                      <p className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Your note</p>
+                      <p className="mt-1 whitespace-pre-wrap text-[0.88rem]">{a.staff_note}</p>
                     </div>
                   )}
-                  {!a.whatsapp_verified && <p className="text-[0.82rem] text-ink-soft">This number was not checked by a WhatsApp code. Confirm it when you message them.</p>}
+                  {!a.whatsapp_verified && <p className="text-[0.78rem] text-ink-soft">This number was not checked by a WhatsApp code. Confirm it when you message them.</p>}
                 </div>
 
                 <div>
                   {wa && <a className="btn btn-ghost mb-4 inline-flex items-center gap-2" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="h-4 w-4" /> Message on WhatsApp</a>}
                   {decided ? (
-                    <p className="text-[0.9rem] text-ink-soft">
+                    <p className="text-[0.86rem] text-ink-soft">
                       {a.status === "approved" ? "Approved. The student has access to the course." : a.status === "rejected" ? "This application was declined." : "The student withdrew this application."}
                     </p>
                   ) : (
@@ -125,7 +125,7 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
                         {a.status === "new" && <button className="btn btn-ghost" type="submit" name="decision" value="contacted">Mark as contacted</button>}
                         <button className="btn btn-ghost text-danger" type="submit" name="decision" value="rejected">Decline</button>
                       </div>
-                      <p className="text-[0.84rem] text-ink-soft">Approving enrols them in the course at once. Their fee is between you and them.</p>
+                      <p className="text-[0.8rem] text-ink-soft">Approving enrols them in the course at once. Their fee is between you and them.</p>
                     </form>
                   )}
                 </div>
@@ -136,7 +136,7 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
       </div>
 
       <Panel className="mt-8" title={own ? "Your enroll link" : "Your application link"} hint={own ? "Anyone can open it, no sign-in needed. They send the enroll form and it arrives under Requests, where you reply and add them as a student." : "Anyone can open it. They sign in, answer a few questions and you receive the application here."}>
-        <p className="break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.85rem] font-medium" dir="ltr">{link}</p>
+        <p className="break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.8rem] font-medium" dir="ltr">{link}</p>
       </Panel>
     </Page>
   );

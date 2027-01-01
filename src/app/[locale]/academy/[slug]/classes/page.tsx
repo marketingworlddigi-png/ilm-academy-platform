@@ -60,12 +60,12 @@ export default async function ClassesPage({ params, searchParams }: PageProps<"/
                   <li key={`${w.student_id}-${w.course_id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="block truncate font-semibold">
-                        {w.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{w.roll_code}</span>}
+                        {w.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.78rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{w.roll_code}</span>}
                         {w.full_name}
                       </span>
-                      <span className="block truncate text-[0.85rem] text-ink-soft">{w.course_title} · enrolled {fmtDay(w.enrolled_at)}</span>
+                      <span className="block truncate text-[0.8rem] text-ink-soft">{w.course_title} · enrolled {fmtDay(w.enrolled_at)}</span>
                     </span>
-                    <Link className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]" href={p(`/students/${w.student_id}/classes`)}>Give a class</Link>
+                    <Link className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem]" href={p(`/students/${w.student_id}/classes`)}>Give a class</Link>
                   </li>
                 ))}
               </ul>
@@ -82,12 +82,12 @@ export default async function ClassesPage({ params, searchParams }: PageProps<"/
                     <Link href={p(`/classes/${b.id}`)} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-paper-2">
                       <span className="min-w-0 flex-1 basis-48">
                         <span className="block truncate font-semibold">{b.name}</span>
-                        <span className="block truncate text-[0.82rem] text-ink-soft">
+                        <span className="block truncate text-[0.78rem] text-ink-soft">
                           {[b.course_title, b.teacher_name ? `Teacher: ${b.teacher_name}` : null, b.starts_on ? `From ${fmtDay(b.starts_on)}` : null].filter(Boolean).join(" · ") || "No course or teacher yet"}
                         </span>
                       </span>
-                      <span className="text-[0.85rem] text-ink-soft">{isOneToOne(b.kind) ? (b.students === 1 ? "1 student" : "No student") : `${b.students}${b.capacity ? ` of ${b.capacity}` : ""} student${b.students === 1 ? "" : "s"}`}</span>
-                      <span className="text-[0.85rem] text-ink-soft">{b.next_class ? `Next: ${fmtDateTime(b.next_class)}` : "No class scheduled"}</span>
+                      <span className="text-[0.8rem] text-ink-soft">{isOneToOne(b.kind) ? (b.students === 1 ? "1 student" : "No student") : `${b.students}${b.capacity ? ` of ${b.capacity}` : ""} student${b.students === 1 ? "" : "s"}`}</span>
+                      <span className="text-[0.8rem] text-ink-soft">{b.next_class ? `Next: ${fmtDateTime(b.next_class)}` : "No class scheduled"}</span>
                       {isOneToOne(b.kind) && <Pill tone="info">{ONE_TO_ONE_LABEL}</Pill>}
                       {b.auto_fill && <Pill tone="info">Fills automatically</Pill>}
                       <Pill tone={BATCH_TONE[b.status]}>{BATCH_LABEL[b.status]}</Pill>
@@ -99,19 +99,19 @@ export default async function ClassesPage({ params, searchParams }: PageProps<"/
           </Panel>
 
           <Panel title="Coming up" hint="Classes in the next week. Times are in Pakistan time; students see them in their own time zone.">
-            {byDay.size === 0 ? <p className="text-[0.92rem] text-ink-soft">No classes scheduled this week.</p> : (
+            {byDay.size === 0 ? <p className="text-[0.88rem] text-ink-soft">No classes scheduled this week.</p> : (
               <div className="space-y-4">
                 {[...byDay.entries()].map(([day, rows]) => (
                   <div key={day}>
-                    <h3 className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{fmtDay(rows[0].starts_at)}</h3>
+                    <h3 className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{fmtDay(rows[0].starts_at)}</h3>
                     <ul className="mt-1.5 divide-y divide-line rounded-xl border border-line">
                       {rows.map((s) => (
-                        <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-[0.92rem]">
+                        <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-[0.88rem]">
                           <span className="w-20 shrink-0 font-semibold tabular-nums">{fmtTime(s.starts_at)}</span>
                           <span className="min-w-0 flex-1 truncate"><span className="font-medium">{s.title}</span> <span className="text-ink-soft">· {s.batch_name}</span></span>
                           {s.status === "cancelled" ? <Pill tone="bad">Cancelled</Pill> : s.status === "held" ? <Pill tone="ok">Held</Pill> : null}
                           {s.status !== "cancelled" && (
-                            <Link className="text-[0.85rem] font-semibold text-primary underline-offset-2 hover:underline" href={p(`/classes/${s.batch_id}/attendance/${s.id}`)}>Attendance</Link>
+                            <Link className="text-[0.8rem] font-semibold text-primary underline-offset-2 hover:underline" href={p(`/classes/${s.batch_id}/attendance/${s.id}`)}>Attendance</Link>
                           )}
                         </li>
                       ))}

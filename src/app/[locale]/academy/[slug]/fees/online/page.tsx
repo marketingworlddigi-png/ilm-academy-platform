@@ -63,16 +63,16 @@ export default async function OnlinePaymentsPage({ params, searchParams }: Props
             <GatewayPanel locale={locale} academyId={academy.id} config={gateway.data} isOwner={isOwner} />
             <div className="space-y-5">
               <Panel title="Your webhook address" hint="Your gateway sends payment confirmations here. A real gateway needs this address in its settings.">
-                <p className="break-all rounded-lg border border-line bg-paper-2 px-3 py-2 font-mono text-[0.82rem]" dir="ltr">{webhook}</p>
-                <p className="mt-2 text-[0.85rem] text-ink-soft">Each confirmation is signed with a secret that belongs to your academy alone. Anything unsigned, or signed wrongly, is thrown away.</p>
+                <p className="break-all rounded-lg border border-line bg-paper-2 px-3 py-2 font-mono text-[0.78rem]" dir="ltr">{webhook}</p>
+                <p className="mt-2 text-[0.8rem] text-ink-soft">Each confirmation is signed with a secret that belongs to your academy alone. Anything unsigned, or signed wrongly, is thrown away.</p>
               </Panel>
               <Notes />
             </div>
           </div>
 
           <section aria-labelledby="attempts" className="mt-10">
-            <h2 id="attempts" className="font-display text-[1.4rem] text-primary-dark">Payment attempts</h2>
-            <p className="mb-4 mt-1 text-[0.9rem] text-ink-soft">Every time a student starts paying online it is listed here, newest first. Attempts that need you come first.</p>
+            <h2 id="attempts" className="font-display text-[1.25rem] text-primary-dark">Payment attempts</h2>
+            <p className="mb-4 mt-1 text-[0.86rem] text-ink-soft">Every time a student starts paying online it is listed here, newest first. Attempts that need you come first.</p>
             <FilterTabs label="Payment attempts" active={tab.key} tabs={TABS.map((t) => ({
               key: t.key, label: t.label, href: t.key === "all" ? `${base}/online` : `${base}/online?status=${t.key}`,
               count: t.key === "review" && reviews ? reviews : undefined,
@@ -86,7 +86,7 @@ export default async function OnlinePaymentsPage({ params, searchParams }: Props
             ) : (
               <ul className="space-y-3">{intents.data.map((i) => <IntentCard key={i.id} i={i} locale={locale} />)}</ul>
             )}
-            {intents.state === "ok" && intents.data.length >= 100 && <p className="mt-3 text-[0.85rem] text-ink-soft">Showing the latest 100 attempts.</p>}
+            {intents.state === "ok" && intents.data.length >= 100 && <p className="mt-3 text-[0.8rem] text-ink-soft">Showing the latest 100 attempts.</p>}
           </section>
         </>
       )}
@@ -102,12 +102,12 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
       action={<Pill tone={!config ? "neutral" : on ? "ok" : "warn"}>{!config ? "Not set up" : on ? "On" : "Off"}</Pill>}>
       <div className="space-y-4 pt-1">
         {!adminConfigured() && (
-          <p role="status" className="rounded-lg border border-line bg-paper-2 p-3 text-[0.88rem]">
+          <p role="status" className="rounded-lg border border-line bg-paper-2 p-3 text-[0.84rem]">
             This site is missing the key it needs to confirm payments, so students cannot pay online yet. Ask the platform team to add it.
           </p>
         )}
         {!usable && (
-          <p role="status" className="rounded-lg border border-line bg-paper-2 p-3 text-[0.88rem]">
+          <p role="status" className="rounded-lg border border-line bg-paper-2 p-3 text-[0.84rem]">
             The practice gateway is switched off on this live site, so students are not offered online payment. They pay the usual way until a real gateway is connected.
           </p>
         )}
@@ -133,7 +133,7 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
             <div>
               <label className="label" htmlFor="g-ref">Merchant ID <span className="font-normal text-ink-soft">(optional)</span></label>
               <input className="field" id="g-ref" name="merchant_ref" maxLength={80} defaultValue={config?.merchant_ref ?? ""} dir="ltr" placeholder="The ID your gateway gave you" />
-              <p className="mt-1 text-[0.84rem] text-ink-soft">For your own reference. It is never shown to students.</p>
+              <p className="mt-1 text-[0.8rem] text-ink-soft">For your own reference. It is never shown to students.</p>
             </div>
             <button className="btn btn-primary" type="submit">Save</button>
           </form>
@@ -144,7 +144,7 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
               ["Online payment", !config ? "Not set up" : on ? "On" : "Off"],
               ["Mode", config ? (config.mode === "live" ? "Live" : "Test") : "-"],
             ]} />
-            <p className="text-[0.85rem] text-ink-soft">Only the super admin can change this.</p>
+            <p className="text-[0.8rem] text-ink-soft">Only the super admin can change this.</p>
           </>
         )}
       </div>
@@ -155,7 +155,7 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
 function Notes() {
   return (
     <Panel title="Good to know">
-      <ul className="list-disc space-y-2 ps-5 text-[0.88rem] leading-relaxed text-ink-soft">
+      <ul className="list-disc space-y-2 ps-5 text-[0.84rem] leading-relaxed text-ink-soft">
         <li>The platform never holds your students&apos; money and takes no share of it. It goes from the student to your gateway account.</li>
         <li>The practice gateway moves no real money. Its payments still appear in your receipts book, marked as test payments. Void them on the Payments page when you are done trying it out.</li>
         <li>Real gateways such as a card processor, PayPal or a local wallet each need a merchant account of your own. They are added one at a time, once you have an account with that gateway.</li>
@@ -172,18 +172,18 @@ function IntentCard({ i, locale }: { i: IntentRow; locale: Locale }) {
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="font-semibold">{i.student_name} <span className="font-normal text-ink-soft">tried to pay</span> {formatMoney(i.amount_paisa, i.currency ?? "PKR")}</p>
-          <p className="text-[0.85rem] text-ink-soft">{i.fee_title}</p>
+          <p className="text-[0.8rem] text-ink-soft">{i.fee_title}</p>
         </div>
         <Pill tone={INTENT_TONE[i.status]}>{INTENT_LABEL[i.status]}</Pill>
       </div>
-      <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[0.88rem] sm:grid-cols-3">
+      <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[0.84rem] sm:grid-cols-3">
         <div><dt className="text-ink-soft">Started</dt><dd className="font-medium">{fmtDateTime(i.created_at)}</dd></div>
         <div><dt className="text-ink-soft">Gateway</dt><dd className="font-medium">{isGatewayId(i.provider) ? GATEWAY_LABEL[i.provider] : i.provider}{i.mode === "test" ? " (test)" : ""}</dd></div>
         <div><dt className="text-ink-soft">Receipt</dt><dd className="font-medium">{i.receipt_no ?? "-"}</dd></div>
       </dl>
-      {i.note && <p className="mt-2 text-[0.88rem] text-ink-soft">{i.note}</p>}
+      {i.note && <p className="mt-2 text-[0.84rem] text-ink-soft">{i.note}</p>}
       {i.payment_id && (i.status === "paid" || i.status === "refunded") && (
-        <div className="mt-3"><Link className="btn btn-ghost !py-1.5 text-[0.85rem]" href={href(locale, `/receipt/${i.payment_id}`)} target="_blank">Open receipt</Link></div>
+        <div className="mt-3"><Link className="btn btn-ghost !py-1.5 text-[0.8rem]" href={href(locale, `/receipt/${i.payment_id}`)} target="_blank">Open receipt</Link></div>
       )}
       {i.status === "review" && (
         <form action={resolveReview} className="mt-3 flex flex-wrap items-end gap-3 border-t border-line pt-3">

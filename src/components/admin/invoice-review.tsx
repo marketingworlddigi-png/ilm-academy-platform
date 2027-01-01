@@ -28,23 +28,23 @@ export function InvoiceReview({ invoice: i, locale, back, methods, showAcademy =
             {showAcademy && i.academy ? <><Link className="hover:underline" href={href(locale, `/admin/academies/${i.academy_id}`)}>{i.academy.name}</Link> <span className="font-normal text-ink-soft">· </span></> : null}
             <span dir="ltr">{i.code}</span>
           </p>
-          <p className="text-[0.82rem] text-ink-soft">{i.plan_name} · {fmtDay(i.period_start)} to {fmtDay(i.period_end)}</p>
+          <p className="text-[0.78rem] text-ink-soft">{i.plan_name} · {fmtDay(i.period_start)} to {fmtDay(i.period_end)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-display text-[1.2rem] text-primary-dark">{money(i.amount_paisa)}</span>
+          <span className="font-display text-[1.1rem] text-primary-dark">{money(i.amount_paisa)}</span>
           <Pill tone={TONE[i.status] ?? "neutral"}>{STATUS[i.status] ?? i.status}</Pill>
         </div>
       </div>
 
       {i.status === "submitted" && (
         <div className="mt-3 rounded-xl border border-line bg-paper-2/60 p-4">
-          <dl className="grid gap-x-6 gap-y-1 text-[0.88rem] sm:grid-cols-[auto_1fr]">
+          <dl className="grid gap-x-6 gap-y-1 text-[0.84rem] sm:grid-cols-[auto_1fr]">
             <dt className="text-ink-soft">Paid with</dt><dd className="font-medium">{(i.method_code && methods[i.method_code]) || i.method_code || "-"}</dd>
             <dt className="text-ink-soft">Transaction ID</dt><dd className="font-medium" dir="ltr">{i.reference ?? "-"}</dd>
             <dt className="text-ink-soft">Sent</dt><dd className="font-medium">{fmtDay(i.submitted_at)}</dd>
             {i.payer_note && <><dt className="text-ink-soft">Their note</dt><dd>{i.payer_note}</dd></>}
           </dl>
-          <p className="mt-3 text-[0.82rem] text-ink-soft">Check the amount and the transaction ID in your account before confirming.</p>
+          <p className="mt-3 text-[0.78rem] text-ink-soft">Check the amount and the transaction ID in your account before confirming.</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <form action={reviewAcademyInvoice} className="flex items-end">
               {hidden}<input type="hidden" name="decision" value="approve" />
@@ -63,7 +63,7 @@ export function InvoiceReview({ invoice: i, locale, back, methods, showAcademy =
       {i.status === "open" && (
         <form action={voidAcademyInvoice} className="mt-3 flex flex-wrap items-center gap-2">
           {hidden}
-          <p className="min-w-0 flex-1 text-[0.85rem] text-ink-soft">{i.review_note ? `Sent back: ${i.review_note}` : "Waiting for the academy to pay."}</p>
+          <p className="min-w-0 flex-1 text-[0.8rem] text-ink-soft">{i.review_note ? `Sent back: ${i.review_note}` : "Waiting for the academy to pay."}</p>
           <label className="sr-only" htmlFor={`void-${i.id}`}>Reason for cancelling</label>
           <input id={`void-${i.id}`} className="field !w-48" name="note" maxLength={500} placeholder="Reason (optional)" />
           <button className="btn btn-ghost !px-3 !text-danger" type="submit">Cancel invoice</button>
@@ -71,7 +71,7 @@ export function InvoiceReview({ invoice: i, locale, back, methods, showAcademy =
       )}
 
       {(i.status === "paid" || i.status === "void") && (
-        <p className="mt-2 text-[0.82rem] text-ink-soft">
+        <p className="mt-2 text-[0.78rem] text-ink-soft">
           {i.status === "paid" ? `Paid ${fmtDay(i.paid_at)}${i.method_code ? ` with ${methods[i.method_code] ?? i.method_code}` : ""}${i.reference ? `, ID ${i.reference}` : ""}.` : "Cancelled."}
           {i.review_note ? ` Note: ${i.review_note}` : ""}
         </p>

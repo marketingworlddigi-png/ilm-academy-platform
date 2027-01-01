@@ -21,14 +21,14 @@ export function DashNav({ items, label }: { items: NavItem[]; label: string }) {
           const caption = i.group && i.group !== items[idx - 1]?.group ? i.group : null;
           return (
             <li key={i.href} className="shrink-0">
-              {caption && <p className={`hidden px-3 pb-1 text-[0.76rem] font-bold uppercase tracking-[0.16em] text-white/45 lg:block ${idx ? "pt-4" : "pt-1"}`}>{caption}</p>}
+              {caption && <p className={`hidden px-3 pb-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-white/45 lg:block ${idx ? "pt-4" : "pt-1"}`}>{caption}</p>}
               <Link href={i.href} aria-current={on ? "page" : undefined}
-                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 lg:py-2.5 text-[0.98rem] font-medium transition-colors ${on ? "bg-white/[0.14] text-white" : "text-white/70 hover:bg-white/[0.07] hover:text-white"}`}>
+                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 lg:py-2.5 text-[0.92rem] font-medium transition-colors ${on ? "bg-white/[0.14] text-white" : "text-white/70 hover:bg-white/[0.07] hover:text-white"}`}>
                 {on && <span aria-hidden="true" className="absolute inset-y-2 start-0 hidden w-[3px] rounded-full bg-gold lg:block" />}
                 <Icon name={i.icon} className={`h-[1.15rem] w-[1.15rem] ${on ? "text-gold" : "text-white/55 group-hover:text-white/80"}`} />
                 <span className="whitespace-nowrap">{i.label}</span>
                 {!!i.badge && i.badge > 0 && (
-                  <span className="ms-auto rounded-full bg-gold px-2 py-px text-[0.78rem] font-bold leading-[1.35] text-ink" aria-label={`${i.badge} waiting`}>{i.badge > 99 ? "99+" : i.badge}</span>
+                  <span className="ms-auto rounded-full bg-gold px-2 py-px text-[0.72rem] font-bold leading-[1.35] text-ink" aria-label={`${i.badge} waiting`}>{i.badge > 99 ? "99+" : i.badge}</span>
                 )}
               </Link>
             </li>

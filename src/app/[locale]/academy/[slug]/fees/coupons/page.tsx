@@ -68,12 +68,12 @@ export default async function CouponsPage({ params, searchParams }: PageProps<"/
               <div>
                 <label className="label" htmlFor="cp-code">The code</label>
                 <input className="field uppercase" id="cp-code" name="code" required minLength={4} maxLength={24} dir="ltr" autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="SIBLING10" />
-                <p className="mt-1 text-[0.84rem] text-ink-soft">4 to 20 letters and numbers. Capitals and small letters count the same.</p>
+                <p className="mt-1 text-[0.8rem] text-ink-soft">4 to 20 letters and numbers. Capitals and small letters count the same.</p>
               </div>
               <div>
                 <label className="label" htmlFor="cp-label">Name of the offer</label>
                 <input className="field" id="cp-label" name="label" required minLength={2} maxLength={80} placeholder="Second child in the family" />
-                <p className="mt-1 text-[0.84rem] text-ink-soft">Students see this beside the discount on their fee.</p>
+                <p className="mt-1 text-[0.8rem] text-ink-soft">Students see this beside the discount on their fee.</p>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -87,7 +87,7 @@ export default async function CouponsPage({ params, searchParams }: PageProps<"/
               <div>
                 <label className="label" htmlFor="cp-value">How much</label>
                 <input className="field" id="cp-value" name="value" required inputMode="decimal" dir="ltr" placeholder="10" />
-                <p className="mt-1 text-[0.84rem] text-ink-soft">For a percentage, a number from 1 to 99. For an amount, US dollars, for example 5; a student paying in pounds or rupees gets the same value in their own currency. A fee is never made free: the smallest unit always stays.</p>
+                <p className="mt-1 text-[0.8rem] text-ink-soft">For a percentage, a number from 1 to 99. For an amount, US dollars, for example 5; a student paying in pounds or rupees gets the same value in their own currency. A fee is never made free: the smallest unit always stays.</p>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -107,7 +107,7 @@ export default async function CouponsPage({ params, searchParams }: PageProps<"/
                 <input className="field" id="cp-max" name="max" inputMode="numeric" dir="ltr" placeholder="No limit" />
               </div>
             </div>
-            <p className="text-[0.84rem] text-ink-soft">A code for one course only works on fees you charged for that course (choose the course when you charge students).</p>
+            <p className="text-[0.8rem] text-ink-soft">A code for one course only works on fees you charged for that course (choose the course when you charge students).</p>
             <button className="btn btn-primary" type="submit">Make the code</button>
           </form>
         </Panel>
@@ -125,7 +125,7 @@ export default async function CouponsPage({ params, searchParams }: PageProps<"/
                         <span dir="ltr" className="rounded-md bg-paper-2 px-2 py-0.5 text-sm font-bold tracking-wider">{c.code}</span>
                         <Pill tone={COUPON_STATE_TONE[c.state]}>{COUPON_STATE_LABEL[c.state]}</Pill>
                       </p>
-                      <p className="mt-1 text-[0.95rem]"><span className="font-semibold">{offerText(c)}</span> &middot; {c.label}</p>
+                      <p className="mt-1 text-[0.9rem]"><span className="font-semibold">{offerText(c)}</span> &middot; {c.label}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                       <form action={setCouponActive}>
@@ -153,7 +153,7 @@ export default async function CouponsPage({ params, searchParams }: PageProps<"/
           <Panel title="Who used a code" hint="The latest 100 uses, newest first." flush>
             <ul className="divide-y divide-line">
               {uses.map((u) => (
-                <li key={u.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 text-[0.92rem]">
+                <li key={u.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 text-[0.88rem]">
                   <p className="min-w-0"><span className="font-semibold">{u.student_name}</span> <span className="text-ink-soft">&middot; <span dir="ltr">{u.code}</span>{u.charge_title ? <> &middot; {u.charge_title}</> : null}{u.fees_count > 1 ? <> &middot; {u.fees_count} instalments</> : null}</span></p>
                   <p className="text-sm text-ink-soft"><span className="font-semibold text-ink">{formatMoney(u.discount_paisa, u.currency ?? "PKR")}</span> off &middot; {fmtDay(u.created_at)}</p>
                 </li>

@@ -27,7 +27,7 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
 
   return (
     <Page narrow>
-      <p className="mb-3 text-[0.95rem]">
+      <p className="mb-3 text-[0.9rem]">
         <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, "/admin/boards")}>All boards</Link>{" / "}
         <Link className="font-semibold text-primary underline-offset-4 hover:underline" href={href(locale, `/admin/boards/${board.id}`)}>{board.name_en}</Link>
       </p>
@@ -48,7 +48,7 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
 
       <Panel title="Subjects taught at this level" className="mt-8">
         {(subjects ?? []).length === 0 ? (
-          <p className="text-[0.95rem] text-ink-soft">No subjects exist yet. <Link className="underline" href={href(locale, "/admin/subjects")}>Create subjects first</Link>.</p>
+          <p className="text-[0.9rem] text-ink-soft">No subjects exist yet. <Link className="underline" href={href(locale, "/admin/subjects")}>Create subjects first</Link>.</p>
         ) : (
           <form action={setLevelSubjects}>
             <input type="hidden" name="locale" value={locale} />
@@ -57,11 +57,11 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
             <ul className="grid gap-2 sm:grid-cols-2">
               {(subjects ?? []).map((s) => (
                 <li key={s.id}>
-                  <label className="flex items-center gap-2 rounded-lg border border-line p-3 text-[0.95rem]">
+                  <label className="flex items-center gap-2 rounded-lg border border-line p-3 text-[0.9rem]">
                     <input type="checkbox" name="subject_id" value={s.id} defaultChecked={linked.has(s.id)} />
                     <span>{s.name_en}</span>
                     {s.name_ur && <span className="text-ink-soft" dir="rtl">{s.name_ur}</span>}
-                    {s.status !== "published" && <span className="ms-auto text-[0.85rem] text-ink-soft">{s.status}</span>}
+                    {s.status !== "published" && <span className="ms-auto text-[0.8rem] text-ink-soft">{s.status}</span>}
                   </label>
                 </li>
               ))}

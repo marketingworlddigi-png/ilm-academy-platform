@@ -84,9 +84,9 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                 {toMark.map(({ s, b }) => (
                   <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4 sm:px-6">
                     <div className="min-w-0">
-                      <p className="text-[0.95rem] font-semibold text-primary"><LocalWhen iso={s.starts_at} tag={tag} /></p>
-                      <p className="mt-0.5 text-[1.05rem] font-semibold"><bdi>{s.title}</bdi></p>
-                      <p className="text-[0.95rem] text-ink-soft"><bdi>{b.batch.name}</bdi>{several ? <> &middot; <bdi>{b.academy.name}</bdi></> : null}</p>
+                      <p className="text-[0.9rem] font-semibold text-primary"><LocalWhen iso={s.starts_at} tag={tag} /></p>
+                      <p className="mt-0.5 text-[0.97rem] font-semibold"><bdi>{s.title}</bdi></p>
+                      <p className="text-[0.9rem] text-ink-soft"><bdi>{b.batch.name}</bdi>{several ? <> &middot; <bdi>{b.academy.name}</bdi></> : null}</p>
                     </div>
                     <Link className="btn btn-primary" href={href(locale, `/my-classes/${b.batch.id}/attendance/${s.id}`)}>Take attendance</Link>
                   </li>
@@ -118,8 +118,8 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                   <li key={batch.id} className="px-5 py-4 sm:px-6">
                     <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                       <div className="min-w-0">
-                        <h3 className="text-[1.1rem] font-bold"><bdi>{batch.name}</bdi></h3>
-                        <p className="text-[0.95rem] text-ink-soft">
+                        <h3 className="text-[1.02rem] font-bold"><bdi>{batch.name}</bdi></h3>
+                        <p className="text-[0.9rem] text-ink-soft">
                           {batch.course_title ? <bdi>{batch.course_title}</bdi> : "No course set"}
                           {several ? <> &middot; <bdi>{academy.name}</bdi></> : null}
                         </p>
@@ -129,7 +129,7 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                         <Badge tone={batch.status === "running" ? "green" : "neutral"}>{BATCH_LABEL[batch.status]}</Badge>
                       </span>
                     </div>
-                    <p className="mt-2.5 text-[0.98rem]">
+                    <p className="mt-2.5 text-[0.92rem]">
                       {isOneToOne(batch.kind)
                         ? <><span className="text-ink-soft">One-to-one with</span> <strong><bdi>{roster[0]?.full_name ?? "a student"}</bdi></strong></>
                         : <><strong>{roster.length}</strong> <span className="text-ink-soft">{roster.length === 1 ? "student" : "students"}</span></>}
@@ -139,9 +139,9 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                     </p>
                     {roster.length > 0 && (
                       <details className="mt-2.5">
-                        <summary className="cursor-pointer text-[0.95rem] font-semibold text-primary">Show students</summary>
-                        <ul className="mt-2 space-y-1 text-[0.95rem]">
-                          {roster.map((r) => <li key={r.student_id}>{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}<bdi>{r.full_name}</bdi></li>)}
+                        <summary className="cursor-pointer text-[0.9rem] font-semibold text-primary">Show students</summary>
+                        <ul className="mt-2 space-y-1 text-[0.9rem]">
+                          {roster.map((r) => <li key={r.student_id}>{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.78rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}<bdi>{r.full_name}</bdi></li>)}
                         </ul>
                       </details>
                     )}

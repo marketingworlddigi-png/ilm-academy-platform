@@ -100,10 +100,10 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
       </summary>
       <form action={deleteEnquiryStaff} className="mt-2 flex flex-col gap-3 rounded-xl border border-danger/30 bg-danger/5 p-3 sm:flex-row sm:items-center">
         {hiddenFields(r.id)}
-        <p className="min-w-0 flex-1 text-[0.9rem] text-ink-soft">
+        <p className="min-w-0 flex-1 text-[0.86rem] text-ink-soft">
           Delete this {house ? "request" : "question"}? It is removed for good and cannot be brought back. To only clear it from the waiting list, use Mark as answered instead.
         </p>
-        <button type="submit" className="btn btn-ghost shrink-0 !px-3 !py-1.5 text-[0.85rem] font-semibold text-danger">Delete for good</button>
+        <button type="submit" className="btn btn-ghost shrink-0 !px-3 !py-1.5 text-[0.8rem] font-semibold text-danger">Delete for good</button>
       </form>
     </details>
   );
@@ -133,7 +133,7 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
             <nav aria-label="Filter by kind of request" className="mt-5 flex flex-wrap gap-2">
               {([["all", "All", rows.length], ...ENQUIRY_KINDS.map((k) => [k, KIND_FILTER_LABEL[k], kindCount(k)] as const)] as const).map(([k, label, n]) => (
                 <Link key={k} href={p(`/enquiries${k === "all" ? "" : `?type=${k}`}`)} aria-current={filter === k ? "page" : undefined}
-                  className={`rounded-full border px-4 py-1.5 text-[0.88rem] font-semibold transition-colors ${filter === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
+                  className={`rounded-full border px-4 py-1.5 text-[0.84rem] font-semibold transition-colors ${filter === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>
                   {label} <span className={filter === k ? "text-white/75" : "text-muted"}>{n}</span>
                 </Link>
               ))}
@@ -153,7 +153,7 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
                         <p className="text-sm text-ink-soft">Asked {ago(r.created_at, now)}</p>
                       </div>
                       {r.course_title && <p><Pill tone="info">About: {r.course_title}</Pill></p>}
-                      <p className="whitespace-pre-line rounded-xl bg-paper-2 p-3 text-[0.95rem] leading-relaxed">{enquiryBody(r.message)}</p>
+                      <p className="whitespace-pre-line rounded-xl bg-paper-2 p-3 text-[0.9rem] leading-relaxed">{enquiryBody(r.message)}</p>
                       {reach(r)}
                       <form action={handleEnquiry} className="flex flex-col gap-2 sm:flex-row sm:items-end">
                         {hiddenFields(r.id)}<input type="hidden" name="handled" value="1" />
@@ -179,7 +179,7 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
                         <p className="flex flex-wrap items-center gap-2 font-semibold">{r.full_name}{house && <Pill tone={KIND_TONE[enquiryKind(r.message)]}>{ENQUIRY_KIND_LABEL[enquiryKind(r.message)]}</Pill>}{house && formatPill(r)}{r.course_title && <span className="font-normal text-ink-soft">&middot; {r.course_title}</span>}</p>
                         <p className="text-sm text-ink-soft">Asked {fmtDay(r.created_at)} &middot; answered {fmtDay(r.handled_at)}</p>
                       </div>
-                      <p className="whitespace-pre-line text-[0.95rem] text-ink-soft">{enquiryBody(r.message)}</p>
+                      <p className="whitespace-pre-line text-[0.9rem] text-ink-soft">{enquiryBody(r.message)}</p>
                       {r.note && <p className="rounded-xl bg-paper-2 p-3 text-sm"><span className="font-semibold">Note:</span> {r.note}</p>}
                       {reach(r)}
                       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

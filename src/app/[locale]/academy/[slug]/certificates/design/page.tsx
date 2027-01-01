@@ -50,7 +50,7 @@ function Text({ label, name, value, max, hint, placeholder }: { label: string; n
     <div>
       <label className="label" htmlFor={name}>{label}</label>
       <input className="field" id={name} name={name} defaultValue={value ?? ""} maxLength={max} placeholder={placeholder} />
-      {hint && <p className="mt-1 text-[0.85rem] text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-1 text-[0.8rem] text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -62,12 +62,12 @@ function Picture({ label, name, url, hint }: { label: string; name: string; url:
       <label className="label" htmlFor={name}>{label}</label>
       <div className="flex items-start gap-3">
         <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-paper-2/50">
-          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <span className="px-1 text-center text-[0.84rem] text-ink-soft">None yet</span>}
+          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <span className="px-1 text-center text-[0.8rem] text-ink-soft">None yet</span>}
         </span>
         <div className="min-w-0 flex-1">
           <input className="field !py-2" id={name} name={name} type="file" accept="image/png,image/jpeg,image/webp" />
-          <p className="mt-1 text-[0.85rem] text-ink-soft">{hint}</p>
-          {url && <label className="mt-2 flex items-center gap-2 text-[0.85rem]"><input type="checkbox" name={`remove_${name}`} /> Remove this picture</label>}
+          <p className="mt-1 text-[0.8rem] text-ink-soft">{hint}</p>
+          {url && <label className="mt-2 flex items-center gap-2 text-[0.8rem]"><input type="checkbox" name={`remove_${name}`} /> Remove this picture</label>}
         </div>
       </div>
     </div>
@@ -127,7 +127,7 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
                   <label key={k} className="flex cursor-pointer flex-col gap-2 rounded-xl border border-line bg-sheet p-3 has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary/30">
                     <Thumb layout={k} />
                     <span className="flex items-center gap-2 font-semibold"><input type="radio" name="layout" value={k} defaultChecked={d.layout === k} /> {LAYOUT_LABEL[k].name}</span>
-                    <span className="text-[0.82rem] text-ink-soft">{LAYOUT_LABEL[k].text}</span>
+                    <span className="text-[0.78rem] text-ink-soft">{LAYOUT_LABEL[k].text}</span>
                   </label>
                 ))}
               </div>
@@ -141,13 +141,13 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
                 <select className="field" id="language" name="language" defaultValue={d.language ?? ""}>
                   {LANGUAGES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
                 </select>
-                <p className="mt-1 text-[0.85rem] text-ink-soft">Pick one language if all your certificates should look the same, whoever opens them.</p>
+                <p className="mt-1 text-[0.8rem] text-ink-soft">Pick one language if all your certificates should look the same, whoever opens them.</p>
               </div>
               <Text label="Heading" name="heading" value={d.heading} max={80} placeholder="Certificate of completion" />
               <div>
                 <label className="label" htmlFor="statement">Wording under the student&apos;s name</label>
                 <textarea className="field" id="statement" name="statement" rows={3} maxLength={300} defaultValue={d.statement ?? ""} placeholder="has completed every lesson and passed every quiz in" />
-                <p className="mt-1 text-[0.85rem] text-ink-soft">The course title is printed straight after this wording.</p>
+                <p className="mt-1 text-[0.8rem] text-ink-soft">The course title is printed straight after this wording.</p>
               </div>
               <Text label="Line at the bottom" name="footer_note" value={d.footer_note} max={200} hint="For example your address, registration number or a short prayer." />
             </div>
@@ -156,13 +156,13 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
           <Panel title="Signatures" hint="Add one or two people who sign for the academy. The picture is optional: without it there is a plain line to sign above the name.">
             <div className="space-y-5">
               <div className="space-y-4">
-                <p className="text-[0.82rem] font-bold uppercase tracking-[0.1em] text-ink-soft">First signer</p>
+                <p className="text-[0.78rem] font-bold uppercase tracking-[0.1em] text-ink-soft">First signer</p>
                 <Text label="Name" name="signer_name" value={d.signer_name} max={80} />
                 <Text label="Title" name="signer_title" value={d.signer_title} max={80} placeholder="Principal" />
                 <Picture label="Signature picture" name="signature" url={d.signature_url} hint="A PNG with a see-through background looks best. Up to 2 MB." />
               </div>
               <div className="space-y-4 border-t border-line pt-5">
-                <p className="text-[0.82rem] font-bold uppercase tracking-[0.1em] text-ink-soft">Second signer (optional)</p>
+                <p className="text-[0.78rem] font-bold uppercase tracking-[0.1em] text-ink-soft">Second signer (optional)</p>
                 <Text label="Name" name="second_signer_name" value={d.second_signer_name} max={80} />
                 <Text label="Title" name="second_signer_title" value={d.second_signer_title} max={80} placeholder="Head of studies" />
                 <Picture label="Signature picture" name="second_signature" url={d.second_signature_url} hint="A PNG with a see-through background looks best. Up to 2 MB." />
@@ -172,14 +172,14 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
 
           <Panel title="Seal">
             <div className="space-y-4">
-              <label className="flex items-center gap-2 text-[0.92rem] font-semibold"><input type="checkbox" name="show_seal" defaultChecked={d.show_seal} /> Show a seal on the certificate</label>
+              <label className="flex items-center gap-2 text-[0.88rem] font-semibold"><input type="checkbox" name="show_seal" defaultChecked={d.show_seal} /> Show a seal on the certificate</label>
               <Picture label="Your own seal or stamp" name="seal" url={d.seal_url} hint="Leave this empty to use a plain rosette in your colours." />
             </div>
           </Panel>
 
           <div className="flex flex-wrap items-center gap-3">
             <button className="btn btn-primary" type="submit">Save design</button>
-            <p className="text-[0.82rem] text-ink-soft">The preview updates after you save.</p>
+            <p className="text-[0.78rem] text-ink-soft">The preview updates after you save.</p>
           </div>
         </form>
 

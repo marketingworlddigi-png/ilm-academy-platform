@@ -23,7 +23,7 @@ export default async function SubjectsPage({ params, searchParams }: PageProps<"
       <Flash error={error} notice={notice} />
 
       <div className="mt-8 overflow-x-auto rounded-xl border border-line">
-        <table className="w-full text-[0.95rem]">
+        <table className="w-full text-[0.9rem]">
           <thead className="bg-paper-2"><tr>
             <th className="p-3 text-start">Name</th><th className="p-3 text-start">اردو</th><th className="p-3 text-start">العربية</th>
             <th className="p-3 text-start">Slug</th><th className="p-3 text-start">Status</th></tr></thead>

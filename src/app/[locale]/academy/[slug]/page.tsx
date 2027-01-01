@@ -188,15 +188,15 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {batches && (
-            <Panel title="Today's classes" hint={todayLine(now)} action={<Link className="text-[0.95rem] font-semibold text-primary underline-offset-2 hover:underline" href={p("/classes")}>All classes</Link>}>
+            <Panel title="Today's classes" hint={todayLine(now)} action={<Link className="text-[0.9rem] font-semibold text-primary underline-offset-2 hover:underline" href={p("/classes")}>All classes</Link>}>
               {todays.length ? (
                 <ul className="divide-y divide-line">
                   {todays.map(({ batch: b, time }) => (
                     <li key={b.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 first:pt-0 last:pb-0">
-                      <span className="w-24 shrink-0 font-display text-[1.45rem] leading-none text-primary-dark">{time}</span>
+                      <span className="w-24 shrink-0 font-display text-[1.25rem] leading-none text-primary-dark">{time}</span>
                       <span className="min-w-0 flex-1">
-                        <Link href={p(`/classes/${b.id}`)} className="block truncate text-[1.05rem] font-semibold hover:underline">{b.name}</Link>
-                        <span className="text-[0.92rem] text-ink-soft">
+                        <Link href={p(`/classes/${b.id}`)} className="block truncate text-[0.97rem] font-semibold hover:underline">{b.name}</Link>
+                        <span className="text-[0.88rem] text-ink-soft">
                           {b.course_title ? `${b.course_title} · ` : ""}
                           {b.teacher_name ? b.teacher_name : <span className="font-semibold text-danger">No teacher yet</span>}
                           {` · ${b.students} ${b.students === 1 ? "student" : "students"}`}
@@ -231,9 +231,9 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
                   <li key={c.course_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                     <span className="min-w-0 flex-1">
                       <Link href={p(`/courses/${c.slug}`)} className="block truncate font-medium hover:underline">{c.title}</Link>
-                      <span className="text-[0.84rem] text-ink-soft">{c.lesson_count} lessons · {feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.enrolled}/${c.seats} seats` : ""}</span>
+                      <span className="text-[0.8rem] text-ink-soft">{c.lesson_count} lessons · {feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.enrolled}/${c.seats} seats` : ""}</span>
                     </span>
-                    <span className="text-[0.85rem] text-ink-soft">{c.enrolled} enrolled</span>
+                    <span className="text-[0.8rem] text-ink-soft">{c.enrolled} enrolled</span>
                     <Pill tone={c.status === "published" ? "ok" : c.status === "draft" ? "warn" : "neutral"}>{c.status === "published" ? "Live" : c.status === "draft" ? "Draft" : "Archived"}</Pill>
                   </li>
                 ))}
@@ -244,8 +244,8 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
 
         <div className="space-y-6">
           <Panel title="Needs your attention">
-            {waiting === 0 ? <p className="flex items-center gap-2 text-[0.92rem] text-ink-soft"><Icon name="check" className="h-4 w-4 text-primary" /> You are all caught up.</p> : (
-              <ul className="space-y-2 text-[0.92rem]">
+            {waiting === 0 ? <p className="flex items-center gap-2 text-[0.88rem] text-ink-soft"><Icon name="check" className="h-4 w-4 text-primary" /> You are all caught up.</p> : (
+              <ul className="space-y-2 text-[0.88rem]">
                 {requestsWaiting > 0 && <li><Link className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2 hover:bg-[#efdcc2]" href={p("/enquiries")}><span>Trial and enrollment requests to answer</span><Pill tone="gold">{requestsWaiting}</Pill></Link></li>}
                 {o.admissions_new > 0 && <li><Link className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2 hover:bg-[#efdcc2]" href={p("/admissions")}><span>Applications to answer</span><Pill tone="gold">{o.admissions_new}</Pill></Link></li>}
                 {o.submissions_waiting > 0 && <li><Link className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2 hover:bg-[#efdcc2]" href={p("/courses")}><span>Assignments to mark</span><Pill tone="gold">{o.submissions_waiting}</Pill></Link></li>}
@@ -257,7 +257,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
           {feeSummary && (
             <Panel title="Fees this month" hint="Collected from your students, in US dollars"
               action={<Link className="text-sm font-semibold text-primary underline-offset-2 hover:underline" href={p("/fees")}>Open fees</Link>}>
-              <dl className="space-y-2.5 text-[0.92rem]">
+              <dl className="space-y-2.5 text-[0.88rem]">
                 <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Collected</dt><dd className="font-semibold">{usd(feeSummary.collected_paisa)}</dd></div>
                 <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Falling due this month</dt><dd>{usd(feeSummary.billed_paisa)}</dd></div>
                 <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Still to collect</dt><dd>{usd(feeSummary.outstanding_paisa)}</dd></div>
@@ -265,7 +265,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
                   <dd className={feeSummary.overdue_paisa > 0 ? "font-semibold text-danger" : ""}>{usd(feeSummary.overdue_paisa)}{feeSummary.overdue_students > 0 ? ` (${feeSummary.overdue_students} student${feeSummary.overdue_students === 1 ? "" : "s"})` : ""}</dd></div>
               </dl>
               {feeSummary.pending_count > 0 && (
-                <Link className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2 text-[0.92rem] hover:bg-[#efdcc2]" href={p("/fees/payments")}>
+                <Link className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2 text-[0.88rem] hover:bg-[#efdcc2]" href={p("/fees/payments")}>
                   <span>Payments waiting for approval</span><Pill tone="gold">{feeSummary.pending_count}</Pill>
                 </Link>
               )}
@@ -277,7 +277,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
               <ul className="space-y-1.5">
                 {checklist.map(([label, ok, to]) => (
                   <li key={label}>
-                    <Link href={to} className="flex items-center gap-3 rounded-lg px-1 py-1.5 text-[0.92rem] hover:bg-paper-2">
+                    <Link href={to} className="flex items-center gap-3 rounded-lg px-1 py-1.5 text-[0.88rem] hover:bg-paper-2">
                       <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${ok ? "border-primary bg-primary text-white" : "border-line"}`}>{ok && <Icon name="check" className="h-3 w-3" strokeWidth={3} />}</span>
                       <span className={ok ? "text-ink-soft line-through" : "font-medium"}>{label}</span>
                     </Link>
@@ -288,7 +288,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
           )}
 
           <Panel title="Share your academy">
-            <p className="break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.85rem] font-medium" dir="ltr">{link}</p>
+            <p className="break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.8rem] font-medium" dir="ltr">{link}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <CopyButton text={link} label="Copy link" />
               <Link className="btn btn-ghost" href={p("/share")}>More ways to share</Link>
@@ -297,7 +297,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
 
           {billing && (
             <Panel title="Your plan" action={<Pill tone={BILLING_TONE[billing.state]}>{BILLING_LABEL[billing.state]}</Pill>}>
-              <p className="mb-3 text-[0.92rem]"><strong>{billing.plan.name}</strong></p>
+              <p className="mb-3 text-[0.88rem]"><strong>{billing.plan.name}</strong></p>
               <div className="space-y-3">
                 <Meter label="Courses" used={billing.usage.courses} max={billing.plan.max_courses} />
                 <Meter label="Teachers" used={billing.usage.teachers} max={billing.plan.max_teachers} />

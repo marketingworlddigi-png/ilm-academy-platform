@@ -73,14 +73,14 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/[
                 </select>
               </div>
             </div>
-            <p className="text-[0.82rem] text-ink-soft">The amount is split equally between the instalments. Any leftover cent goes on the last one.</p>
+            <p className="text-[0.78rem] text-ink-soft">The amount is split equally between the instalments. Any leftover cent goes on the last one.</p>
             <div>
               <label className="label" htmlFor="c-cur">Bill each student in</label>
               <select className="field" id="c-cur" name="currency_mode" defaultValue="local">
                 <option value="local">Their own country&apos;s currency (recommended)</option>
                 <option value="usd">US dollars for everyone</option>
               </select>
-              <p className="mt-1 text-[0.82rem] text-ink-soft">A student with no country on file is billed in US dollars. Rates are fetched when you charge, and you can type your own on the settings page.</p>
+              <p className="mt-1 text-[0.78rem] text-ink-soft">A student with no country on file is billed in US dollars. Rates are fetched when you charge, and you can type your own on the settings page.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -128,7 +128,7 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/[
               <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
                 {shown.map((r) => <li key={r.currency} className="flex justify-between gap-2"><span className="text-ink-soft">{r.currency}</span><span className="font-medium tabular-nums">{r.per_usd.toLocaleString("en-US", { maximumFractionDigits: 4 })}</span></li>)}
               </ul>
-              <p className="mt-2 text-[0.82rem] text-ink-soft"><Link className="underline" href={`${base}/settings`}>See or change every rate</Link></p>
+              <p className="mt-2 text-[0.78rem] text-ink-soft"><Link className="underline" href={`${base}/settings`}>See or change every rate</Link></p>
             </Panel>
           )}
           <button className="btn btn-primary w-full sm:w-auto" type="submit">Charge students</button>

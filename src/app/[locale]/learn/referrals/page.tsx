@@ -48,7 +48,7 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
       <PageHead kicker={t("Student area")} title={t("Refer a family")} intro={t("Tell a family you know about the academy. When they start and pay their first fee, you both get a credit.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {open.length === 0 ? (
           <EmptyState title={t("Referrals are not open yet")}>{t("When your academy switches referrals on, your personal code appears here.")}</EmptyState>
@@ -56,11 +56,11 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
           const link = referralLink(site, href(locale, "/free-trial"), code);
           return (
             <section key={a.id} aria-labelledby={`r-${a.id}`} className="space-y-5">
-              {several ? <h2 id={`r-${a.id}`} className="text-xl font-bold"><bdi>{a.name}</bdi></h2> : <h2 id={`r-${a.id}`} className="sr-only"><bdi>{a.name}</bdi></h2>}
+              {several ? <h2 id={`r-${a.id}`} className="text-lg font-bold"><bdi>{a.name}</bdi></h2> : <h2 id={`r-${a.id}`} className="sr-only"><bdi>{a.name}</bdi></h2>}
 
               <Card className="p-5 sm:p-6">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{t("Your code")}</h3>
-                <p dir="ltr" className="mt-2 select-all text-3xl font-bold tracking-[0.2em] sm:text-4xl">{code}</p>
+                <p dir="ltr" className="mt-2 select-all text-2xl font-bold tracking-[0.2em] sm:text-3xl">{code}</p>
                 <h3 className="mt-5 text-sm font-bold uppercase tracking-wider text-primary">{t("Your link")}</h3>
                 <p dir="ltr" className="mt-2 select-all break-all rounded-lg bg-paper-2 px-3 py-2 text-sm">{link}</p>
                 <ReferralShare
@@ -73,7 +73,7 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
 
               <Card className="p-5 sm:p-6">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{t("How it works")}</h3>
-                <ol className="mt-3 list-decimal space-y-2 ps-5 text-[0.95rem]">
+                <ol className="mt-3 list-decimal space-y-2 ps-5 text-[0.9rem]">
                   <li>{t("Give your code or link to a family that has not studied with us.")}</li>
                   <li>{t("They ask for a free trial and enter your code.")}</li>
                   <li>{t("When their first fee is paid and approved, you both get {percent}% off one month of fees.", { percent: program.percent })}</li>
@@ -87,7 +87,7 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
                   <Card className="overflow-hidden">
                     <ul className="divide-y divide-line">
                       {credits.map((c) => (
-                        <li key={c.credit_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.92rem]">
+                        <li key={c.credit_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.88rem]">
                           <div className="min-w-0">
                             <p className="font-semibold">{t("{percent}% off one month of fees", { percent: c.percent })}</p>
                             <p className="text-sm text-ink-soft">
@@ -113,7 +113,7 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
                   <Card className="overflow-hidden">
                     <ul className="divide-y divide-line">
                       {referrals.map((r, i) => (
-                        <li key={`${r.created_at}-${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.92rem]">
+                        <li key={`${r.created_at}-${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-[0.88rem]">
                           <p>{t("Request made {date}", { date: day(r.created_at) })}</p>
                           <Badge tone={REFERRAL_TONE[r.status]}>{referralLabel[r.status]}</Badge>
                         </li>

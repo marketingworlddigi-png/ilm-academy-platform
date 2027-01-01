@@ -117,13 +117,13 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
                   return (
                     <li key={c.id} className={`flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-4 sm:p-5 ${c.id === nextId ? "bg-[#f1f7f3]" : ""}`}>
                       <div className="min-w-0">
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] font-semibold text-primary" dir="ltr">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem] font-semibold text-primary" dir="ltr">
                           <span>{timeIn(tag, zone, c.starts_at)} &ndash; {timeIn(tag, zone, c.ends_at)}</span>
                           {c.id === nextId && <Badge tone="gold">{labels.next}</Badge>}
                         </p>
-                        <p className="mt-0.5 text-[1.05rem] font-semibold"><bdi>{c.title}</bdi></p>
-                        <p className="text-[0.92rem] text-ink-soft"><bdi>{c.batch_name}</bdi>{several ? <> &middot; <bdi>{c.academy_name}</bdi></> : null}</p>
-                        {c.note && <p className="mt-1 text-[0.92rem] text-ink-soft"><bdi>{c.note}</bdi></p>}
+                        <p className="mt-0.5 text-[0.97rem] font-semibold"><bdi>{c.title}</bdi></p>
+                        <p className="text-[0.88rem] text-ink-soft"><bdi>{c.batch_name}</bdi>{several ? <> &middot; <bdi>{c.academy_name}</bdi></> : null}</p>
+                        {c.note && <p className="mt-1 text-[0.88rem] text-ink-soft"><bdi>{c.note}</bdi></p>}
                       </div>
                       <div className="flex items-center gap-3">
                         {live && <Badge tone="green">{labels.live}</Badge>}

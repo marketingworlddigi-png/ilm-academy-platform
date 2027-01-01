@@ -42,7 +42,7 @@ export default async function EditStudentPage({ params, searchParams }: PageProp
 
       <div className="mt-6">
         <Panel title="Student details">
-          <p className="mb-4 flex flex-wrap items-center gap-2 text-[0.9rem]">
+          <p className="mb-4 flex flex-wrap items-center gap-2 text-[0.86rem]">
             <Pill tone={s.status === "active" ? "ok" : s.status === "pending" ? "gold" : "neutral"}>{STUDENT_STATUS_LABEL[s.status] ?? s.status}</Pill>
             {s.family && <Pill tone="gold">{familyBadge(s.family.relation)}</Pill>}
             {s.roll_code && <Pill tone="info">Roll no. {s.roll_code}</Pill>}
@@ -63,7 +63,7 @@ export default async function EditStudentPage({ params, searchParams }: PageProp
                 <div>
                   <label className="label" htmlFor="edit-email">Family email address</label>
                   <input id="edit-email" name="family_email" type="email" className="field" dir="ltr" defaultValue={s.email ?? ""} maxLength={254} autoComplete="off" required />
-                  <p className="mt-1.5 text-[0.84rem] text-ink-soft">Emails about this student go to this address. It can be shared with up to 12 people.</p>
+                  <p className="mt-1.5 text-[0.8rem] text-ink-soft">Emails about this student go to this address. It can be shared with up to 12 people.</p>
                 </div>
                 <div>
                   <label className="label" htmlFor="edit-relation">Who are they to that email address?</label>
@@ -73,7 +73,7 @@ export default async function EditStudentPage({ params, searchParams }: PageProp
                 </div>
               </>
             ) : (
-              <div className="rounded-xl bg-paper-2 px-4 py-3.5 text-[0.92rem]">
+              <div className="rounded-xl bg-paper-2 px-4 py-3.5 text-[0.88rem]">
                 <dl className="grid gap-3 sm:grid-cols-2">
                   <div className="min-w-0">
                     <dt className="text-ink-soft">Name</dt>
@@ -84,7 +84,7 @@ export default async function EditStudentPage({ params, searchParams }: PageProp
                     <dd className="break-all font-semibold" dir="ltr">{s.email ?? "No email"}</dd>
                   </div>
                 </dl>
-                <p className="mt-3 text-[0.84rem] text-ink-soft">
+                <p className="mt-3 text-[0.8rem] text-ink-soft">
                   They keep their own name and email in their account, so only they can change them. If either is wrong, ask them to fix it from their account.
                 </p>
               </div>

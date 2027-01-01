@@ -83,7 +83,7 @@ export default async function FeesPage({ params, searchParams }: PageProps<"/[lo
         <nav aria-label="Filter fees" className="flex flex-wrap gap-2">
           {STATES.map(([k, label]) => (
             <Link key={k} href={query({ state: k === "open" ? "" : k, page: 1 })} aria-current={state === k ? "page" : undefined}
-              className={`rounded-full border px-4 py-1.5 text-[0.88rem] font-semibold transition-colors ${state === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>{label}</Link>
+              className={`rounded-full border px-4 py-1.5 text-[0.84rem] font-semibold transition-colors ${state === k ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50"}`}>{label}</Link>
           ))}
         </nav>
         <form action={base} method="get" className="flex flex-wrap items-center gap-2">
@@ -103,7 +103,7 @@ export default async function FeesPage({ params, searchParams }: PageProps<"/[lo
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_8rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
+        <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_8rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
           <span>Student and fee</span><span>Due</span><span>Fee</span><span>Paid</span><span>Left to pay</span><span className="text-end">Status</span>
         </div>
         {rows.length === 0 ? (
@@ -115,7 +115,7 @@ export default async function FeesPage({ params, searchParams }: PageProps<"/[lo
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[0.85rem] text-ink-soft">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[0.8rem] text-ink-soft">
         <span>{total === 0 ? "No fees" : `Showing ${(page - 1) * PAGE_SIZE + 1} to ${Math.min(page * PAGE_SIZE, total)} of ${total}`}</span>
         <span className="flex gap-2">
           {page > 1 && <Link className="btn btn-ghost !py-1.5" href={query({ page: page - 1 })}>Previous</Link>}
@@ -136,17 +136,17 @@ function FeeRow({ r, locale, academyId, today }: { r: LedgerRow; locale: string;
       <div className="grid gap-x-4 gap-y-1.5 md:grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_8rem] md:items-center">
         <div className="min-w-0">
           <p className="truncate font-semibold">{r.student_name}</p>
-          <p className="truncate text-[0.84rem] text-ink-soft">{r.title}{part}{r.batch_name ? ` · ${r.batch_name}` : ""}</p>
+          <p className="truncate text-[0.8rem] text-ink-soft">{r.title}{part}{r.batch_name ? ` · ${r.batch_name}` : ""}</p>
         </div>
-        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Due: </span>{fmtDay(r.due_on)}</p>
-        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Fee: </span>{money(r.net_paisa)}{r.discount_paisa > 0 && <span className="block text-[0.84rem] text-ink-soft">after {money(r.discount_paisa)} off</span>}</p>
-        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Paid: </span>{money(r.paid_paisa)}{r.pending_paisa > 0 && <span className="block text-[0.84rem] text-gold-deep">{money(r.pending_paisa)} waiting</span>}</p>
-        <p className="text-[0.9rem] font-semibold"><span className="font-normal text-ink-soft md:hidden">Left to pay: </span>{r.state === "cancelled" ? "-" : money(r.balance_paisa)}</p>
+        <p className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Due: </span>{fmtDay(r.due_on)}</p>
+        <p className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Fee: </span>{money(r.net_paisa)}{r.discount_paisa > 0 && <span className="block text-[0.8rem] text-ink-soft">after {money(r.discount_paisa)} off</span>}</p>
+        <p className="text-[0.86rem]"><span className="text-ink-soft md:hidden">Paid: </span>{money(r.paid_paisa)}{r.pending_paisa > 0 && <span className="block text-[0.8rem] text-gold-deep">{money(r.pending_paisa)} waiting</span>}</p>
+        <p className="text-[0.86rem] font-semibold"><span className="font-normal text-ink-soft md:hidden">Left to pay: </span>{r.state === "cancelled" ? "-" : money(r.balance_paisa)}</p>
         <div className="md:text-end"><Pill tone={FEE_STATE_TONE[r.state]}>{FEE_STATE_LABEL[r.state]}</Pill></div>
       </div>
 
       {r.state !== "cancelled" && (
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[0.85rem]">
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[0.8rem]">
           {open && (
             <details className="group w-full">
               <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">Record a payment</summary>
@@ -176,7 +176,7 @@ function FeeRow({ r, locale, academyId, today }: { r: LedgerRow; locale: string;
               </form>
               <form action={cancelCharge} className="space-y-2 border-t border-line pt-4 lg:border-s lg:border-t-0 lg:ps-4 lg:pt-0">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academyId} /><input type="hidden" name="charge_id" value={r.charge_id} />
-                <p className="text-[0.85rem] text-ink-soft">Cancel this charge for every student it was made to. Fees that already have a payment are kept.</p>
+                <p className="text-[0.8rem] text-ink-soft">Cancel this charge for every student it was made to. Fees that already have a payment are kept.</p>
                 <label className="sr-only" htmlFor={`cr-${r.fee_id}`}>Reason</label>
                 <input className="field" id={`cr-${r.fee_id}`} name="reason" maxLength={300} placeholder="Reason (optional)" />
                 <button className="btn btn-ghost text-danger" type="submit">Cancel this charge</button>

@@ -37,7 +37,7 @@ export default async function LessonAssignmentEditor({ params, searchParams }: P
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, `/academy/${academy.slug}/courses/${c.slug}`)}>Back to {c.title}</Link></p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">Assignment: {l.title}</h1>
+      <h1 className="mt-2 font-display text-2xl font-semibold">Assignment: {l.title}</h1>
       <p className="mt-1 text-sm text-ink-soft">Learners hand in short written work. You mark it with a score and feedback. Marked work cannot be changed by the learner.</p>
       <Flash error={error} notice={notice} />
 
@@ -54,7 +54,7 @@ export default async function LessonAssignmentEditor({ params, searchParams }: P
 
       {a && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-semibold">Submissions ({subs.length})</h2>
+          <h2 className="mt-10 font-display text-xl font-semibold">Submissions ({subs.length})</h2>
           {subs.length === 0 && <p className="mt-2 text-sm text-ink-soft">Nothing handed in yet.</p>}
           <ul className="mt-4 space-y-4">
             {subs.map((s) => (

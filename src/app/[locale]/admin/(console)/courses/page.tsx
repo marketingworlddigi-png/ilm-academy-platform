@@ -37,7 +37,7 @@ export default async function CourseReviewQueue({ params, searchParams }: PagePr
     <Page narrow>
       <PageHead kicker="Learning" title="Course review" intro={"Oldest first. A course goes live only when you approve it. Sending it back needs a note, and the academy sees it. Every decision is audited."} />
       <Flash error={error} notice={notice} />
-      <ul className="mt-6 flex flex-wrap gap-2 text-[0.95rem]">
+      <ul className="mt-6 flex flex-wrap gap-2 text-[0.9rem]">
         {Object.entries(FILTERS).map(([k, f]) => (
           <li key={k}><Link href={`${href(locale, "/admin/courses")}?show=${k}`}
             className={`rounded-full border px-4 py-1.5 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
@@ -49,11 +49,11 @@ export default async function CourseReviewQueue({ params, searchParams }: PagePr
         const ls = (lessons ?? []).filter((l) => l.course_id === c.id);
         return (
           <Panel key={c.id} title={c.title} className="mt-6">
-            <p className="text-[0.95rem] text-ink-soft">{a?.name} · {REVIEW_LABEL[c.review_status] ?? c.review_status} · submitted {date(c.submitted_at)}</p>
-            {c.summary && <p className="mt-2 text-[0.95rem]">{c.summary}</p>}
-            <p className="mt-2 text-[0.95rem] text-ink-soft">{ls.length} {ls.length === 1 ? "lesson" : "lessons"}, {ls.filter((l) => l.video_url).length} with video</p>
-            <ul className="mt-2 list-disc pl-5 text-[0.95rem]">{ls.map((l) => <li key={l.id}>{l.title}{l.is_preview ? " (free preview)" : ""}</li>)}</ul>
-            {c.review_note && <p className="mt-2 text-[0.95rem] text-ink-soft"><strong>Last note:</strong> {c.review_note}</p>}
+            <p className="text-[0.9rem] text-ink-soft">{a?.name} · {REVIEW_LABEL[c.review_status] ?? c.review_status} · submitted {date(c.submitted_at)}</p>
+            {c.summary && <p className="mt-2 text-[0.9rem]">{c.summary}</p>}
+            <p className="mt-2 text-[0.9rem] text-ink-soft">{ls.length} {ls.length === 1 ? "lesson" : "lessons"}, {ls.filter((l) => l.video_url).length} with video</p>
+            <ul className="mt-2 list-disc pl-5 text-[0.9rem]">{ls.map((l) => <li key={l.id}>{l.title}{l.is_preview ? " (free preview)" : ""}</li>)}</ul>
+            {c.review_note && <p className="mt-2 text-[0.9rem] text-ink-soft"><strong>Last note:</strong> {c.review_note}</p>}
             {c.review_status === "submitted" && (
               <form action={reviewCourse} className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={c.id} />

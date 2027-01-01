@@ -28,14 +28,14 @@ export default async function SecurityPage({ params, searchParams }: PageProps<"
     <div className="min-h-screen bg-surface text-ink">
       <header className="bg-primary-dark text-white">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3.5 sm:px-6">
-          <span className="min-w-0 flex-1 truncate font-display text-[1.15rem]">{BRAND_NAME}</span>
-          <Link href={home} className="rounded-xl px-3 py-2 text-[0.9rem] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">Back to the dashboard</Link>
+          <span className="min-w-0 flex-1 truncate font-display text-[1.06rem]">{BRAND_NAME}</span>
+          <Link href={home} className="rounded-xl px-3 py-2 text-[0.86rem] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">Back to the dashboard</Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your account</p>
-        <h1 className="mt-1 font-display text-[1.9rem] leading-[1.1] text-primary-dark sm:text-[2.3rem]">Sign-in security</h1>
-        <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">
+        <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your account</p>
+        <h1 className="mt-1 font-display text-[1.7rem] leading-[1.1] text-primary-dark sm:text-[1.95rem]">Sign-in security</h1>
+        <p className="mt-3 max-w-2xl text-[0.9rem] leading-relaxed text-ink-soft">
           Two-step sign-in asks for a six-digit code from an app on your phone each time you sign in, as well as your password. It is optional.
           Someone who learns your password still cannot open the dashboards without your phone.
         </p>

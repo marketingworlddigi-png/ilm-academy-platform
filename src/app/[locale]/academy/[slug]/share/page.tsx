@@ -16,8 +16,8 @@ export const metadata: Metadata = { title: "Share your page", robots: { index: f
 function LinkRow({ label, url }: { label: string; url: string }) {
   return (
     <div>
-      <p className="text-[0.84rem] font-semibold text-ink-soft">{label}</p>
-      <p className="mt-1 break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.88rem] font-medium" dir="ltr">{url}</p>
+      <p className="text-[0.8rem] font-semibold text-ink-soft">{label}</p>
+      <p className="mt-1 break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.84rem] font-medium" dir="ltr">{url}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <CopyButton text={url} label="Copy link" />
         <a className="btn btn-ghost inline-flex items-center gap-2" href={url} target="_blank" rel="noopener noreferrer"><Icon name="external" className="h-4 w-4" /> Open</a>
@@ -69,13 +69,13 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
           <Panel title="A message you can send" hint="Ready to paste into WhatsApp or Facebook.">
             <div className="space-y-5">
               <div>
-                <p className="text-[0.84rem] font-semibold text-ink-soft">English</p>
-                <p className="mt-1 rounded-lg bg-paper-2 p-3 text-[0.92rem] leading-relaxed">{en}</p>
+                <p className="text-[0.8rem] font-semibold text-ink-soft">English</p>
+                <p className="mt-1 rounded-lg bg-paper-2 p-3 text-[0.88rem] leading-relaxed">{en}</p>
                 <div className="mt-2"><CopyButton text={en} label="Copy message" /></div>
               </div>
               {showUrdu && <div>
-                <p className="text-[0.84rem] font-semibold text-ink-soft">اردو</p>
-                <p className="urdu mt-1 rounded-lg bg-paper-2 p-3 text-[1.05rem] leading-loose" dir="rtl" lang="ur">{ur}</p>
+                <p className="text-[0.8rem] font-semibold text-ink-soft">اردو</p>
+                <p className="urdu mt-1 rounded-lg bg-paper-2 p-3 text-[0.97rem] leading-loose" dir="rtl" lang="ur">{ur}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <CopyButton text={ur} label="Copy message" />
                   <a className="btn btn-ghost inline-flex items-center gap-2" href={`https://wa.me/?text=${enc(ur)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" className="h-4 w-4" /> Send in WhatsApp</a>
@@ -85,7 +85,7 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
           </Panel>
 
           <Panel title="Add a button to your own website" hint="Paste this where you want the button to appear. It uses your main colour.">
-            <textarea readOnly rows={4} className="field font-mono text-[0.84rem]" dir="ltr" value={snippet} aria-label="Button code" />
+            <textarea readOnly rows={4} className="field font-mono text-[0.8rem]" dir="ltr" value={snippet} aria-label="Button code" />
             <div className="mt-2"><CopyButton text={snippet} label="Copy code" /></div>
           </Panel>
         </div>
@@ -99,7 +99,7 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
             <ul className="grid gap-2">
               {channels.map(([label, url]) => (
                 <li key={label}>
-                  <a className="flex items-center justify-between rounded-lg border border-line px-4 py-3 text-[0.94rem] font-semibold transition-colors hover:border-primary/50 hover:bg-paper-2" href={url} target="_blank" rel="noopener noreferrer">
+                  <a className="flex items-center justify-between rounded-lg border border-line px-4 py-3 text-[0.9rem] font-semibold transition-colors hover:border-primary/50 hover:bg-paper-2" href={url} target="_blank" rel="noopener noreferrer">
                     {label}<Icon name="external" className="h-4 w-4 text-muted" />
                   </a>
                 </li>
@@ -108,15 +108,15 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
           </Panel>
 
           <Panel title="Links for each course" hint="Send a student straight to the course you want them to join.">
-            {courses.length === 0 ? <p className="text-[0.9rem] text-ink-soft">Publish a course and its link appears here. <Link className="font-semibold text-primary underline" href={href(locale, `/academy/${academy.slug}/courses`)}>Go to courses</Link></p> : (
+            {courses.length === 0 ? <p className="text-[0.86rem] text-ink-soft">Publish a course and its link appears here. <Link className="font-semibold text-primary underline" href={href(locale, `/academy/${academy.slug}/courses`)}>Go to courses</Link></p> : (
               <ul className="divide-y divide-line">
                 {courses.map((c) => {
                   const url = own ? absoluteUrl(href(locale, `/courses/${c.slug}`))
                     : c.enrollment_mode === "admission" ? absoluteUrl(href(locale, `/apply/${academy.slug}?course=${c.slug}`)) : absoluteUrl(href(locale, `/courses/${academy.slug}/${c.slug}`));
                   return (
                     <li key={c.course_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
-                      <span className="min-w-0 flex-1 basis-40 truncate text-[0.92rem] font-medium">{c.title}</span>
-                      <CopyButton text={url} label="Copy" className="!px-3 !py-1.5 text-[0.85rem]" />
+                      <span className="min-w-0 flex-1 basis-40 truncate text-[0.88rem] font-medium">{c.title}</span>
+                      <CopyButton text={url} label="Copy" className="!px-3 !py-1.5 text-[0.8rem]" />
                     </li>
                   );
                 })}

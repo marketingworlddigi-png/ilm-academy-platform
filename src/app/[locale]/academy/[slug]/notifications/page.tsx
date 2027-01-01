@@ -55,7 +55,7 @@ export default async function AcademyNotificationsPage({ params, searchParams }:
           <Empty icon="bell" title="Nothing yet">When a student applies, sends a payment or something else needs you, it appears here.</Empty>
         ) : (
           <div className="space-y-2">
-            {unread > 0 && <p role="status" className="text-[0.85rem] font-semibold text-ink-soft">{unread} unread</p>}
+            {unread > 0 && <p role="status" className="text-[0.8rem] font-semibold text-ink-soft">{unread} unread</p>}
             <NoticeList notices={notices} t={t} locale={locale} back={back} zone={zone} />
           </div>
         )}
@@ -63,16 +63,16 @@ export default async function AcademyNotificationsPage({ params, searchParams }:
         {mail && (
           <Panel title="Emails to your students" hint="The last 30 days. Emails go out within about 15 minutes of the event.">
             <dl className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Waiting</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.queued ?? 0}</dd></div>
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Sent</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.sent ?? 0}</dd></div>
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Failed</dt><dd className={`font-display text-[1.6rem] leading-none ${failed > 0 ? "text-danger" : "text-primary-dark"}`}>{failed}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.8rem] font-semibold text-ink-soft">Waiting</dt><dd className="font-display text-[1.4rem] leading-none text-primary-dark">{mail.queued ?? 0}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.8rem] font-semibold text-ink-soft">Sent</dt><dd className="font-display text-[1.4rem] leading-none text-primary-dark">{mail.sent ?? 0}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.8rem] font-semibold text-ink-soft">Failed</dt><dd className={`font-display text-[1.4rem] leading-none ${failed > 0 ? "text-danger" : "text-primary-dark"}`}>{failed}</dd></div>
             </dl>
             {!emailConfigured() && (
-              <p className="mt-3 text-[0.85rem] text-ink-soft"><Pill tone="warn">Not switched on</Pill> Email sending is not switched on for the platform yet. Emails wait in the queue and are sent as soon as it is, so nothing is lost.</p>
+              <p className="mt-3 text-[0.8rem] text-ink-soft"><Pill tone="warn">Not switched on</Pill> Email sending is not switched on for the platform yet. Emails wait in the queue and are sent as soon as it is, so nothing is lost.</p>
             )}
             {failed > 0 && (
               <div className="mt-3 space-y-2">
-                {mail.last_error && <p className="text-[0.85rem] text-danger">Last problem: {mail.last_error}</p>}
+                {mail.last_error && <p className="text-[0.8rem] text-danger">Last problem: {mail.last_error}</p>}
                 <form action={retryFailedEmails}>
                   <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} />
                   <button className="btn btn-ghost" type="submit">Send the failed emails again</button>

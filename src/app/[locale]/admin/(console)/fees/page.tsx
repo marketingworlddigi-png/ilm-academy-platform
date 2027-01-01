@@ -74,7 +74,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
           </div>
 
           <Panel title="By academy" hint="This month, in US dollars" className="mt-6" flush>
-            <div className={`mt-4 hidden gap-4 border-y border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${COLS}`}>
+            <div className={`mt-4 hidden gap-4 border-y border-line bg-paper-2/60 px-5 py-2.5 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${COLS}`}>
               <span>Academy</span><span>Collected</span><span>Falling due</span><span>To collect</span><span>Overdue</span><span>To approve</span>
             </div>
             <ul className="mt-2 divide-y divide-line md:mt-0">
@@ -86,7 +86,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
                       {a.is_house && <Pill tone="gold">Your academy</Pill>}
                       {a.status === "suspended" && <Pill tone={ACADEMY_STATUS_TONE[a.status] ?? "warn"}>Suspended</Pill>}
                     </p>
-                    <p className="text-[0.84rem] text-ink-soft">
+                    <p className="text-[0.8rem] text-ink-soft">
                       {a.students.toLocaleString("en-US")} student{a.students === 1 ? "" : "s"}{" · "}
                       <Link className="font-semibold text-primary underline-offset-2 hover:underline"
                         href={a.is_house ? href(locale, `/academy/${a.slug}/fees`) : href(locale, `/admin/academies/${a.id}`)}>
@@ -100,15 +100,15 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
                       <Cell label="Falling due">{usd(summary.billed_paisa)}</Cell>
                       <Cell label="To collect">{usd(summary.outstanding_paisa)}</Cell>
                       <Cell label="Overdue" tone={summary.overdue_paisa > 0 ? "bad" : undefined}>
-                        {usd(summary.overdue_paisa)}{summary.overdue_students > 0 && <span className="block text-[0.84rem] font-normal text-ink-soft">{summary.overdue_students} student{summary.overdue_students === 1 ? "" : "s"}</span>}
+                        {usd(summary.overdue_paisa)}{summary.overdue_students > 0 && <span className="block text-[0.8rem] font-normal text-ink-soft">{summary.overdue_students} student{summary.overdue_students === 1 ? "" : "s"}</span>}
                       </Cell>
                       <Cell label="To approve">{summary.pending_count > 0 ? `${summary.pending_count} (${usd(summary.pending_paisa)})` : "None"}</Cell>
                     </>
-                  ) : <p className="text-[0.9rem] text-ink-soft md:col-span-5">Fee figures are not available for this academy yet.</p>}
+                  ) : <p className="text-[0.86rem] text-ink-soft md:col-span-5">Fee figures are not available for this academy yet.</p>}
                 </li>
               ))}
             </ul>
-            {live.length > shown.length && <p className="border-t border-line px-5 py-3 text-[0.85rem] text-ink-soft">Showing the first {shown.length} of {live.length} academies.</p>}
+            {live.length > shown.length && <p className="border-t border-line px-5 py-3 text-[0.8rem] text-ink-soft">Showing the first {shown.length} of {live.length} academies.</p>}
           </Panel>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -117,8 +117,8 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
                 <div className="px-5 pb-5"><Empty icon="chart" title="No figures yet">Once students are charged and payments are recorded, each month shows here.</Empty></div>
               ) : (
                 <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-[0.92rem]">
-                    <thead><tr className="border-y border-line bg-paper-2/60 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
+                  <table className="w-full text-[0.88rem]">
+                    <thead><tr className="border-y border-line bg-paper-2/60 text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
                       <th className="px-5 py-2.5 text-start">Month</th><th className="px-3 py-2.5 text-end">Fell due</th><th className="px-5 py-2.5 text-end">Collected</th>
                     </tr></thead>
                     <tbody className="divide-y divide-line">
@@ -138,7 +138,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
             <Panel title="Plan payments from partner academies" hint="What academies pay you for their dashboard"
               action={<Link className="text-sm font-semibold text-primary underline-offset-2 hover:underline" href={href(locale, "/admin/academy-billing")}>Academy billing</Link>}>
               {billing ? (
-                <dl className="space-y-2.5 text-[0.92rem]">
+                <dl className="space-y-2.5 text-[0.88rem]">
                   <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Monthly recurring revenue</dt><dd className="font-semibold">{money(billing.mrr_paisa)}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Collected, last 30 days</dt><dd>{money(billing.collected_30d_paisa)}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt className="text-ink-soft">Unpaid invoices</dt><dd>{money(billing.unpaid_paisa)}</dd></div>
@@ -148,8 +148,8 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
                       <span>Payments to check</span><Pill tone="gold">{billing.awaiting_review}</Pill></Link></div>
                   )}
                 </dl>
-              ) : <p className="text-[0.92rem] text-ink-soft">The plan figures are not available yet.</p>}
-              {house && <p className="mt-4 text-[0.85rem] text-ink-soft">{house.name} is your own academy, so it pays no plan. Only its student fees are counted above.</p>}
+              ) : <p className="text-[0.88rem] text-ink-soft">The plan figures are not available yet.</p>}
+              {house && <p className="mt-4 text-[0.8rem] text-ink-soft">{house.name} is your own academy, so it pays no plan. Only its student fees are counted above.</p>}
             </Panel>
           </div>
         </>
@@ -160,7 +160,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
 
 function Cell({ label, children, bold, tone }: { label: string; children: ReactNode; bold?: boolean; tone?: "bad" }) {
   return (
-    <p className={`text-[0.92rem] ${bold ? "font-semibold" : ""} ${tone === "bad" ? "font-semibold text-danger" : ""}`}>
+    <p className={`text-[0.88rem] ${bold ? "font-semibold" : ""} ${tone === "bad" ? "font-semibold text-danger" : ""}`}>
       <span className="font-normal text-ink-soft md:hidden">{label}: </span>{children}
     </p>
   );

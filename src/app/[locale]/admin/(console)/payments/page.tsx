@@ -41,7 +41,7 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
     <Page>
       <PageHead kicker="Payments" title="Payments" intro={"Oldest submissions first. Approving grants Premium; every decision is recorded in the audit log."} />
       <Flash error={error} notice={notice} />
-      <ul className="mt-6 flex flex-wrap gap-2 text-[0.95rem]">
+      <ul className="mt-6 flex flex-wrap gap-2 text-[0.9rem]">
         {Object.entries(FILTERS).map(([k, f]) => (
           <li key={k}><Link href={`${href(locale, "/admin/payments")}?show=${k}`}
             className={`rounded-full border px-4 py-1.5 ${k === key ? "border-brand font-semibold text-brand" : "border-line text-ink-soft"}`}>{f.label}</Link></li>
@@ -49,7 +49,7 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
       </ul>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-        <table className="w-full text-[0.95rem]">
+        <table className="w-full text-[0.9rem]">
           <thead className="bg-paper-2"><tr>
             <th className="p-3 text-start">Submitted</th><th className="p-3 text-start">Payer</th><th className="p-3 text-start">Plan</th>
             <th className="p-3 text-start">Amount</th><th className="p-3 text-start">Reference</th><th className="p-3 text-start">Status</th></tr></thead>
@@ -60,7 +60,7 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
                 <td className="p-3">{when(p.submitted_at ?? p.created_at)}</td>
                 <td className="p-3">{nameOf.get(p.user_id) ?? "Unnamed"}</td>
                 <td className="p-3"><Link className="font-semibold text-brand underline" href={href(locale, `/admin/payments/${p.id}`)}>{p.plan_name}</Link>
-                  <span className="block text-[0.85rem] text-ink-soft">{p.code} · {p.method_code.replace("_", " ")}</span></td>
+                  <span className="block text-[0.8rem] text-ink-soft">{p.code} · {p.method_code.replace("_", " ")}</span></td>
                 <td className="p-3">{formatPkr(p.amount_paisa)}</td>
                 <td className="p-3">{p.reference ?? ""}</td>
                 <td className="p-3">{statusLabel(p.status)}</td>

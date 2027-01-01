@@ -52,7 +52,7 @@ export function StatusBanner({ locale, academy, billing, migrated }: { locale: L
   }
   if (!tone) return null;
   return (
-    <div role="status" className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2.5 text-[0.9rem] sm:px-6 lg:px-9 ${TONE[tone]}`}>
+    <div role="status" className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2.5 text-[0.86rem] sm:px-6 lg:px-9 ${TONE[tone]}`}>
       <Icon name="alert" className="h-4 w-4" />
       <span className="min-w-0 flex-1">{text}</span>
       {link && <Link href={link[0]} className="font-semibold underline underline-offset-2">{link[1]}</Link>}

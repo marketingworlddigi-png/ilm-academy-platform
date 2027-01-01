@@ -68,13 +68,13 @@ export default async function AddStudentPage({ params, searchParams }: PageProps
       <div className="mt-6 space-y-6">
         <Panel title="Student details" hint={request ? undefined : "Adding a whole class? Use Import students instead, which takes a list or a spreadsheet."}>
           {request && (
-            <div className="mb-4 rounded-xl bg-paper-2 px-3.5 py-3 text-[0.92rem]">
+            <div className="mb-4 rounded-xl bg-paper-2 px-3.5 py-3 text-[0.88rem]">
               <p className="flex flex-wrap items-center gap-2">
                 <Pill tone="gold">{ENQUIRY_KIND_LABEL[enquiryKind(request.message)]}</Pill>
                 <span>From the request by <span className="font-semibold">{request.full_name}</span>. Check the details below, then add them.</span>
               </p>
               {answers.length > 0 && (
-                <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-[0.9rem]">
+                <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-[0.86rem]">
                   {answers.map(([label, value]) => (
                     <div key={label} className="contents">
                       <dt className="text-ink-soft">{label}</dt>
@@ -84,7 +84,7 @@ export default async function AddStudentPage({ params, searchParams }: PageProps
                 </dl>
               )}
               {hints.length > 0 && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.88rem] text-ink-soft">
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.84rem] text-ink-soft">
                   {hints.map((h) => <li key={h}>{h}</li>)}
                 </ul>
               )}
@@ -97,7 +97,7 @@ export default async function AddStudentPage({ params, searchParams }: PageProps
             request={request ? { id: request.id, waiting: request.status === "new" } : null} />
         </Panel>
 
-        <p className="text-[0.88rem] text-ink-soft">
+        <p className="text-[0.84rem] text-ink-soft">
           Have a whole class to add? <Link className="font-semibold text-primary underline" href={href(locale, `/academy/${academy.slug}/students/import`)}>Import students</Link> takes a list or a spreadsheet.
         </p>
       </div>

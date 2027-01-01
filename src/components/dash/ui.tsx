@@ -19,7 +19,7 @@ const PILL: Record<Tone, string> = {
 };
 
 export function Pill({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold leading-5 ${PILL[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.74rem] font-semibold leading-5 ${PILL[tone]}`}>{children}</span>;
 }
 
 /** The main element of a dashboard page. */
@@ -31,9 +31,9 @@ export function PageHead({ kicker, title, intro, actions }: { kicker?: string; t
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 lg:mb-8">
       <div className="min-w-0 max-w-3xl">
-        {kicker && <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{kicker}</p>}
-        <h1 className="font-display text-[2.05rem] leading-[1.1] text-primary-dark sm:text-[2.6rem]">{title}</h1>
-        {intro && <div className="mt-2 text-[1.05rem] leading-relaxed text-ink-soft">{intro}</div>}
+        {kicker && <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{kicker}</p>}
+        <h1 className="font-display text-[1.7rem] leading-[1.1] text-primary-dark sm:text-[2rem]">{title}</h1>
+        {intro && <div className="mt-2 text-[0.97rem] leading-relaxed text-ink-soft">{intro}</div>}
       </div>
       <GuideActions>{actions}</GuideActions>
     </header>
@@ -48,8 +48,8 @@ export function Panel({ title, hint, action, children, className = "", flush = f
       {(title || action) && (
         <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0">
-            {title && <h2 className="font-display text-[1.4rem] leading-tight text-primary-dark">{title}</h2>}
-            {hint && <p className="mt-0.5 text-[0.92rem] text-ink-soft">{hint}</p>}
+            {title && <h2 className="font-display text-[1.25rem] leading-tight text-primary-dark">{title}</h2>}
+            {hint && <p className="mt-0.5 text-[0.88rem] text-ink-soft">{hint}</p>}
           </div>
           {action}
         </div>
@@ -65,11 +65,11 @@ export function Stat({ label, value, hint, icon, href, tone = "neutral" }: {
   const body = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[0.9rem] font-semibold text-ink-soft">{label}</span>
+        <span className="text-[0.86rem] font-semibold text-ink-soft">{label}</span>
         <span className={`grid h-8 w-8 place-items-center rounded-lg ${tone === "warn" ? "bg-[#fdefd0] text-gold-deep" : tone === "bad" ? "bg-[#fbe3df] text-danger" : "bg-[#dff0f3] text-primary"}`}><Icon name={icon} className="h-4 w-4" /></span>
       </span>
-      <span className="mt-2 block font-display text-[2.5rem] leading-none text-primary-dark">{value}</span>
-      {hint && <span className="mt-1.5 block text-[0.88rem] text-ink-soft">{hint}</span>}
+      <span className="mt-2 block font-display text-[2rem] leading-none text-primary-dark">{value}</span>
+      {hint && <span className="mt-1.5 block text-[0.84rem] text-ink-soft">{hint}</span>}
     </>
   );
   const cls = "block rounded-2xl border border-line bg-sheet p-4 shadow-[0_1px_0_rgba(8,50,63,0.04)] sm:p-5";
@@ -80,8 +80,8 @@ export function Empty({ icon = "inbox", title, children, action }: { icon?: Icon
   return (
     <div className="rounded-2xl border border-dashed border-line px-6 py-10 text-center">
       <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-primary"><Icon name={icon} className="h-5 w-5" /></span>
-      <p className="mt-3 font-display text-[1.3rem] text-primary-dark">{title}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-[0.98rem] text-ink-soft">{children}</p>}
+      <p className="mt-3 font-display text-[1.2rem] text-primary-dark">{title}</p>
+      {children && <p className="mx-auto mt-1 max-w-md text-[0.92rem] text-ink-soft">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -93,7 +93,7 @@ export function Meter({ label, used, max }: { label: string; used: number; max: 
   const near = !!max && used / max >= 0.85;
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-[0.92rem]">
+      <div className="flex items-baseline justify-between gap-2 text-[0.88rem]">
         <span className="font-semibold">{label}</span>
         <span className="text-ink-soft">{used.toLocaleString("en-PK")} of {max ? max.toLocaleString("en-PK") : "unlimited"}</span>
       </div>
@@ -125,7 +125,7 @@ export function BarSeries({ points, label, unit }: { points: SeriesPoint[]; labe
           return <rect key={p.day} x={pad + i * (bw + gap)} y={H - 18 - h} width={bw} height={h} rx="2" fill="var(--primary)" opacity={p.n ? 1 : 0}><title>{`${fmtDayShort(p.day)}: ${p.n} ${unit}`}</title></rect>;
         })}
       </svg>
-      <figcaption className="mt-1 flex justify-between text-[0.82rem] text-ink-soft">
+      <figcaption className="mt-1 flex justify-between text-[0.78rem] text-ink-soft">
         <span>{fmtDayShort(points[0].day)}</span><span>{fmtDayShort(mid.day)}</span><span>{fmtDayShort(points[points.length - 1].day)}</span>
       </figcaption>
     </figure>
@@ -135,7 +135,7 @@ export function BarSeries({ points, label, unit }: { points: SeriesPoint[]; labe
 /** A row of label/value facts: used for details and billing summaries. */
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="divide-y divide-line text-[1rem]">
+    <dl className="divide-y divide-line text-[0.94rem]">
       {rows.map(([k, v]) => (
         <div key={k} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0">
           <dt className="text-ink-soft">{k}</dt><dd className="min-w-0 text-end font-medium">{v}</dd>
@@ -146,14 +146,14 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 /** Head cells and body cells for the dashboard tables, so every table has the same density and header style. */
-export const TH = "px-4 py-2.5 text-start text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft";
+export const TH = "px-4 py-2.5 text-start text-[0.74rem] font-bold uppercase tracking-[0.1em] text-ink-soft";
 export const TD = "px-4 py-3 align-top";
 
 // ---- The top of a home dashboard: one dark band with the greeting, a line on what matters today and the figures to act on.
 
 /** Button styles for use on the dark band. The page-wide focus ring is teal, so it is swapped for white here. */
-export const HERO_PRIMARY = "inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[1rem] font-bold text-ink transition-colors hover:bg-[#f1d27f] focus-visible:!outline-white";
-export const HERO_GHOST = "inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-[1rem] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:!outline-white";
+export const HERO_PRIMARY = "inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[0.94rem] font-bold text-ink transition-colors hover:bg-[#f1d27f] focus-visible:!outline-white";
+export const HERO_GHOST = "inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-[0.94rem] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:!outline-white";
 
 export type HeroFigure = { label: string; value: ReactNode; hint?: string; href?: string; tone?: "neutral" | "warn" };
 
@@ -170,9 +170,9 @@ export function Hero({ kicker, title, lead, actions, figures = [] }: {
       <div className="relative px-5 pb-6 pt-7 sm:px-8 sm:pt-9 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div className="min-w-0 max-w-3xl">
-            <p className="text-[0.85rem] font-bold uppercase tracking-[0.16em] text-gold">{kicker}</p>
-            <h1 className="mt-1 font-display text-[2.2rem] leading-[1.05] text-white sm:text-[3rem]">{title}</h1>
-            {lead && <p className="mt-3 max-w-2xl text-[1.08rem] leading-relaxed text-white/80">{lead}</p>}
+            <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold">{kicker}</p>
+            <h1 className="mt-1 font-display text-[1.9rem] leading-[1.05] text-white sm:text-[2.4rem]">{title}</h1>
+            {lead && <p className="mt-3 max-w-2xl text-[0.98rem] leading-relaxed text-white/80">{lead}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
         </div>
@@ -181,9 +181,9 @@ export function Hero({ kicker, title, lead, actions, figures = [] }: {
             {shown.map((f) => {
               const inner = (
                 <>
-                  <span className="block text-[0.92rem] font-semibold text-white/75">{f.label}</span>
-                  <span className={`mt-1 block font-display text-[2rem] leading-none sm:text-[2.4rem] ${f.tone === "warn" ? "text-gold" : "text-white"}`}>{f.value}</span>
-                  {f.hint && <span className="mt-1.5 block text-[0.88rem] text-white/70">{f.hint}</span>}
+                  <span className="block text-[0.88rem] font-semibold text-white/75">{f.label}</span>
+                  <span className={`mt-1 block font-display text-[1.7rem] leading-none sm:text-[2rem] ${f.tone === "warn" ? "text-gold" : "text-white"}`}>{f.value}</span>
+                  {f.hint && <span className="mt-1.5 block text-[0.84rem] text-white/70">{f.hint}</span>}
                 </>
               );
               const cell = "block h-full bg-primary-dark/80 p-4 sm:p-5";
@@ -210,8 +210,8 @@ export function QuickTiles({ label, items }: { label: string; items: { href: str
       {items.map((i) => (
         <Link key={i.href + i.label} href={i.href} className="group flex flex-col gap-2 rounded-2xl border border-line bg-sheet p-4 shadow-[0_1px_0_rgba(8,50,63,0.04)] transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md sm:p-5">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#dff0f3] text-primary transition-colors group-hover:bg-primary group-hover:text-white"><Icon name={i.icon} className="h-5 w-5" /></span>
-          <span className="text-[1.05rem] font-bold leading-snug text-primary-dark">{i.label}</span>
-          <span className="text-[0.9rem] leading-snug text-ink-soft">{i.hint}</span>
+          <span className="text-[0.97rem] font-bold leading-snug text-primary-dark">{i.label}</span>
+          <span className="text-[0.86rem] leading-snug text-ink-soft">{i.hint}</span>
         </Link>
       ))}
     </nav>

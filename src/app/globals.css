@@ -53,8 +53,8 @@ html {
   color: var(--ink);
 }
 body { font-family: var(--font-sans); }
-/* The dashboards (admin, academy, student, teacher) are read for long stretches, so they sit on a 17px base: every rem-sized size in them grows together. */
-html:has(.dash-root) { font-size: 106.25%; }
+/* The dashboards (admin, academy, student, teacher) sit on the normal 16px base. Only headings are large; body text is about 14px and secondary text about 13px, like other admin tools. */
+html:has(.dash-root) { font-size: 100%; }
 /* Headlines are set in the serif at its single (regular) weight, so no faux bold is ever synthesised. */
 h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.012em; }
 h1 { line-height: 1.02; }

@@ -29,7 +29,7 @@ export default async function PlansPage({ params, searchParams }: PageProps<"/[l
             <Field label="Price (PKR)" name="price" type="number" defaultValue={p.price_paisa / 100} required hint="Whole rupees or with paisa, for example 2500 or 2499.50." />
             <Field label="Description" name="description" defaultValue={p.description} className="sm:col-span-2" />
             <Field label="Sort order" name="sort_order" type="number" defaultValue={p.sort_order} />
-            <label className="flex items-center gap-2 text-[0.95rem] sm:self-end"><input type="checkbox" name="is_active" defaultChecked={p.is_active} /> Show on the pricing page and allow purchase</label>
+            <label className="flex items-center gap-2 text-[0.9rem] sm:self-end"><input type="checkbox" name="is_active" defaultChecked={p.is_active} /> Show on the pricing page and allow purchase</label>
             <div><button className="btn btn-primary" type="submit">Save plan</button></div>
           </form>
         </Panel>

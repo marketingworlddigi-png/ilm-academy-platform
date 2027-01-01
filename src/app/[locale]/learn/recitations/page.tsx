@@ -65,7 +65,7 @@ export default async function MyRecitationsPage({ params, searchParams }: PagePr
       <PageHead kicker={t("Student area")} title={t("My recitations")} intro={t("Record yourself reciting and send it to your teacher. Your teacher listens and replies with feedback.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {academies.length === 0 ? (
@@ -75,7 +75,7 @@ export default async function MyRecitationsPage({ params, searchParams }: PagePr
         ) : (
           ready.map(({ a, rows }) => (
             <section key={a.id} aria-labelledby={`rc-${a.id}`} className="space-y-6">
-              <h2 id={`rc-${a.id}`} className={several ? "text-2xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
+              <h2 id={`rc-${a.id}`} className={several ? "text-xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
 
               <Card className="p-4 sm:p-5">
                 <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-primary">{t("Send a recitation")}</h3>

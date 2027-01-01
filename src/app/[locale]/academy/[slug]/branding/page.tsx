@@ -48,7 +48,7 @@ export default async function BrandingPage({ params, searchParams }: PageProps<"
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name under the icon" name="app_short_name" defaultValue={appRow?.app_short_name} placeholder="Noor Academy"
                 hint="2 to 14 characters. Leave empty to use a short form of your academy name." />
-              <p className="self-end text-[0.85rem] text-ink-soft">The icon is your logo, which is saved square at 512 by 512 pixels. Change it in the picker above.</p>
+              <p className="self-end text-[0.8rem] text-ink-soft">The icon is your logo, which is saved square at 512 by 512 pixels. Change it in the picker above.</p>
             </div>
           </Panel>
         )}
@@ -59,7 +59,7 @@ export default async function BrandingPage({ params, searchParams }: PageProps<"
             <div>
               <label className="label" htmlFor="welcome_message">Welcome message</label>
               <textarea className="field" id="welcome_message" name="welcome_message" rows={4} maxLength={600} defaultValue={academy.welcome_message ?? ""} />
-              <p className="mt-1 text-[0.85rem] text-ink-soft">Shown at the top of your page, and to new students. Up to 600 characters.</p>
+              <p className="mt-1 text-[0.8rem] text-ink-soft">Shown at the top of your page, and to new students. Up to 600 characters.</p>
             </div>
           </div>
         </Panel>
@@ -85,15 +85,15 @@ export default async function BrandingPage({ params, searchParams }: PageProps<"
 
         <Panel title="Admissions and white label">
           <div className="space-y-4">
-            <label className="flex items-start gap-3 text-[0.94rem]">
+            <label className="flex items-start gap-3 text-[0.9rem]">
               <input type="checkbox" name="admissions_open" defaultChecked={academy.admissions_open} className="mt-1 h-4 w-4 accent-[var(--primary)]" />
-              <span><strong>Accepting new applications</strong><span className="block text-[0.85rem] text-ink-soft">Turn this off to pause admissions. Your page stays open and current students are not affected.</span></span>
+              <span><strong>Accepting new applications</strong><span className="block text-[0.8rem] text-ink-soft">Turn this off to pause admissions. Your page stays open and current students are not affected.</span></span>
             </label>
-            <label className={`flex items-start gap-3 text-[0.94rem] ${whiteLabel ? "" : "opacity-60"}`}>
+            <label className={`flex items-start gap-3 text-[0.9rem] ${whiteLabel ? "" : "opacity-60"}`}>
               <input type="checkbox" name="hide_platform_brand" defaultChecked={academy.hide_platform_brand && whiteLabel} disabled={!whiteLabel} className="mt-1 h-4 w-4 accent-[var(--primary)]" />
               <span>
                 <strong>White label: hide &ldquo;Powered by Ilm Academy&rdquo;</strong>
-                <span className="block text-[0.85rem] text-ink-soft">
+                <span className="block text-[0.8rem] text-ink-soft">
                   {whiteLabel ? "Your page, application form and certificates show only your own name and logo."
                     : <>Available on plans with white label. <Link className="font-semibold text-primary underline" href={href(locale, `/academy/${academy.slug}/billing`)}>See plans</Link></>}
                 </span>

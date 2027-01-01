@@ -46,9 +46,9 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
                   <Link href={href(locale, `/academy/${academy.slug}/reports/${t.id}`)} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-paper-2">
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="block truncate font-semibold">{t.title}</span>
-                      <span className="block truncate text-[0.82rem] text-ink-soft">{fmtDay(t.starts_on)} to {fmtDay(t.ends_on)} · pass mark {t.pass_percent}%</span>
+                      <span className="block truncate text-[0.78rem] text-ink-soft">{fmtDay(t.starts_on)} to {fmtDay(t.ends_on)} · pass mark {t.pass_percent}%</span>
                     </span>
-                    <span className="text-[0.85rem] text-ink-soft">{t.tests} test{t.tests === 1 ? "" : "s"}</span>
+                    <span className="text-[0.8rem] text-ink-soft">{t.tests} test{t.tests === 1 ? "" : "s"}</span>
                     <Pill tone={TERM_TONE[t.status]}>{TERM_LABEL[t.status]}</Pill>
                     <Icon name="arrow" className="h-4 w-4 text-ink-soft rtl:rotate-180" />
                   </Link>

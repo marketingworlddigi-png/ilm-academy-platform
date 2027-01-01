@@ -110,7 +110,7 @@ export default async function HifzStudentPage({ params, searchParams }: PageProp
                       <input className="field" id={`hz-${kind}-note`} name={`${kind}_note`} maxLength={300} defaultValue={e?.note ?? ""} autoComplete="off" />
                     </div>
                   </div>
-                  {e && <p className="mt-2 text-[0.84rem] text-ink-soft">Already recorded for this day. Empty the &ldquo;What was recited&rdquo; box to remove it.</p>}
+                  {e && <p className="mt-2 text-[0.8rem] text-ink-soft">Already recorded for this day. Empty the &ldquo;What was recited&rdquo; box to remove it.</p>}
                 </fieldset>
               );
             })}
@@ -131,7 +131,7 @@ export default async function HifzStudentPage({ params, searchParams }: PageProp
                   </div>
                   <ul className="mt-1.5 space-y-1.5">
                     {d.entries.map((e) => (
-                      <li key={e.id} className="text-[0.9rem]">
+                      <li key={e.id} className="text-[0.86rem]">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="font-medium">{KIND_LABEL[e.kind].split(" (")[0]}</span>
                           <Pill tone={QUALITY_TONE[e.quality]}>{QUALITY_LABEL[e.quality]}</Pill>
@@ -141,7 +141,7 @@ export default async function HifzStudentPage({ params, searchParams }: PageProp
                           {e.lines !== null ? ` · ${e.lines} ${e.lines === 1 ? "line" : "lines"}` : ""}
                           {e.mistakes !== null ? ` · ${e.mistakes} ${e.mistakes === 1 ? "mistake" : "mistakes"}` : ""}
                         </span>
-                        {e.note && <span className="block text-[0.85rem] italic text-ink-soft">{e.note}</span>}
+                        {e.note && <span className="block text-[0.8rem] italic text-ink-soft">{e.note}</span>}
                       </li>
                     ))}
                   </ul>

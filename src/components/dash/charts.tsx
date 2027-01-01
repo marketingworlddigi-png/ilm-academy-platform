@@ -5,13 +5,13 @@ import { niceMax } from "@/modules/academy-platform/insights-labels";
 
 export type ChartPoint = { label: string; value: number | null; tip: string };
 
-const TIP = "pointer-events-none absolute z-10 hidden whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[0.84rem] font-medium text-white shadow-lg group-hover:block group-focus:block";
+const TIP = "pointer-events-none absolute z-10 hidden whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[0.8rem] font-medium text-white shadow-lg group-hover:block group-focus:block";
 
 export function ColumnChart({ points, ariaLabel, max, format = (n) => n.toLocaleString("en-PK"), partialLast = false, empty = "Nothing to show yet." }: {
   points: ChartPoint[]; ariaLabel: string; max?: number; format?: (n: number) => string; partialLast?: boolean; empty?: string;
 }) {
   const peak = Math.max(0, ...points.map((p) => p.value ?? 0));
-  if (peak === 0) return <p className="rounded-xl bg-paper-2/60 px-4 py-6 text-center text-[0.9rem] text-ink-soft">{empty}</p>;
+  if (peak === 0) return <p className="rounded-xl bg-paper-2/60 px-4 py-6 text-center text-[0.86rem] text-ink-soft">{empty}</p>;
   const top = max ?? niceMax(peak);
   const last = points.length - 1;
   const peakAt = points.findIndex((p) => p.value === peak);
@@ -22,7 +22,7 @@ export function ColumnChart({ points, ariaLabel, max, format = (n) => n.toLocale
         <div className="relative mt-6 h-44">
           {[0, top / 2, top].map((t) => (
             <div key={t} className={`absolute inset-x-0 border-t ${t === 0 ? "border-ink-soft/40" : "border-line"}`} style={{ bottom: `${(t / top) * 100}%` }}>
-              {Number.isInteger(t) && <span className="absolute -left-10 w-8 -translate-y-1/2 text-end text-[0.84rem] leading-none text-ink-soft">{format(t)}</span>}
+              {Number.isInteger(t) && <span className="absolute -left-10 w-8 -translate-y-1/2 text-end text-[0.8rem] leading-none text-ink-soft">{format(t)}</span>}
             </div>
           ))}
           <div className="absolute inset-0 flex items-end gap-[3px] sm:gap-1.5">
@@ -36,7 +36,7 @@ export function ColumnChart({ points, ariaLabel, max, format = (n) => n.toLocale
                       style={{ height: `${pct}%`, minHeight: 3 }} />
                   ) : null}
                   {p.value && (i === peakAt || i === last) ? (
-                    <span className="absolute left-1/2 -translate-x-1/2 text-[0.84rem] font-semibold leading-none text-ink" style={{ bottom: `calc(${pct}% + 4px)` }}>{format(p.value)}</span>
+                    <span className="absolute left-1/2 -translate-x-1/2 text-[0.8rem] font-semibold leading-none text-ink" style={{ bottom: `calc(${pct}% + 4px)` }}>{format(p.value)}</span>
                   ) : null}
                   <span className={`${TIP} ${edge}`} style={{ bottom: `calc(${pct}% + 20px)` }}>{p.tip}</span>
                 </div>
@@ -44,7 +44,7 @@ export function ColumnChart({ points, ariaLabel, max, format = (n) => n.toLocale
             })}
           </div>
         </div>
-        <div className="mt-1.5 flex justify-between text-[0.84rem] text-ink-soft">
+        <div className="mt-1.5 flex justify-between text-[0.8rem] text-ink-soft">
           <span>{points[0].label}</span><span>{mid.label}</span><span>{points[last].label}{partialLast ? " (so far)" : ""}</span>
         </div>
       </div>
@@ -55,7 +55,7 @@ export function ColumnChart({ points, ariaLabel, max, format = (n) => n.toLocale
 /** The same numbers as a table, closed until asked for. */
 export function TableView({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   return (
-    <details className="mt-3 text-[0.85rem]">
+    <details className="mt-3 text-[0.8rem]">
       <summary className="cursor-pointer font-semibold text-primary">Show the numbers</summary>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[16rem] text-start">
@@ -85,7 +85,7 @@ export function SplitBar({ parts, ariaLabel }: { parts: SplitPart[]; ariaLabel: 
       <div role="img" aria-label={`${ariaLabel}: ${parts.filter((p) => p.value).map((p) => `${p.value} ${p.label.toLowerCase()}`).join(", ")}`} className="flex h-2 gap-0.5 overflow-hidden rounded-full">
         {parts.filter((p) => p.value > 0).map((p) => <span key={p.label} className={`block h-full min-w-1 first:rounded-s-full last:rounded-e-full ${p.color}`} style={{ flexGrow: p.value, flexBasis: 0 }} />)}
       </div>
-      <ul className="mt-3 space-y-1.5 text-[0.9rem]">
+      <ul className="mt-3 space-y-1.5 text-[0.86rem]">
         {parts.map((p) => (
           <li key={p.label} className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${p.color}`} /><span className="truncate">{p.label}</span></span>

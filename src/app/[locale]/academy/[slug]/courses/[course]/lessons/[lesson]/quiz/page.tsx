@@ -36,7 +36,7 @@ export default async function LessonQuizEditor({ params, searchParams }: PagePro
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, `/academy/${academy.slug}/courses/${c.slug}`)}>Back to {c.title}</Link></p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">Quiz: {l.title}</h1>
+      <h1 className="mt-2 font-display text-2xl font-semibold">Quiz: {l.title}</h1>
       <p className="mt-1 text-sm text-ink-soft">Single-choice questions, marked automatically. Learners see the right answers only after they submit.</p>
       <Flash error={error} notice={notice} />
 
@@ -52,7 +52,7 @@ export default async function LessonQuizEditor({ params, searchParams }: PagePro
 
       {quiz && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-semibold">Questions ({(questions ?? []).length})</h2>
+          <h2 className="mt-10 font-display text-xl font-semibold">Questions ({(questions ?? []).length})</h2>
           {(questions ?? []).length === 0 && <p className="mt-2 text-sm text-ink-soft">No questions yet. Learners will not see this quiz until you add one.</p>}
           <ol className="mt-4 space-y-4">
             {(questions ?? []).map((q) => (

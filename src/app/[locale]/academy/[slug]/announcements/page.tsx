@@ -61,11 +61,11 @@ export default async function AnnouncementsPage({ params, searchParams }: PagePr
                 {(courses ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-[0.92rem]"><input type="checkbox" name="pinned" className="h-4 w-4 accent-[var(--primary)]" /> Keep it pinned at the top</label>
+            <label className="flex items-center gap-2 text-[0.88rem]"><input type="checkbox" name="pinned" className="h-4 w-4 accent-[var(--primary)]" /> Keep it pinned at the top</label>
             {reach !== null && (
               <div>
-                <label className="flex items-center gap-2 text-[0.92rem]"><input type="checkbox" name="send_email" className="h-4 w-4 accent-[var(--primary)]" /> Also send it by email</label>
-                <p className="mt-1 ps-6 text-[0.84rem] text-ink-soft">
+                <label className="flex items-center gap-2 text-[0.88rem]"><input type="checkbox" name="send_email" className="h-4 w-4 accent-[var(--primary)]" /> Also send it by email</label>
+                <p className="mt-1 ps-6 text-[0.8rem] text-ink-soft">
                   Students and teachers always see it on the site and in their notifications. Ticking this also emails everyone it is for, up to {reach} {reach === 1 ? "person" : "people"} if it is for the whole academy. Anyone who turned emails off is skipped.
                   {!emailConfigured() && " Email sending is not switched on for the platform yet, so emails wait in the queue until it is."}
                 </p>
@@ -82,20 +82,20 @@ export default async function AnnouncementsPage({ params, searchParams }: PagePr
             <article key={a.id} className="rounded-2xl border border-line bg-sheet p-5 shadow-[0_1px_0_rgba(8,50,63,0.04)]">
               <header className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="font-display text-[1.2rem] leading-tight text-primary-dark">{a.title}</h2>
-                  <p className="mt-0.5 text-[0.84rem] text-ink-soft">{ago(a.created_at)} · {a.courses?.title ?? "Every student"}</p>
+                  <h2 className="font-display text-[1.1rem] leading-tight text-primary-dark">{a.title}</h2>
+                  <p className="mt-0.5 text-[0.8rem] text-ink-soft">{ago(a.created_at)} · {a.courses?.title ?? "Every student"}</p>
                 </div>
                 {a.pinned && <Pill tone="gold">Pinned</Pill>}
               </header>
-              <p className="mt-3 whitespace-pre-wrap text-[0.94rem] leading-relaxed">{a.body}</p>
+              <p className="mt-3 whitespace-pre-wrap text-[0.9rem] leading-relaxed">{a.body}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <form action={setAnnouncementPinned}>
                   {hidden({ id: a.id, pinned: a.pinned ? "false" : "true" })}
-                  <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]" type="submit">{a.pinned ? "Unpin" : "Pin to top"}</button>
+                  <button className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem]" type="submit">{a.pinned ? "Unpin" : "Pin to top"}</button>
                 </form>
                 <form action={deleteAnnouncement}>
                   {hidden({ id: a.id })}
-                  <ConfirmSubmit className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem] text-danger" message="Delete this announcement for good? This cannot be undone.">Delete</ConfirmSubmit>
+                  <ConfirmSubmit className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem] text-danger" message="Delete this announcement for good? This cannot be undone.">Delete</ConfirmSubmit>
                 </form>
               </div>
             </article>

@@ -28,7 +28,7 @@ function PlanFields({ plan, id, offersDomain, offersParent, offersStorage }: { p
           <label className="label" htmlFor={`st-${id}`}>Storage (MB)</label>
           <input type="hidden" name="offers_storage" value="1" />
           <input className="field" id={`st-${id}`} name="storage_mb" type="number" min={0} step={1} defaultValue={plan?.storage_mb ?? 1024} required />
-          <p className="mt-1 text-[0.85rem] text-ink-soft">Library files plus student recordings. 1024 MB is 1 GB.</p>
+          <p className="mt-1 text-[0.8rem] text-ink-soft">Library files plus student recordings. 1024 MB is 1 GB.</p>
         </div>
       )}
       <div className="flex flex-col justify-end gap-2 pb-1 text-sm">
@@ -91,7 +91,7 @@ export default async function AcademyPlansAdmin({ params, searchParams }: PagePr
       <Panel title="Add a plan" hint="For example an annual or a non-profit plan. Academies can switch to any plan that is on offer." className="mt-6">
         <form action={createPlan}>
           <input type="hidden" name="locale" value={locale} />
-          <div className="mb-3 max-w-xs"><label className="label" htmlFor="code">Code</label><input className="field" id="code" name="code" required minLength={2} maxLength={40} pattern="[a-z0-9\-]{2,40}" placeholder="non-profit" dir="ltr" /><p className="mt-1 text-[0.85rem] text-ink-soft">Lowercase letters, numbers and hyphens. Cannot be changed later.</p></div>
+          <div className="mb-3 max-w-xs"><label className="label" htmlFor="code">Code</label><input className="field" id="code" name="code" required minLength={2} maxLength={40} pattern="[a-z0-9\-]{2,40}" placeholder="non-profit" dir="ltr" /><p className="mt-1 text-[0.8rem] text-ink-soft">Lowercase letters, numbers and hyphens. Cannot be changed later.</p></div>
           <PlanFields id="new" offersDomain={offersDomain} offersParent={offersParent} offersStorage={offersStorage} />
           <button className="btn btn-primary mt-4" type="submit">Add plan</button>
         </form>

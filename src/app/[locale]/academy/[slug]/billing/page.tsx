@@ -47,7 +47,7 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
 
   const left = billing.state === "trial" ? daysUntil(billing.trial_ends_at) : daysUntil(billing.paid_through);
   const inv = billing.invoice;
-  const ownerOnly = <p className="text-[0.9rem] text-ink-soft">Only the super admin can change the plan or pay invoices.</p>;
+  const ownerOnly = <p className="text-[0.86rem] text-ink-soft">Only the super admin can change the plan or pay invoices.</p>;
 
   return (
     <Page>
@@ -64,8 +64,8 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
                 : ["Paid until", `${fmtDay(billing.paid_through)}${left !== null && left >= 0 ? ` (${left} day${left === 1 ? "" : "s"} left)` : ""}`],
               ["White label", billing.plan.white_label ? "Included" : "Not included"],
             ]} />
-            {billing.state === "grace" && <p role="status" className="mt-4 rounded-lg bg-[#fdefd0] p-3 text-[0.9rem] text-gold-deep">Your payment is overdue. Pay the invoice below to keep taking new students.</p>}
-            {billing.state === "lapsed" && <p role="status" className="mt-4 rounded-lg bg-[#fbe3df] p-3 text-[0.9rem] text-danger">Your plan is paused. Current students can still learn, but new students cannot join until you pay.</p>}
+            {billing.state === "grace" && <p role="status" className="mt-4 rounded-lg bg-[#fdefd0] p-3 text-[0.86rem] text-gold-deep">Your payment is overdue. Pay the invoice below to keep taking new students.</p>}
+            {billing.state === "lapsed" && <p role="status" className="mt-4 rounded-lg bg-[#fbe3df] p-3 text-[0.86rem] text-danger">Your plan is paused. Current students can still learn, but new students cannot join until you pay.</p>}
             <div className="mt-5 space-y-3 border-t border-line pt-4">
               <Meter label="Courses" used={billing.usage.courses} max={billing.plan.max_courses} />
               <Meter label="Teachers" used={billing.usage.teachers} max={billing.plan.max_teachers} />
@@ -82,17 +82,17 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
                   ["Covers", `${fmtDay(inv.period_start)} to ${fmtDay(inv.period_end)}`],
                   ["Amount", <strong key="a">{money(inv.amount_paisa)}</strong>],
                 ]} />
-                {inv.review_note && <p role="alert" className="rounded-lg border border-danger/40 p-3 text-[0.9rem] text-danger">We could not confirm the last payment: {inv.review_note}</p>}
+                {inv.review_note && <p role="alert" className="rounded-lg border border-danger/40 p-3 text-[0.86rem] text-danger">We could not confirm the last payment: {inv.review_note}</p>}
                 {inv.status === "submitted" ? (
-                  <p role="status" className="rounded-lg bg-[#dff0f3] p-3 text-[0.92rem]">We have your payment details and are checking them. Your plan is activated as soon as we confirm it.</p>
+                  <p role="status" className="rounded-lg bg-[#dff0f3] p-3 text-[0.88rem]">We have your payment details and are checking them. Your plan is activated as soon as we confirm it.</p>
                 ) : (
                   <>
                     <div>
                       <p className="font-semibold">1. Send {money(inv.amount_paisa)} to one of these accounts</p>
-                      {methods.length === 0 ? <p className="mt-2 text-[0.9rem] text-ink-soft">No payment method has been set up yet. Please contact the platform team.</p> : (
+                      {methods.length === 0 ? <p className="mt-2 text-[0.86rem] text-ink-soft">No payment method has been set up yet. Please contact the platform team.</p> : (
                         <ul className="mt-2 space-y-2">
                           {methods.map((m) => (
-                            <li key={m.code} className="rounded-lg bg-paper-2 p-3 text-[0.9rem]">
+                            <li key={m.code} className="rounded-lg bg-paper-2 p-3 text-[0.86rem]">
                               <p className="font-semibold">{m.label}</p>
                               {m.account_title && <p>Account title: {m.account_title}</p>}
                               {m.account_number && <p>Number: <bdi dir="ltr" className="font-medium">{m.account_number}</bdi></p>}
@@ -129,7 +129,7 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
             ) : (
               <form action={startInvoice} className="space-y-3">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} />
-                <p className="text-[0.92rem] text-ink-soft">Choose how many months to pay for. We create an invoice, you send the money, and your plan is extended when we confirm it.</p>
+                <p className="text-[0.88rem] text-ink-soft">Choose how many months to pay for. We create an invoice, you send the money, and your plan is extended when we confirm it.</p>
                 <div className="flex flex-wrap items-end gap-3">
                   <div>
                     <label className="label" htmlFor="months">Months</label>
@@ -144,14 +144,14 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
           </Panel>
 
           <Panel title="Invoice history" flush>
-            {invoices.length === 0 ? <p className="px-5 pb-5 text-[0.9rem] text-ink-soft">Your invoices will be listed here.</p> : (
+            {invoices.length === 0 ? <p className="px-5 pb-5 text-[0.86rem] text-ink-soft">Your invoices will be listed here.</p> : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] text-[0.9rem]">
+                <table className="w-full min-w-[34rem] text-[0.86rem]">
                   <thead><tr className="border-b border-line"><th className={TH}>Invoice</th><th className={TH}>Period</th><th className={TH}>Amount</th><th className={TH}>Status</th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {invoices.map((i) => (
                       <tr key={i.id}>
-                        <td className={TD}><span className="font-medium">{i.code}</span><span className="block text-[0.84rem] text-ink-soft">{i.plan_name} · {fmtDay(i.created_at)}</span></td>
+                        <td className={TD}><span className="font-medium">{i.code}</span><span className="block text-[0.8rem] text-ink-soft">{i.plan_name} · {fmtDay(i.created_at)}</span></td>
                         <td className={TD}>{fmtDay(i.period_start)} to {fmtDay(i.period_end)}</td>
                         <td className={TD}>{money(i.amount_paisa)}</td>
                         <td className={TD}><Pill tone={INVOICE_TONE[i.status]}>{INVOICE_LABEL[i.status]}</Pill></td>
@@ -171,16 +171,16 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
               return (
                 <li key={p.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-display text-[1.25rem] text-primary-dark">{p.name}</p>
+                    <p className="font-display text-[1.14rem] text-primary-dark">{p.name}</p>
                     <p className="font-semibold">{p.price_paisa > 0 ? `${money(p.price_paisa)} / month` : "Free"}</p>
                   </div>
-                  {p.description && <p className="mt-1 text-[0.86rem] text-ink-soft">{p.description}</p>}
-                  <p className="mt-2 text-[0.84rem]">{limit(p.max_courses, "courses")} · {limit(p.max_teachers, "teachers")} · {limit(p.max_students, "students")}{typeof p.storage_mb === "number" ? ` · ${fmtBytes(p.storage_mb * 1048576)} storage` : ""}{p.white_label ? " · White label" : ""}</p>
+                  {p.description && <p className="mt-1 text-[0.82rem] text-ink-soft">{p.description}</p>}
+                  <p className="mt-2 text-[0.8rem]">{limit(p.max_courses, "courses")} · {limit(p.max_teachers, "teachers")} · {limit(p.max_students, "students")}{typeof p.storage_mb === "number" ? ` · ${fmtBytes(p.storage_mb * 1048576)} storage` : ""}{p.white_label ? " · White label" : ""}</p>
                   <div className="mt-3">
                     {current ? <Pill tone="ok">Your plan</Pill> : isOwner ? (
                       <form action={switchPlan}>
                         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academy.id} /><input type="hidden" name="plan_id" value={p.id} />
-                        <button className="btn btn-ghost !px-3 !py-1.5 text-[0.85rem]" type="submit">Switch to {p.name}</button>
+                        <button className="btn btn-ghost !px-3 !py-1.5 text-[0.8rem]" type="submit">Switch to {p.name}</button>
                       </form>
                     ) : null}
                   </div>

@@ -45,7 +45,7 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
       <div>
         <label className="label" htmlFor={`${id}-url`}>Live class link <span className="font-normal text-ink-soft">(Zoom, Google Meet, Jitsi)</span></label>
         <input className="field" id={`${id}-url`} name="join_url" type="url" maxLength={500} defaultValue={batch?.join_url ?? ""} placeholder="https://meet.google.com/..." dir="ltr" />
-        <p className="mt-1 text-[0.84rem] text-ink-soft">Students in this batch see a Join button for each class. We do not host video.</p>
+        <p className="mt-1 text-[0.8rem] text-ink-soft">Students in this batch see a Join button for each class. We do not host video.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -58,7 +58,7 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
         </div>
       </div>
       {solo ? (
-        <p className="rounded-xl border border-line bg-paper-2 px-3.5 py-2.5 text-[0.9rem] text-ink-soft">
+        <p className="rounded-xl border border-line bg-paper-2 px-3.5 py-2.5 text-[0.86rem] text-ink-soft">
           This is a one-to-one class: one student, so there is no limit to set and it never fills itself.
         </p>
       ) : (
@@ -73,7 +73,7 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
             <input id={`${id}-auto`} name="auto_fill" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)]" defaultChecked={batch?.auto_fill ?? false} />
             <span>
               <span className="block font-semibold">Fill this batch automatically</span>
-              <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-ink-soft">
+              <span className="mt-0.5 block text-[0.78rem] leading-relaxed text-ink-soft">
                 Each new student of the course above joins this batch until it is full (the limit above). Then the next automatic batch of that course takes over.
                 Students who are already enrolled are not moved. It needs a course, and it stops when the batch is finished or archived.
               </span>

@@ -41,7 +41,7 @@ export default async function MyLibraryPage({ params, searchParams }: PageProps<
       <PageHead kicker={t("Student area")} title={t("My library")} intro={t("Books, notes and worksheets your teachers have shared with you.")} />
 
       <div className="space-y-10">
-        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+        <p className="text-[0.9rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {academies.length === 0 ? (
           <EmptyState title={t("You have not joined an academy yet")}>{t("Once you join an academy, the books and notes your teachers share will appear here.")}</EmptyState>
@@ -59,7 +59,7 @@ export default async function MyLibraryPage({ params, searchParams }: PageProps<
             ];
             return (
               <section key={a.id} aria-labelledby={`lib-${a.id}`} className="space-y-4">
-                <h2 id={`lib-${a.id}`} className={several ? "text-2xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
+                <h2 id={`lib-${a.id}`} className={several ? "text-xl font-bold" : "sr-only"}><bdi>{a.name}</bdi></h2>
 
                 {rows.length === 0 ? (
                   <EmptyState title={t("Nothing has been shared yet")}>{t("When your teachers add books, notes or worksheets, they will appear here.")}</EmptyState>
