@@ -3,11 +3,13 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isMissingMigration } from "./errors";
 import { call } from "./data";
+import type { BatchKind } from "./one-to-one";
 import type { PlacementRow } from "./placements";
 
 // Batches, the timetable and attendance (migration 32). Reads go through row-level security; every change goes through a function.
 
 export type BatchStatus = "open" | "running" | "finished" | "archived";
+export type { BatchKind };
 export type SessionStatus = "scheduled" | "held" | "cancelled";
 export type AttendanceStatus = "present" | "late" | "absent" | "excused";
 
@@ -17,6 +19,8 @@ export type BatchRow = {
   students: number; next_class: string | null; course_title: string | null; teacher_name: string | null;
   /** New students of the batch's course join it automatically until it is full (migration 50; false before then). */
   auto_fill: boolean;
+  /** A group batch, or a one-to-one class: a batch of exactly one student (migration 72; always "group" before then). */
+  kind: BatchKind;
 };
 
 export type SessionRow = {
@@ -24,8 +28,9 @@ export type SessionRow = {
 };
 
 export type DirectoryRow = { user_id: string; full_name: string; status: string };
-export type RosterRow = { student_id: string; full_name: string; status: "active" | "left"; joined_at: string };
-export type SheetRow = { student_id: string; full_name: string; status: AttendanceStatus | null; note: string | null };
+/** `roll_code` is the student's roll number (migration 71); absent until that is run. */
+export type RosterRow = { student_id: string; full_name: string; status: "active" | "left"; joined_at: string; roll_code?: string | null };
+export type SheetRow = { student_id: string; full_name: string; status: AttendanceStatus | null; note: string | null; roll_code?: string | null };
 export type AttendanceReportRow = {
   student_id: string; full_name: string; held: number; present: number; late: number; absent: number; excused: number; percent: number | null;
 };
@@ -34,13 +39,21 @@ export type MyAttendanceRow = {
 };
 
 /** One batch a student is in (migration 67): its course, who teaches it, and when its next class is (null when none is scheduled). */
-export type MyBatchRow = { batch_id: string; batch_name: string; course_title: string | null; teacher_name: string | null; next_class: string | null };
+export type MyBatchRow = {
+  batch_id: string; batch_name: string; course_title: string | null; teacher_name: string | null; next_class: string | null;
+  /** "one_to_one" for a class of one (migration 72); missing or "group" otherwise. */
+  batch_kind?: string | null;
+};
+
+/** A student enrolled in a course who is in no batch for it yet (migration 72), so the office can give them a class. */
+export type WaitingRow = { student_id: string; full_name: string; roll_code: string | null; course_id: string; course_title: string; enrolled_at: string };
 
 const BATCH_COLS_BEFORE_50 = "id, academy_id, course_id, name, description, teacher_id, join_url, starts_on, ends_on, capacity, status, created_at";
-const BATCH_COLS = `${BATCH_COLS_BEFORE_50}, auto_fill`;
+const BATCH_COLS_BEFORE_72 = `${BATCH_COLS_BEFORE_50}, auto_fill`;
+const BATCH_COLS = `${BATCH_COLS_BEFORE_72}, kind`;
 const SESSION_COLS = "id, batch_id, title, starts_at, ends_at, join_url, note, status";
-/** A batch row as the database returns it: auto_fill is missing until migration 50 is run. */
-type RawBatch = Omit<BatchRow, "students" | "next_class" | "course_title" | "teacher_name" | "auto_fill"> & { auto_fill?: boolean };
+/** A batch row as the database returns it: auto_fill is missing until migration 50 is run, kind until migration 72. */
+type RawBatch = Omit<BatchRow, "students" | "next_class" | "course_title" | "teacher_name" | "auto_fill" | "kind"> & { auto_fill?: boolean; kind?: string };
 
 /** Names for pickers: the academy's students (active and suspended). Needs the students, classes or fees scope. */
 export const getStudentDirectory = cache((academyId: string) => call<DirectoryRow[]>("student_directory", { p_academy: academyId }));
@@ -54,7 +67,8 @@ export const getBatches = cache(async (academyId: string): Promise<BatchRow[] | 
     return { data: r.data as unknown as RawBatch[] | null, error: r.error };
   };
   let { data, error } = await read(BATCH_COLS);
-  // Migration 50 adds the auto-fill switch; until it is run the page still works, without it.
+  // Migration 72 adds the kind and migration 50 the auto-fill switch; until they are run the page still works, without them.
+  if (error && isMissingMigration(error)) ({ data, error } = await read(BATCH_COLS_BEFORE_72));
   if (error && isMissingMigration(error)) ({ data, error } = await read(BATCH_COLS_BEFORE_50));
   if (error) {
     if (!isMissingMigration(error)) console.error("batches read failed", error.code, error.message);
@@ -82,6 +96,7 @@ export const getBatches = cache(async (academyId: string): Promise<BatchRow[] | 
     .map((b): BatchRow => ({
       ...b,
       auto_fill: b.auto_fill === true,
+      kind: b.kind === "one_to_one" ? "one_to_one" : "group",
       students: count.get(b.id) ?? 0, next_class: next.get(b.id) ?? null,
       course_title: b.course_id ? title.get(b.course_id) ?? null : null, teacher_name: b.teacher_id ? who.get(b.teacher_id) ?? null : null,
     }))
@@ -121,8 +136,23 @@ export const getSession = cache(async (batchId: string, sessionId: string): Prom
   return (data ?? null) as SessionRow | null;
 });
 
-export const getRoster = cache((batchId: string) => call<RosterRow[]>("batch_roster", { p_batch: batchId }));
-export const getSheet = cache((sessionId: string) => call<SheetRow[]>("attendance_sheet", { p_session: sessionId }));
+/** The roll numbers of the students in one batch (migration 71), by student id. Empty until that is run, so nothing shows a number yet. */
+export const getRollCodes = cache(async (batchId: string): Promise<Map<string, string>> => {
+  const rows = await call<{ student_id: string; roll_code: string | null }[]>("batch_roll_codes", { p_batch: batchId });
+  const out = new Map<string, string>();
+  for (const r of rows ?? []) if (r.roll_code) out.set(r.student_id, r.roll_code);
+  return out;
+});
+
+export const getRoster = cache(async (batchId: string): Promise<RosterRow[] | null> => {
+  const [rows, rolls] = await Promise.all([call<RosterRow[]>("batch_roster", { p_batch: batchId }), getRollCodes(batchId)]);
+  return rows ? rows.map((r) => ({ ...r, roll_code: rolls.get(r.student_id) ?? null })) : rows;
+});
+/** The attendance sheet of one class. Pass the batch id too when it is known so the roll numbers can be shown beside the names. */
+export const getSheet = cache(async (sessionId: string, batchId?: string): Promise<SheetRow[] | null> => {
+  const [rows, rolls] = await Promise.all([call<SheetRow[]>("attendance_sheet", { p_session: sessionId }), batchId ? getRollCodes(batchId) : Promise.resolve(new Map<string, string>())]);
+  return rows ? rows.map((r) => ({ ...r, roll_code: rolls.get(r.student_id) ?? null })) : rows;
+});
 /**
  * The students who clicked Join for one class (migration 68), as a set of user ids. Only a hint for the teacher: clicking is not the same as
  * being there, and nothing is ever marked from it. Empty until the migration is run, so the sheet simply shows no "Joined" tags.
@@ -140,6 +170,9 @@ export const getAttendanceReport = cache((batchId: string) => call<AttendanceRep
 export const getMyAttendance = cache((academyId: string) => call<MyAttendanceRow[]>("my_attendance", { p_academy: academyId }));
 /** The batches the signed-in student is in, with their course and teacher (migration 67). Null until that migration is run. */
 export const getMyBatches = cache((academyId: string) => call<MyBatchRow[]>("my_batches", { p_academy: academyId }));
+
+/** Students who are enrolled in a course but in no batch for it yet (migration 72). Null before the migration is run or when the caller may not see it. */
+export const getWaitingForClass = cache((academyId: string) => call<WaitingRow[]>("waiting_for_class", { p_academy: academyId }));
 
 /**
  * Which course, batch and teacher every student has (migration 66). Null until that migration is run, so callers fall back to the old

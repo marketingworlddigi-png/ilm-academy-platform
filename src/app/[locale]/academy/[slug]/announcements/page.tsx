@@ -65,7 +65,7 @@ export default async function AnnouncementsPage({ params, searchParams }: PagePr
             {reach !== null && (
               <div>
                 <label className="flex items-center gap-2 text-[0.92rem]"><input type="checkbox" name="send_email" className="h-4 w-4 accent-[var(--primary)]" /> Also send it by email</label>
-                <p className="mt-1 ps-6 text-[0.8rem] text-ink-soft">
+                <p className="mt-1 ps-6 text-[0.84rem] text-ink-soft">
                   Students and teachers always see it on the site and in their notifications. Ticking this also emails everyone it is for, up to {reach} {reach === 1 ? "person" : "people"} if it is for the whole academy. Anyone who turned emails off is skipped.
                   {!emailConfigured() && " Email sending is not switched on for the platform yet, so emails wait in the queue until it is."}
                 </p>
@@ -83,7 +83,7 @@ export default async function AnnouncementsPage({ params, searchParams }: PagePr
               <header className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="font-display text-[1.2rem] leading-tight text-primary-dark">{a.title}</h2>
-                  <p className="mt-0.5 text-[0.8rem] text-ink-soft">{ago(a.created_at)} · {a.courses?.title ?? "Every student"}</p>
+                  <p className="mt-0.5 text-[0.84rem] text-ink-soft">{ago(a.created_at)} · {a.courses?.title ?? "Every student"}</p>
                 </div>
                 {a.pinned && <Pill tone="gold">Pinned</Pill>}
               </header>

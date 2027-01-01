@@ -601,6 +601,32 @@ where bs.status = 'active'
 - **If it is not run yet.** The buttons on the teacher's My classes page are already greyed out before the window. Until this is run, someone who types or bookmarks the join address of a class could still be let in early; the join page falls back to the same rule in the site code only while the database function is missing.
 - Paste file: `supabase/combined-migrations-70.sql`. Safe to run twice.
 
+### Migration 71: every student gets a roll number
+- **What it does.** Each student of an academy gets a roll number the moment their student record is created, like the number on a school register: a running serial inside that academy (1, 2, 3 ...), shown with a short academy code, for example `AHQA-0042`. It is never reused (a student who leaves keeps theirs, and the next student gets the next number) and nobody can edit it afterwards.
+- **Where it is given.** One trigger on `memberships` covers every route: adding a student, the spreadsheet import, someone on the waiting list signing in for the first time, a student joining on their own, and the team's direct add. A trial-class enquiry is not a student record, so it has no number until the person becomes a student. Someone waiting to sign up has no record yet, so they are numbered at their first sign-in.
+- **The academy code.** Made from the academy's name the first time a number is given out (`Al Hikma Quran Academy` becomes `AHQA`; a name with too few Latin letters falls back to its first three letters, then to `STU`), then fixed, so renaming the academy never changes anyone's number.
+- **Students already here.** They are numbered when you run it, oldest first.
+- **What else changes.** `academy_students` returns the number as one more column (the Students list, search and the student's own pages show it). New table `academy_roll_counters` holds the next number for each academy; nobody can read or write it directly.
+- **Teachers.** New function `batch_roll_codes(batch)` gives a teacher (or anyone who runs that batch) the roll numbers of the students in that one batch, so the numbers show on the roster and the attendance sheet. It sits behind the same check as the roster.
+- **If it is not run yet.** Nothing breaks: the number is simply not shown anywhere until this is run.
+- **Check it worked.** This should return your students with numbers, oldest first (every student has one, none repeated):
+```sql
+select roll_code, user_id, created_at from public.memberships where role = 'student' order by academy_id, roll_no limit 20;
+```
+- Paste file: `supabase/combined-migrations-71.sql`. Safe to run twice.
+
+### Migration 72: one-to-one classes
+- **What it does.** A one-to-one class is a batch with exactly one student, so the timetable, the join link, attendance and the teacher's list all work for it with nothing new to learn. A batch now has a kind (`group` or `one_to_one`), fixed when it is made. A one-to-one class always has a limit of 1, never fills itself from a course, and cannot be turned into a group (or back).
+- **One step to set one up.** New function `setup_one_to_one(...)` (for the owner or an admin with the classes scope) makes the batch, places the student in it (enrolling them in the course if needed, and taking them out of a group batch of the same course), and lays out the weekly classes, or does nothing at all if any part is refused. A student can have one active one-to-one class per course.
+- **Waiting for a class.** New function `waiting_for_class(academy)` lists students who are enrolled in a course but sit in no batch for it yet, so the office can see who still needs a class. It is open to the owner and to admins with the classes or students scope.
+- **What the student reads.** `my_batches` now also returns the kind, so a student's page says "One-to-one" for that class.
+- **If it is not run yet.** Nothing breaks: the pages that set up or list one-to-one classes show a short note that it is not ready, and existing batches behave as before.
+- **Check it worked.** This should return `group` for every batch you had before:
+```sql
+select kind, count(*) from public.academy_batches group by kind;
+```
+- Paste file: `supabase/combined-migrations-72.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

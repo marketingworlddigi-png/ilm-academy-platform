@@ -94,7 +94,7 @@ export function WelcomeCelebration({ academyName, heading, lead, steps, signInNo
         </div>
 
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">Registration complete</p>
+          <p className="text-[0.85rem] font-semibold uppercase tracking-[0.22em] text-gold-deep">Registration complete</p>
           <h2 id="welcome-title" className="mt-3 text-3xl leading-tight text-primary-dark sm:text-4xl">{heading}</h2>
           <p className="mt-2 text-lg font-semibold text-ink" dir="auto">{academyName}</p>
           <p id="welcome-lead" className="mx-auto mt-3 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">{lead}</p>
@@ -107,7 +107,7 @@ export function WelcomeCelebration({ academyName, heading, lead, steps, signInNo
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name={s.icon} className="h-[1.1rem] w-[1.1rem]" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.95rem] font-semibold leading-tight">{s.label}</span>
-                  <span className="mt-0.5 block text-[0.8rem] leading-snug text-ink-soft">{s.hint}</span>
+                  <span className="mt-0.5 block text-[0.84rem] leading-snug text-ink-soft">{s.hint}</span>
                 </span>
                 <Icon name="arrow" className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
               </Link>

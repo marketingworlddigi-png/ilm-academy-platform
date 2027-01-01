@@ -12,6 +12,7 @@ import { getMyReviewState } from "@/modules/academy-platform/engagement";
 import { REVIEW_BODY_MAX, REVIEW_BODY_MIN, STAR_VALUES } from "@/modules/academy-platform/engagement-labels";
 import { getMyAcademies } from "@/modules/academy-platform/student";
 import { deleteMyReviewAction, saveMyReview } from "../../student-review-actions";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/review">): Promise<Metadata> {
@@ -36,17 +37,11 @@ export default async function MyReviewPage({ params, searchParams }: PageProps<"
   const several = ready.length > 1;
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("Review my academy")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Tell other families what studying here is like. You can write one review for each academy and change it whenever you like.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("Review my academy")} intro={t("Tell other families what studying here is like. You can write one review for each academy and change it whenever you like.")} />
 
-      <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+      <div className="space-y-10">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {academies.length === 0 ? (
@@ -130,6 +125,6 @@ export default async function MyReviewPage({ params, searchParams }: PageProps<"
           })
         )}
       </div>
-    </main>
+    </Page>
   );
 }

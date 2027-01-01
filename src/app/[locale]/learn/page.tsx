@@ -17,6 +17,7 @@ import { getReferralProgram } from "@/modules/academy-platform/referrals";
 import { getUnreadCount } from "@/modules/notifications/data";
 import { getMyBatchesByCourse } from "@/modules/academy-platform/course-classes";
 import { CourseClasses } from "@/components/course-classes";
+import { Page, PageHead } from "@/components/dash/ui";
 import { intlTag } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
@@ -73,15 +74,9 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
   const { data: lessonRow } = resume && lastRow ? await supabase.from("lessons").select("title").eq("id", lastRow.lesson_id).maybeSingle() : { data: null };
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("Continue learning")}</h1>
-          <p className="mt-2 text-white/75">{t("Pick up where you left off.")}</p>
-        </div>
-      </section>
-      <div className="mx-auto max-w-6xl space-y-10 px-5 py-10">
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("Continue learning")} intro={t("Pick up where you left off.")} />
+      <div className="space-y-8">
         {unread > 0 && (
           <Card as="section" className="flex flex-wrap items-center justify-between gap-4 border-gold p-5">
             <p role="status" className="font-bold">{t.n(unread, "{n} new notification", "{n} new notifications")}</p>
@@ -91,7 +86,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
         {resume && lastRow && (
           <Card className="flex flex-wrap items-center justify-between gap-4 border-primary p-5">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-primary">{t("Resume")}</p>
+              <p className="text-[0.85rem] font-bold uppercase tracking-wider text-primary">{t("Resume")}</p>
               <p className="mt-1 text-lg font-bold">{lessonRow?.title ?? resume.title}</p>
               <p className="text-sm text-muted">{resume.title} &middot; {resume.academy}</p>
               <ProgressBar value={resume.percent} className="mt-3 w-64 max-w-full" label={t("Course progress")} />
@@ -119,7 +114,7 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
         )}
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-2xl font-bold">{t("My courses")}</h2>
+            <h2 className="font-display text-[1.6rem] leading-tight text-primary-dark">{t("My courses")}</h2>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <Link href={href(locale, "/learn/notifications")} className="text-sm font-semibold text-primary hover:underline">{t("Notifications")}</Link>
               <Link href={href(locale, "/account")} className="text-sm font-semibold text-primary hover:underline">{t("Account")} <Arrow /></Link>
@@ -128,13 +123,13 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
           {mine.length === 0 ? (
             <div className="mt-4"><EmptyState title={t("You are not enrolled in any course yet.")} action={<Button href={href(locale, "/courses")}>{t("Browse courses")}</Button>}>{t("Join a course and your lessons show up here.")}</EmptyState></div>
           ) : (
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {mine.map((c) => (
                 <Card as="li" key={c.id} className="p-5">
                   <Link href={href(locale, c.base)} className="font-semibold leading-snug text-ink hover:text-primary">{c.title}</Link>
                   <p className="text-sm text-muted">{c.academy}</p>
                   <ProgressBar value={c.percent} className="mt-4" label={t("{title} progress", { title: c.title })} />
-                  <p className="mt-1 text-xs text-muted">{t("{done} of {total} lessons", { done: c.done, total: c.total })} &middot; {c.percent}%</p>
+                  <p className="mt-1 text-[0.85rem] text-muted">{t("{done} of {total} lessons", { done: c.done, total: c.total })} &middot; {c.percent}%</p>
                   <CourseClasses rows={batchesByCourse ? (batchesByCourse.get(c.id) ?? []) : null} tell={isAcademyMode()} locale={locale} tag={tag} t={t} />
                 </Card>
               ))}
@@ -142,6 +137,6 @@ export default async function LearnPage({ params }: PageProps<"/[locale]/learn">
           )}
         </section>
       </div>
-    </main>
+    </Page>
   );
 }

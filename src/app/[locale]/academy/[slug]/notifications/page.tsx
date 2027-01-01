@@ -63,9 +63,9 @@ export default async function AcademyNotificationsPage({ params, searchParams }:
         {mail && (
           <Panel title="Emails to your students" hint="The last 30 days. Emails go out within about 15 minutes of the event.">
             <dl className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Waiting</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.queued ?? 0}</dd></div>
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Sent</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.sent ?? 0}</dd></div>
-              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Failed</dt><dd className={`font-display text-[1.6rem] leading-none ${failed > 0 ? "text-danger" : "text-primary-dark"}`}>{failed}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Waiting</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.queued ?? 0}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Sent</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{mail.sent ?? 0}</dd></div>
+              <div className="rounded-xl bg-paper-2 p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Failed</dt><dd className={`font-display text-[1.6rem] leading-none ${failed > 0 ? "text-danger" : "text-primary-dark"}`}>{failed}</dd></div>
             </dl>
             {!emailConfigured() && (
               <p className="mt-3 text-[0.85rem] text-ink-soft"><Pill tone="warn">Not switched on</Pill> Email sending is not switched on for the platform yet. Emails wait in the queue and are sent as soon as it is, so nothing is lost.</p>

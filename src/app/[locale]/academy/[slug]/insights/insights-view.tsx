@@ -90,7 +90,7 @@ export function InsightsView({ ins, p }: { ins: Insights; p: (path: string) => s
                     <p className="text-[0.85rem] text-ink-soft"><span className="text-[1rem] font-semibold text-ink">{b.rate}%</span> attended</p>
                   </div>
                   <div className="mt-1.5"><RateBar rate={b.rate} label={`${b.name} attendance`} /></div>
-                  <p className="mt-1 text-[0.8rem] text-ink-soft">{plural(b.classes, "class", "classes")} &middot; {plural(b.students, "student", "students")} now &middot; {b.present} of {b.marked} marks present or late</p>
+                  <p className="mt-1 text-[0.84rem] text-ink-soft">{plural(b.classes, "class", "classes")} &middot; {plural(b.students, "student", "students")} now &middot; {b.present} of {b.marked} marks present or late</p>
                 </li>
               ))}
             </ul>

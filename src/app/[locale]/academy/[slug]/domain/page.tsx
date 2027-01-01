@@ -86,14 +86,14 @@ export default async function DomainPage({ params, searchParams }: PageProps<"/[
                 {records.map((r, i) => (
                   <li key={r.type} className="rounded-xl border border-line p-4">
                     <p className="flex flex-wrap items-center gap-2 text-[0.9rem]">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[0.78rem] font-bold text-white">{i + 1}</span>
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[0.84rem] font-bold text-white">{i + 1}</span>
                       <span className="font-semibold">{r.type} record</span>
                       <span className="text-ink-soft">{r.purpose}</span>
                     </p>
                     <dl className="mt-3 grid gap-x-4 gap-y-2 text-[0.88rem] sm:grid-cols-[6.5rem_minmax(0,1fr)]">
                       <dt className="text-ink-soft">Name</dt>
                       <dd className="min-w-0"><code dir="ltr" className="select-all break-all rounded bg-paper-2 px-1.5 py-0.5">{relativeName(r.name, row.hostname)}</code>
-                        <span className="ms-2 text-[0.8rem] text-ink-soft">(full name <bdi dir="ltr">{r.name}</bdi>)</span></dd>
+                        <span className="ms-2 text-[0.84rem] text-ink-soft">(full name <bdi dir="ltr">{r.name}</bdi>)</span></dd>
                       <dt className="text-ink-soft">Value</dt>
                       <dd className="min-w-0"><code dir="ltr" className="select-all break-all rounded bg-paper-2 px-1.5 py-0.5">{r.value}</code></dd>
                     </dl>

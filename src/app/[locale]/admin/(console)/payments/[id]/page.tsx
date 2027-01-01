@@ -71,7 +71,7 @@ export default async function PaymentReview({ params, searchParams }: PageProps<
               <img src={proofUrl} alt="Payment proof uploaded by the payer" className="max-h-96 w-full rounded-lg border border-line object-contain" />
             </a>
           ) : <a className="btn btn-ghost" href={proofUrl} target="_blank" rel="noopener noreferrer">Open proof (PDF)</a>}
-          {proofUrl && <p className="mt-2 text-xs text-ink-soft">The link expires after a few minutes. Reload the page for a new one.</p>}
+          {proofUrl && <p className="mt-2 text-[0.85rem] text-ink-soft">The link expires after a few minutes. Reload the page for a new one.</p>}
         </Card>
       </div>
 

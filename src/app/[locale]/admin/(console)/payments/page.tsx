@@ -60,7 +60,7 @@ export default async function PaymentsQueue({ params, searchParams }: PageProps<
                 <td className="p-3">{when(p.submitted_at ?? p.created_at)}</td>
                 <td className="p-3">{nameOf.get(p.user_id) ?? "Unnamed"}</td>
                 <td className="p-3"><Link className="font-semibold text-brand underline" href={href(locale, `/admin/payments/${p.id}`)}>{p.plan_name}</Link>
-                  <span className="block text-xs text-ink-soft">{p.code} · {p.method_code.replace("_", " ")}</span></td>
+                  <span className="block text-[0.85rem] text-ink-soft">{p.code} · {p.method_code.replace("_", " ")}</span></td>
                 <td className="p-3">{formatPkr(p.amount_paisa)}</td>
                 <td className="p-3">{p.reference ?? ""}</td>
                 <td className="p-3">{statusLabel(p.status)}</td>

@@ -14,7 +14,7 @@ export function FilterTabs({ tabs, active, label }: { tabs: FilterTab[]; active:
               <Link href={t.href} aria-current={on ? "page" : undefined}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.88rem] font-semibold transition-colors ${on ? "border-primary bg-primary text-white" : "border-line bg-sheet text-ink-soft hover:border-primary/50 hover:text-ink"}`}>
                 {t.label}
-                {t.count !== undefined && <span className={`rounded-full px-1.5 text-[0.74rem] leading-5 ${on ? "bg-white/20 text-white" : "bg-paper-2 text-ink-soft"}`}>{t.count}</span>}
+                {t.count !== undefined && <span className={`rounded-full px-1.5 text-[0.84rem] leading-5 ${on ? "bg-white/20 text-white" : "bg-paper-2 text-ink-soft"}`}>{t.count}</span>}
               </Link>
             </li>
           );

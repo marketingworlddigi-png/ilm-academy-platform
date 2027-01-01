@@ -34,7 +34,7 @@ function ScopeBoxes({ checked }: { checked?: readonly string[] | null }) {
         <li key={s}>
           <label className="flex items-start gap-2.5 text-[0.9rem]">
             <input type="checkbox" name="scopes" value={s} defaultChecked={checked?.includes(s) ?? false} className={`mt-1 ${TICK}`} />
-            <span><span className="font-medium">{SCOPE_LABEL[s].name}</span><span className="block text-[0.8rem] text-ink-soft">{SCOPE_LABEL[s].hint}</span></span>
+            <span><span className="font-medium">{SCOPE_LABEL[s].name}</span><span className="block text-[0.84rem] text-ink-soft">{SCOPE_LABEL[s].hint}</span></span>
           </label>
         </li>
       ))}
@@ -75,7 +75,7 @@ function InviteLine({ i, locale, academyId }: { i: InviteRow; locale: string; ac
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
       <span className="min-w-0 flex-1 basis-44">
         <span className="block truncate font-medium">{i.email}</span>
-        <span className="block text-[0.8rem] text-ink-soft">
+        <span className="block text-[0.84rem] text-ink-soft">
           {i.direct ? `Added ${ago(i.created_at)} · joins when they sign in with this address · held until ${fmtDay(i.expires_at)}` : `Invited ${ago(i.created_at)} · expires ${fmtDay(i.expires_at)}`}
           {helper ? ` · ${scopeSummary(i.scopes)}` : ""}
         </span>
@@ -192,24 +192,24 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
                 <legend className="label">What they will do</legend>
                 <label className="flex items-start gap-2.5 text-[0.9rem]">
                   <input type="radio" name="kind" value="teacher" defaultChecked className={`mt-1 ${TICK}`} />
-                  <span><span className="font-medium">Teacher</span><span className="block text-[0.8rem] text-ink-soft">Marks student work and answers questions</span></span>
+                  <span><span className="font-medium">Teacher</span><span className="block text-[0.84rem] text-ink-soft">Marks student work and answers questions</span></span>
                 </label>
                 <label className="flex items-start gap-2.5 text-[0.9rem]">
                   <input type="radio" name="kind" value="accountant" className={`mt-1 ${TICK}`} />
-                  <span><span className="font-medium">Accountant</span><span className="block text-[0.8rem] text-ink-soft">Sees only {scopeSummary(HELPER_PRESETS.accountant.scopes).toLowerCase()}: charges, payments, receipts and reports</span></span>
+                  <span><span className="font-medium">Accountant</span><span className="block text-[0.84rem] text-ink-soft">Sees only {scopeSummary(HELPER_PRESETS.accountant.scopes).toLowerCase()}: charges, payments, receipts and reports</span></span>
                 </label>
                 <label className="flex items-start gap-2.5 text-[0.9rem]">
                   <input type="radio" name="kind" value="assistant" className={`mt-1 ${TICK}`} />
-                  <span><span className="font-medium">Assistant</span><span className="block text-[0.8rem] text-ink-soft">Sees {scopeSummary(HELPER_PRESETS.assistant.scopes).toLowerCase()}. No fees, no settings</span></span>
+                  <span><span className="font-medium">Assistant</span><span className="block text-[0.84rem] text-ink-soft">Sees {scopeSummary(HELPER_PRESETS.assistant.scopes).toLowerCase()}. No fees, no settings</span></span>
                 </label>
                 <label className="flex items-start gap-2.5 text-[0.9rem]">
                   <input type="radio" name="kind" value="custom" className={`mt-1 ${TICK}`} />
-                  <span><span className="font-medium">Custom helper</span><span className="block text-[0.8rem] text-ink-soft">You tick exactly what they may use</span></span>
+                  <span><span className="font-medium">Custom helper</span><span className="block text-[0.84rem] text-ink-soft">You tick exactly what they may use</span></span>
                 </label>
                 {isOwner && (
                   <label className="flex items-start gap-2.5 text-[0.9rem]">
                     <input type="radio" name="kind" value="admin" className={`mt-1 ${TICK}`} />
-                    <span><span className="font-medium">Full administrator</span><span className="block text-[0.8rem] text-ink-soft">Everything you can do except what only the super admin can</span></span>
+                    <span><span className="font-medium">Full administrator</span><span className="block text-[0.84rem] text-ink-soft">Everything you can do except what only the super admin can</span></span>
                   </label>
                 )}
                 <div className="hidden rounded-xl border border-line bg-sheet/60 p-4 group-has-[input[value=custom]:checked]/kind:block">
@@ -220,17 +220,17 @@ export default async function TeachersPage({ params, searchParams }: PageProps<"
               <div>
                 <label className="label" htmlFor="invite-title">Job title (optional)</label>
                 <input className="field" id="invite-title" name="title" maxLength={40} placeholder="Shown next to their name" />
-                <p className="mt-1 text-[0.78rem] text-ink-soft">Only used for helpers. An accountant or assistant gets that title if you leave it empty.</p>
+                <p className="mt-1 text-[0.84rem] text-ink-soft">Only used for helpers. An accountant or assistant gets that title if you leave it empty.</p>
               </div>
               <label className="flex items-start gap-2.5 text-[0.9rem]">
                 <input type="checkbox" name="send_email" defaultChecked={canEmail} disabled={!canEmail} className={`mt-1 ${TICK}`} />
-                <span><span className="font-medium">Send an email</span><span className="block text-[0.8rem] text-ink-soft">{canEmail ? "Tells them they are on the team and what to do next." : "The email service is not set up yet, so nothing can be sent."}</span></span>
+                <span><span className="font-medium">Send an email</span><span className="block text-[0.84rem] text-ink-soft">{canEmail ? "Tells them they are on the team and what to do next." : "The email service is not set up yet, so nothing can be sent."}</span></span>
               </label>
               <div className="space-y-2.5">
                 <button className="btn btn-primary w-full" type="submit">Add them now</button>
                 <button className="btn btn-ghost w-full" type="submit" formAction={inviteTeammate}>Create an invitation link instead</button>
               </div>
-              <p className="text-[0.8rem] text-ink-soft">Someone who already has an account joins straight away. Anyone else is held a place for 30 days and joins by themselves the first time they sign in with this email address. An invitation link works once and expires in 14 days.</p>
+              <p className="text-[0.84rem] text-ink-soft">Someone who already has an account joins straight away. Anyone else is held a place for 30 days and joins by themselves the first time they sign in with this email address. An invitation link works once and expires in 14 days.</p>
             </form>
           </Panel>
           {billing && (

@@ -41,7 +41,7 @@ export function FileUpload({ kind, resourceId, locale, label, current, action }:
         <input ref={input} id={`up-${kind}`} type="file" accept={accept} className="field max-w-sm" />
         <button type="button" className="btn btn-ghost" onClick={submit} disabled={pending}>{pending ? "Uploading..." : current ? "Replace" : "Upload"}</button>
       </div>
-      <p className="mt-1 text-xs text-ink-soft">
+      <p className="mt-1 text-[0.85rem] text-ink-soft">
         {current ? <>Current: {current.split("/").pop()}. </> : "Nothing uploaded yet. "}
         Up to {mb(rule.maxBytes)}; {Object.values(rule.mimes).join(", ")}.
       </p>

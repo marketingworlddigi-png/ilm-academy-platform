@@ -74,7 +74,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
           </div>
 
           <Panel title="By academy" hint="This month, in US dollars" className="mt-6" flush>
-            <div className={`mt-4 hidden gap-4 border-y border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${COLS}`}>
+            <div className={`mt-4 hidden gap-4 border-y border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${COLS}`}>
               <span>Academy</span><span>Collected</span><span>Falling due</span><span>To collect</span><span>Overdue</span><span>To approve</span>
             </div>
             <ul className="mt-2 divide-y divide-line md:mt-0">
@@ -100,7 +100,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
                       <Cell label="Falling due">{usd(summary.billed_paisa)}</Cell>
                       <Cell label="To collect">{usd(summary.outstanding_paisa)}</Cell>
                       <Cell label="Overdue" tone={summary.overdue_paisa > 0 ? "bad" : undefined}>
-                        {usd(summary.overdue_paisa)}{summary.overdue_students > 0 && <span className="block text-[0.78rem] font-normal text-ink-soft">{summary.overdue_students} student{summary.overdue_students === 1 ? "" : "s"}</span>}
+                        {usd(summary.overdue_paisa)}{summary.overdue_students > 0 && <span className="block text-[0.84rem] font-normal text-ink-soft">{summary.overdue_students} student{summary.overdue_students === 1 ? "" : "s"}</span>}
                       </Cell>
                       <Cell label="To approve">{summary.pending_count > 0 ? `${summary.pending_count} (${usd(summary.pending_paisa)})` : "None"}</Cell>
                     </>
@@ -118,7 +118,7 @@ export default async function FeesAllAcademies({ params }: PageProps<"/[locale]/
               ) : (
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full text-[0.92rem]">
-                    <thead><tr className="border-y border-line bg-paper-2/60 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
+                    <thead><tr className="border-y border-line bg-paper-2/60 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
                       <th className="px-5 py-2.5 text-start">Month</th><th className="px-3 py-2.5 text-end">Fell due</th><th className="px-5 py-2.5 text-end">Collected</th>
                     </tr></thead>
                     <tbody className="divide-y divide-line">

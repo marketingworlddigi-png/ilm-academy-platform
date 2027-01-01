@@ -131,7 +131,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                 <div>
                   <label className="label" htmlFor="slug">Web address</label>
                   <input className="field" id="slug" name="slug" defaultValue={c.slug} required dir="ltr" />
-                  {c.status === "published" && <p className="mt-1 text-[0.8rem] text-ink-soft">Unpublish before changing the web address.</p>}
+                  {c.status === "published" && <p className="mt-1 text-[0.84rem] text-ink-soft">Unpublish before changing the web address.</p>}
                 </div>
               </div>
               <div><label className="label" htmlFor="summary">Summary</label><input className="field" id="summary" name="summary" defaultValue={c.summary ?? ""} maxLength={300} /></div>
@@ -179,15 +179,15 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                           </label>
                         ))}
                       </div>
-                      <p className="mt-1 text-[0.8rem] text-ink-soft">Tick every group the course is for. They show as tags on the course card. Every lesson is {LESSON_MINUTES} minutes.</p>
+                      <p className="mt-1 text-[0.84rem] text-ink-soft">Tick every group the course is for. They show as tags on the course card. Every lesson is {LESSON_MINUTES} minutes.</p>
                     </fieldset>
                     <div><label className="label" htmlFor="sp-level">Level</label><input className="field" id="sp-level" name="level" maxLength={60} defaultValue={sitePage.level ?? ""} placeholder="For example: Beginner to intermediate" /></div>
                   </div>
                   <div><label className="label" htmlFor="sp-suits">Who it suits (one line each, up to 8)</label><textarea className="field min-h-24" id="sp-suits" name="suits" defaultValue={(sitePage.suits ?? []).join("\n")} /></div>
-                  <div><label className="label" htmlFor="sp-work">What students work on (one line each, up to 12)</label><textarea className="field min-h-24" id="sp-work" name="work" defaultValue={(sitePage.work ?? []).join("\n")} /><p className="mt-1 text-[0.8rem] text-ink-soft">Leave empty to use your lesson titles.</p></div>
+                  <div><label className="label" htmlFor="sp-work">What students work on (one line each, up to 12)</label><textarea className="field min-h-24" id="sp-work" name="work" defaultValue={(sitePage.work ?? []).join("\n")} /><p className="mt-1 text-[0.84rem] text-ink-soft">Leave empty to use your lesson titles.</p></div>
                   <div><label className="label" htmlFor="sp-lesson">What a lesson looks like</label><textarea className="field min-h-24" id="sp-lesson" name="lesson" maxLength={600} defaultValue={sitePage.lesson ?? ""} /></div>
                   <div><label className="label" htmlFor="sp-time">How long it takes</label><textarea className="field min-h-20" id="sp-time" name="time" maxLength={400} defaultValue={sitePage.time ?? ""} /></div>
-                  <div><label className="label" htmlFor="sp-faq">Questions and answers (one per line, up to 8)</label><textarea className="field min-h-28" id="sp-faq" name="faq" defaultValue={faqToText(sitePage.faq)} placeholder="Is it suitable for beginners? | Yes. We start from the first letter." /><p className="mt-1 text-[0.8rem] text-ink-soft">Write the question, a bar, then the answer.</p></div>
+                  <div><label className="label" htmlFor="sp-faq">Questions and answers (one per line, up to 8)</label><textarea className="field min-h-28" id="sp-faq" name="faq" defaultValue={faqToText(sitePage.faq)} placeholder="Is it suitable for beginners? | Yes. We start from the first letter." /><p className="mt-1 text-[0.84rem] text-ink-soft">Write the question, a bar, then the answer.</p></div>
                   <button className="btn btn-primary" type="submit">Save website page</button>
                 </form>
               )}
@@ -212,7 +212,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                 <div>
                   <label className="label" htmlFor="fee_rupees">Fee in rupees</label>
                   <input className="field" id="fee_rupees" name="fee_rupees" type="number" inputMode="numeric" min={0} max={10000000} step={1} defaultValue={Math.round(terms.fee_paisa / 100)} />
-                  <p className="mt-1 text-[0.8rem] text-ink-soft">Enter 0 for a free course. You collect fees from students yourself.</p>
+                  <p className="mt-1 text-[0.84rem] text-ink-soft">Enter 0 for a free course. You collect fees from students yourself.</p>
                 </div>
                 <div>
                   <label className="label" htmlFor="fee_period">Charged</label>
@@ -248,14 +248,14 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                             <Icon name={l.video_url ? "play" : "book"} className="h-4 w-4 shrink-0 text-primary" />
                             <span className="min-w-0 flex-1">{l.title}</span>
                             {l.is_preview && <Pill tone="info">Free preview</Pill>}
-                            <span aria-hidden="true" className="text-[0.8rem] font-medium text-ink-soft group-open:hidden">Edit</span>
+                            <span aria-hidden="true" className="text-[0.84rem] font-medium text-ink-soft group-open:hidden">Edit</span>
                           </summary>
                           <div className="border-t border-line px-4 pb-4 pt-3">
                             <form action={updateLesson} className="space-y-3">
                               {hidden("id", l.id)}
                               <div><label className="label" htmlFor={`t-${l.id}`}>Title</label><input className="field" id={`t-${l.id}`} name="title" defaultValue={l.title} required minLength={2} maxLength={160} /></div>
                               <div><label className="label" htmlFor={`b-${l.id}`}>Lesson text (plain text)</label><textarea className="field min-h-40" id={`b-${l.id}`} name="body" defaultValue={l.body ?? ""} maxLength={20000} /></div>
-                              <div><label className="label" htmlFor={`v-${l.id}`}>Video link (optional)</label><input className="field" id={`v-${l.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." defaultValue={l.video_url ?? ""} /><p className="mt-1 text-[0.8rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
+                              <div><label className="label" htmlFor={`v-${l.id}`}>Video link (optional)</label><input className="field" id={`v-${l.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." defaultValue={l.video_url ?? ""} /><p className="mt-1 text-[0.84rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
                               <div><label className="label">Linked book</label>{bookSelect(l.resource_id)}</div>
                               <div className="flex flex-wrap items-center gap-4">
                                 <label className="flex items-center gap-2 text-[0.9rem]"><input type="checkbox" name="is_preview" defaultChecked={l.is_preview} /> Free preview</label>
@@ -280,7 +280,7 @@ export default async function ManageCourse({ params, searchParams }: PageProps<"
                         {hidden()}<input type="hidden" name="module_id" value={m.id} />
                         <div><label className="label" htmlFor={`nt-${m.id}`}>Title</label><input className="field" id={`nt-${m.id}`} name="title" required minLength={2} maxLength={160} /></div>
                         <div><label className="label" htmlFor={`nb-${m.id}`}>Lesson text (plain text)</label><textarea className="field min-h-32" id={`nb-${m.id}`} name="body" maxLength={20000} /></div>
-                        <div><label className="label" htmlFor={`nv-${m.id}`}>Video link (optional)</label><input className="field" id={`nv-${m.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." /><p className="mt-1 text-[0.8rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
+                        <div><label className="label" htmlFor={`nv-${m.id}`}>Video link (optional)</label><input className="field" id={`nv-${m.id}`} name="video_url" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/watch?v=..." /><p className="mt-1 text-[0.84rem] text-ink-soft">YouTube, Vimeo or Bunny Stream, https only.</p></div>
                         <div><label className="label">Linked book</label>{bookSelect(null)}</div>
                         <label className="flex items-center gap-2 text-[0.9rem]"><input type="checkbox" name="is_preview" /> Free preview</label>
                         <button className="btn btn-primary" type="submit">Add lesson</button>

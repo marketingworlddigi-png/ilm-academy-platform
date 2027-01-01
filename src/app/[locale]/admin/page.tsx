@@ -55,7 +55,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold font-display text-lg text-ink ring-1 ring-white/20">{isAcademyMode() ? "AH" : "IA"}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-display text-[1.15rem] leading-tight">{isAcademyMode() ? "Al Hikma Main" : "Ilm Academy"}</span>
-            <span className="block truncate text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-gold">Owner area</span>
+            <span className="block truncate text-[0.84rem] font-semibold uppercase tracking-[0.14em] text-gold">Owner area</span>
           </span>
           <Link href={p("/")} className={ghostBtn}><Icon name="external" className="h-[1.1rem] w-[1.1rem]" /><span className="max-sm:sr-only">View the website</span></Link>
           <form action={signOut}>
@@ -66,7 +66,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-9 lg:py-12">
-        <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Welcome back</p>
+        <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Welcome back</p>
         <h1 className="mt-1 font-display text-[1.9rem] leading-[1.1] text-primary-dark sm:text-[2.4rem]">Where do you want to work?</h1>
         <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">
           Pick one. Inside either dashboard, <span className="font-semibold text-ink">Switch dashboard</span> in the side menu brings you back to this screen.
@@ -75,7 +75,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
         <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* Door one: the owner's own academy, drawn dark so it reads as the home of the website. */}
           <section aria-labelledby="door-academy" className="flex flex-col rounded-3xl bg-primary-dark p-6 text-white shadow-[0_18px_40px_-24px_rgba(8,50,63,0.7)] sm:p-8">
-            <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold">Your academy</p>
+            <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold">Your academy</p>
             <h2 id="door-academy" className="mt-1 font-display text-[1.7rem] leading-tight sm:text-[2rem]">{house.name}</h2>
             <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-white/75">
               Students, classes, fees, requests, courses and the pages of your public website.
@@ -84,7 +84,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
               {academyFigures.map((f) => (
                 <Link key={f.label} href={p(`/academy/${house.slug}${f.to}`)}
                   className={`rounded-2xl border p-3.5 transition-colors hover:bg-white/10 ${f.alert ? "border-gold/60 bg-gold/10" : "border-white/15 bg-white/[0.05]"}`}>
-                  <dt className="flex items-center gap-1.5 text-[0.78rem] font-semibold text-white/70"><Icon name={f.icon} className="h-4 w-4 text-gold" /> {f.label}</dt>
+                  <dt className="flex items-center gap-1.5 text-[0.84rem] font-semibold text-white/70"><Icon name={f.icon} className="h-4 w-4 text-gold" /> {f.label}</dt>
                   <dd className="mt-1.5 font-display text-[1.9rem] leading-none">{f.value.toLocaleString("en-PK")}</dd>
                 </Link>
               ))}
@@ -98,7 +98,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
 
           {/* Door two: the business around it, drawn light with a plain list of what sits inside. */}
           <section aria-labelledby="door-main" className="flex flex-col rounded-3xl border border-line bg-sheet p-6 sm:p-8">
-            <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Everything else</p>
+            <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Everything else</p>
             <h2 id="door-main" className="mt-1 font-display text-[1.7rem] leading-tight text-primary-dark sm:text-[2rem]">Main dashboard</h2>
             <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">
               The business around your academy: partner academies, their plans and billing, course review, the library and student payments.
@@ -125,7 +125,7 @@ export default async function AdminChooser({ params }: PageProps<"/[locale]/admi
           </section>
         </div>
 
-        <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-ink-soft"><span className="truncate">Signed in as {user.email}</span><Link href={p("/admin/security")} className="font-semibold text-brand underline">Sign-in security</Link></p>
+        <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.84rem] text-ink-soft"><span className="truncate">Signed in as {user.email}</span><Link href={p("/admin/security")} className="font-semibold text-brand underline">Sign-in security</Link></p>
       </main>
     </div>
   );

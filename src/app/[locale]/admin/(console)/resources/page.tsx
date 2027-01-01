@@ -117,11 +117,11 @@ export default async function ResourcesPage({ params, searchParams }: { params: 
                     {cover
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={cover} alt="" width={40} height={56} loading="lazy" className="h-14 w-10 shrink-0 rounded border border-line object-cover" />
-                      : <span aria-hidden className="flex h-14 w-10 shrink-0 items-center justify-center rounded border border-dashed border-line bg-paper-2 text-center text-[0.58rem] font-semibold uppercase leading-tight text-ink-soft">No cover</span>}
+                      : <span aria-hidden className="flex h-14 w-10 shrink-0 items-center justify-center rounded border border-dashed border-line bg-paper-2 text-center text-[0.84rem] font-semibold uppercase leading-tight text-ink-soft">No cover</span>}
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                       <div className="min-w-0 flex-1 max-sm:!basis-full">
                         <Link className="line-clamp-2 font-medium hover:underline" href={href(locale, `/admin/resources/${r.id}`)}>{r.title}</Link>
-                        <span className="text-[0.8rem] text-ink-soft">{KIND_LABEL[r.kind] ?? r.kind} · {TIER_LABEL[r.access_tier] ?? r.access_tier}{hasMainFile(r) ? (r.storage_path ? "" : " · web link") : " · no file yet"}</span>
+                        <span className="text-[0.84rem] text-ink-soft">{KIND_LABEL[r.kind] ?? r.kind} · {TIER_LABEL[r.access_tier] ?? r.access_tier}{hasMainFile(r) ? (r.storage_path ? "" : " · web link") : " · no file yet"}</span>
                       </div>
                       <Pill tone={st.tone}>{st.label}</Pill>
                     </div>

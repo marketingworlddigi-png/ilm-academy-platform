@@ -34,6 +34,8 @@ export type CourseStat = {
 export type StudentRow = {
   user_id: string; full_name: string | null; email: string | null; gender: string | null; country: string | null; phone: string | null;
   status: "pending" | "active" | "suspended" | "removed"; joined_at: string; course_count: number; lessons_done: number; last_active: string | null;
+  /** The student's roll number, for example AHQA-0042 (migration 71). Absent or null until that is run. */
+  roll_code?: string | null;
   /** Set for someone the academy added on a family's shared email address; `email` is then that family's address, not a login. */
   family?: { relation: string } | null;
 };

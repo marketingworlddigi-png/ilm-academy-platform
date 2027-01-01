@@ -34,14 +34,14 @@ export function StudentPicker({ students, name = "students", empty = "No student
               <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[0.92rem] hover:bg-paper-2">
                 <input type="checkbox" name={name} value={s.id} checked={ticked.has(s.id)} onChange={(e) => toggle(s.id, e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
                 <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                {s.note && <span className="text-[0.78rem] text-ink-soft">{s.note}</span>}
+                {s.note && <span className="text-[0.84rem] text-ink-soft">{s.note}</span>}
               </label>
             </li>
           );
         })}
         {shown.length === 0 && <li className="px-3 py-3 text-[0.9rem] text-ink-soft">Nobody matches that search.</li>}
       </ul>
-      <p className="mt-1.5 text-[0.8rem] text-ink-soft" aria-live="polite">{ticked.size} selected</p>
+      <p className="mt-1.5 text-[0.84rem] text-ink-soft" aria-live="polite">{ticked.size} selected</p>
     </div>
   );
 }

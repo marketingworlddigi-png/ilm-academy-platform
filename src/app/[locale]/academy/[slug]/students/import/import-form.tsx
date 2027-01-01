@@ -66,9 +66,9 @@ export function ImportForm({ locale, academyId, courses, batches }: { locale: st
               {state.joined + state.waiting === 0 ? "No students were added." : `Done. ${plural(state.joined + state.waiting, "student was", "students were")} added.`}
             </p>
             <dl className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Joined now</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{state.joined}</dd></div>
-              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Waiting to sign up</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{state.waiting}</dd></div>
-              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.78rem] font-semibold text-ink-soft">Skipped</dt><dd className={`font-display text-[1.6rem] leading-none ${state.skipped > 0 ? "text-danger" : "text-primary-dark"}`}>{state.skipped}</dd></div>
+              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Joined now</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{state.joined}</dd></div>
+              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Waiting to sign up</dt><dd className="font-display text-[1.6rem] leading-none text-primary-dark">{state.waiting}</dd></div>
+              <div className="rounded-xl bg-sheet p-3"><dt className="text-[0.84rem] font-semibold text-ink-soft">Skipped</dt><dd className={`font-display text-[1.6rem] leading-none ${state.skipped > 0 ? "text-danger" : "text-primary-dark"}`}>{state.skipped}</dd></div>
             </dl>
             {state.problems.length > 0 && (
               <div>

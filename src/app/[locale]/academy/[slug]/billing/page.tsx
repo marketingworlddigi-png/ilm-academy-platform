@@ -151,7 +151,7 @@ export default async function BillingPage({ params, searchParams }: PageProps<"/
                   <tbody className="divide-y divide-line">
                     {invoices.map((i) => (
                       <tr key={i.id}>
-                        <td className={TD}><span className="font-medium">{i.code}</span><span className="block text-[0.78rem] text-ink-soft">{i.plan_name} · {fmtDay(i.created_at)}</span></td>
+                        <td className={TD}><span className="font-medium">{i.code}</span><span className="block text-[0.84rem] text-ink-soft">{i.plan_name} · {fmtDay(i.created_at)}</span></td>
                         <td className={TD}>{fmtDay(i.period_start)} to {fmtDay(i.period_end)}</td>
                         <td className={TD}>{money(i.amount_paisa)}</td>
                         <td className={TD}><Pill tone={INVOICE_TONE[i.status]}>{INVOICE_LABEL[i.status]}</Pill></td>

@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Share your page", robots: { index: f
 function LinkRow({ label, url }: { label: string; url: string }) {
   return (
     <div>
-      <p className="text-[0.8rem] font-semibold text-ink-soft">{label}</p>
+      <p className="text-[0.84rem] font-semibold text-ink-soft">{label}</p>
       <p className="mt-1 break-all rounded-lg bg-paper-2 px-3 py-2 text-[0.88rem] font-medium" dir="ltr">{url}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <CopyButton text={url} label="Copy link" />
@@ -69,12 +69,12 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
           <Panel title="A message you can send" hint="Ready to paste into WhatsApp or Facebook.">
             <div className="space-y-5">
               <div>
-                <p className="text-[0.8rem] font-semibold text-ink-soft">English</p>
+                <p className="text-[0.84rem] font-semibold text-ink-soft">English</p>
                 <p className="mt-1 rounded-lg bg-paper-2 p-3 text-[0.92rem] leading-relaxed">{en}</p>
                 <div className="mt-2"><CopyButton text={en} label="Copy message" /></div>
               </div>
               {showUrdu && <div>
-                <p className="text-[0.8rem] font-semibold text-ink-soft">اردو</p>
+                <p className="text-[0.84rem] font-semibold text-ink-soft">اردو</p>
                 <p className="urdu mt-1 rounded-lg bg-paper-2 p-3 text-[1.05rem] leading-loose" dir="rtl" lang="ur">{ur}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <CopyButton text={ur} label="Copy message" />
@@ -85,7 +85,7 @@ export default async function SharePage({ params }: PageProps<"/[locale]/academy
           </Panel>
 
           <Panel title="Add a button to your own website" hint="Paste this where you want the button to appear. It uses your main colour.">
-            <textarea readOnly rows={4} className="field font-mono text-[0.8rem]" dir="ltr" value={snippet} aria-label="Button code" />
+            <textarea readOnly rows={4} className="field font-mono text-[0.84rem]" dir="ltr" value={snippet} aria-label="Button code" />
             <div className="mt-2"><CopyButton text={snippet} label="Copy code" /></div>
           </Panel>
         </div>

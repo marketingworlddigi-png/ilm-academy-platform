@@ -9,6 +9,7 @@ import { Badge, Card, EmptyState } from "@/components/ui";
 import { ReferralShare } from "@/components/referral-share";
 import { getMyAcademies } from "@/modules/academy-platform/student";
 import { getMyCredits, getMyReferralCode, getMyReferrals, getReferralProgram, referralLink, type MyCredit, type MyReferral } from "@/modules/academy-platform/referrals";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/referrals">): Promise<Metadata> {
@@ -43,17 +44,11 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
   const creditState: Record<MyCredit["state"], string> = { available: t("Ready to use"), used: t("Used"), expired: t("Expired") };
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("Refer a family")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Tell a family you know about the academy. When they start and pay their first fee, you both get a credit.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("Refer a family")} intro={t("Tell a family you know about the academy. When they start and pay their first fee, you both get a credit.")} />
 
-      <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+      <div className="space-y-10">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {open.length === 0 ? (
           <EmptyState title={t("Referrals are not open yet")}>{t("When your academy switches referrals on, your personal code appears here.")}</EmptyState>
@@ -131,6 +126,6 @@ export default async function ReferralsPage({ params }: PageProps<"/[locale]/lea
           );
         })}
       </div>
-    </main>
+    </Page>
   );
 }

@@ -75,7 +75,7 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
         <section aria-labelledby="house-title" className="mb-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-[#e8f4f6] to-sheet p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
-              <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your academy</p>
+              <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your academy</p>
               <h2 id="house-title" className="font-display text-[1.5rem] leading-tight text-primary-dark">{house.name}</h2>
               <p className="mt-1 text-[0.88rem] text-ink-soft">This is the academy the website is for. It has no plan or billing, and it is not counted in the figures below.</p>
             </div>
@@ -124,7 +124,7 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
                   <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                     <span className="min-w-0 flex-1 max-sm:!basis-full">
                       <Link href={p(`/admin/academies/${a.id}`)} className="block truncate font-medium hover:underline">{a.name}</Link>
-                      <span className="text-[0.8rem] text-ink-soft">{a.courses_published} live course{a.courses_published === 1 ? "" : "s"} · {a.enrollments.toLocaleString("en-PK")} enrolments</span>
+                      <span className="text-[0.84rem] text-ink-soft">{a.courses_published} live course{a.courses_published === 1 ? "" : "s"} · {a.enrollments.toLocaleString("en-PK")} enrolments</span>
                     </span>
                     <span className="text-[0.85rem] text-ink-soft">{a.students.toLocaleString("en-PK")} students</span>
                     {a.plan_name && <Pill tone="neutral">{a.plan_name}</Pill>}
@@ -146,7 +146,7 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
                     <Link href={p(`/admin/academies/${a.id}`)} className={`${rowCls} items-start`}>
                       <span className="min-w-0">
                         <span className="block truncate text-[0.92rem] font-medium">{a.name}</span>
-                        <span className="block text-[0.8rem] text-ink-soft">{billingLine(a)}</span>
+                        <span className="block text-[0.84rem] text-ink-soft">{billingLine(a)}</span>
                       </span>
                       {a.billing_state && <Pill tone={BILLING_TONE[a.billing_state]}>{BILLING_LABEL[a.billing_state]}</Pill>}
                     </Link>

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui";
 import { ReportCardSheet } from "@/components/report-card-sheet";
 import { getMyCards } from "@/modules/academy-platform/reports";
 import { getMyAcademies } from "@/modules/academy-platform/student";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/report-cards">): Promise<Metadata> {
@@ -30,17 +31,11 @@ export default async function MyReportCardsPage({ params }: PageProps<"/[locale]
   const several = academies.length > 1;
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("My report cards")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Your results for each term, with your attendance and your teacher's remarks.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("My report cards")} intro={t("Your results for each term, with your attendance and your teacher's remarks.")} />
 
-      <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+      <div className="space-y-10">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
 
         {shown.length === 0 ? (
           <EmptyState title={t("No report cards yet")}>{t("When your academy publishes the results of a term, your report card appears here.")}</EmptyState>
@@ -60,6 +55,6 @@ export default async function MyReportCardsPage({ params }: PageProps<"/[locale]
           ))
         )}
       </div>
-    </main>
+    </Page>
   );
 }

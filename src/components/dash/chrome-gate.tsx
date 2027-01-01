@@ -13,6 +13,8 @@ export function chromeHidden(pathname: string): boolean {
   const seg = isLocale(all[0] ?? "") ? all.slice(1) : all;
   const area = seg[0];
   if (area === "admin" || area === "a" || area === "receipt" || area === "print" || area === "certificates") return true;
+  // The student's area and the teacher's classes bring their own side menu.
+  if (area === "learn" || area === "my-classes") return true;
   return area === "academy" && seg.length >= 2 && seg[1] !== "register";
 }
 

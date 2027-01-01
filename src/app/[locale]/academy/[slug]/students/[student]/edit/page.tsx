@@ -45,6 +45,7 @@ export default async function EditStudentPage({ params, searchParams }: PageProp
           <p className="mb-4 flex flex-wrap items-center gap-2 text-[0.9rem]">
             <Pill tone={s.status === "active" ? "ok" : s.status === "pending" ? "gold" : "neutral"}>{STUDENT_STATUS_LABEL[s.status] ?? s.status}</Pill>
             {s.family && <Pill tone="gold">{familyBadge(s.family.relation)}</Pill>}
+            {s.roll_code && <Pill tone="info">Roll no. {s.roll_code}</Pill>}
           </p>
 
           <form action={updateStudentDetails} className="space-y-4">

@@ -39,7 +39,7 @@ export function BrandPreview({ name, tagline, logoUrl, coverUrl, brand, accent }
             <input id="brand_color" name="brand_color" type="color" value={b} onChange={(e) => setB(e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg border border-line bg-sheet p-1" />
             <code className="rounded bg-paper-2 px-2 py-1 text-[0.85rem]" dir="ltr">{b}</code>
           </div>
-          <p className="mt-1 text-[0.8rem] text-ink-soft">Used for your header, buttons and links.</p>
+          <p className="mt-1 text-[0.84rem] text-ink-soft">Used for your header, buttons and links.</p>
           {ratio < 4.5 && <p role="status" className="mt-1.5 text-[0.82rem] text-gold-deep">White writing is hard to read on this colour. Choose a darker one.</p>}
         </div>
         <div>
@@ -48,7 +48,7 @@ export function BrandPreview({ name, tagline, logoUrl, coverUrl, brand, accent }
             <input id="accent_color" name="accent_color" type="color" value={a} onChange={(e) => setA(e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg border border-line bg-sheet p-1" />
             <code className="rounded bg-paper-2 px-2 py-1 text-[0.85rem]" dir="ltr">{a}</code>
           </div>
-          <p className="mt-1 text-[0.8rem] text-ink-soft">Used for small highlights and badges.</p>
+          <p className="mt-1 text-[0.84rem] text-ink-soft">Used for small highlights and badges.</p>
         </div>
         <button type="button" className="text-[0.85rem] font-semibold text-primary underline-offset-2 hover:underline" onClick={() => { setB(DEFAULT_BRAND); setA(DEFAULT_ACCENT); }}>
           Use the standard colours
@@ -67,7 +67,7 @@ export function BrandPreview({ name, tagline, logoUrl, coverUrl, brand, accent }
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="rounded-lg px-4 py-2 text-[0.88rem] font-semibold text-white" style={{ background: b }}>Apply now</span>
             <span className="rounded-lg border px-4 py-2 text-[0.88rem] font-semibold" style={{ borderColor: b, color: b }}>View courses</span>
-            <span className="rounded-full px-3 py-1 text-[0.76rem] font-bold" style={{ background: a, color: accentInk }}>New batch</span>
+            <span className="rounded-full px-3 py-1 text-[0.84rem] font-bold" style={{ background: a, color: accentInk }}>New batch</span>
           </div>
         </div>
       </figure>

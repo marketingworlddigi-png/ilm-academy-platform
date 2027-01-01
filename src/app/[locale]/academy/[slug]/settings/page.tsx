@@ -54,7 +54,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
             <div>
               <label className="label" htmlFor="description">About your academy</label>
               <textarea className="field" id="description" name="description" rows={6} maxLength={2000} defaultValue={academy.description ?? ""} />
-              <p className="mt-1 text-xs text-ink-soft">Who you are, what you teach and who your teachers are. Up to 2000 characters. It appears on your public page.</p>
+              <p className="mt-1 text-[0.85rem] text-ink-soft">Who you are, what you teach and who your teachers are. Up to 2000 characters. It appears on your public page.</p>
             </div>
             <button className="btn btn-primary" type="submit">Save details</button>
           </form>

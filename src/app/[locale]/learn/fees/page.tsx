@@ -19,6 +19,7 @@ import { getMyCredits } from "@/modules/academy-platform/referrals";
 import { getMyIntentHints, getOnlineStatus } from "@/modules/payments/online";
 import { redeemCoupon, submitFeePayment, useReferralCredit } from "../../student-fee-actions";
 import { startOnlinePayment } from "../../student-online-pay-actions";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/fees">): Promise<Metadata> {
@@ -78,17 +79,11 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
   const overdue = books.reduce((s, b) => s + b.fees.filter((f) => f.state === "overdue").length, 0);
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("My fees")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("What you owe your academy, what you have paid, and your receipts.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("My fees")} intro={t("What you owe your academy, what you have paid, and your receipts.")} />
 
-      <div className="mx-auto max-w-4xl space-y-8 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+      <div className="space-y-8">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {books.length === 0 ? (
@@ -247,6 +242,6 @@ export default async function MyFeesPage({ params, searchParams }: PageProps<"/[
           </>
         )}
       </div>
-    </main>
+    </Page>
   );
 }

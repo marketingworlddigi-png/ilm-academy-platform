@@ -60,7 +60,7 @@ export default async function LevelDetail({ params, searchParams }: PageProps<"/
                     <input type="checkbox" name="subject_id" value={s.id} defaultChecked={linked.has(s.id)} />
                     <span>{s.name_en}</span>
                     {s.name_ur && <span className="text-ink-soft" dir="rtl">{s.name_ur}</span>}
-                    {s.status !== "published" && <span className="ms-auto text-xs text-ink-soft">{s.status}</span>}
+                    {s.status !== "published" && <span className="ms-auto text-[0.85rem] text-ink-soft">{s.status}</span>}
                   </label>
                 </li>
               ))}

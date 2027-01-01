@@ -4,13 +4,16 @@ import { routePath } from "@/lib/i18n/config";
 import { NOT_FOUND_OR_DENIED } from "@/modules/catalog/errors";
 import { idSchema } from "@/modules/catalog/schemas";
 import { isMissingMigration, platformErrorMessage } from "@/modules/academy-platform/errors";
+import { parseOneToOne, whenText } from "@/modules/academy-platform/one-to-one";
 import { parseTarget } from "@/modules/academy-platform/placements";
+import { WEEKDAYS } from "@/modules/academy-platform/format";
 import { academyCtx } from "./academy-ctx";
-import { finish } from "./admin/action-utils";
+import { finish, raw } from "./admin/action-utils";
 
 // Putting a student in a course and a batch from the student's own page. The database does the real checking and the permission test
 // (the students scope to enrol, the classes scope to use a batch); this reads the form and brings the result back.
 
+const NEEDS_72 = "One-to-one classes need a database update (migration 72) that has not been run yet. Ask the platform team to run it.";
 const NEEDS_UPDATE = "This part of the dashboard needs a database update (migration 66) that has not been run yet. Ask the platform team to run it.";
 
 async function studentCtx(fd: FormData) {
@@ -48,4 +51,23 @@ export async function takeOutOfBatch(fd: FormData) {
   if (error) return finish(c.l, c.back, "error", platformErrorMessage(error));
   refresh(c);
   return finish(c.l, c.back, "notice", "Taken out of the batch. They are still enrolled in the course.");
+}
+
+/**
+ * Set up a one-to-one class for the student in one step: their own teacher, days and time. The database makes the class (a batch of
+ * one), enrols the student, takes them out of a group of the same course and lays out the weekly timetable, or does none of it.
+ * Times typed here are Pakistan time, like every other timetable form.
+ */
+export async function setupOneToOne(fd: FormData) {
+  const c = await studentCtx(fd);
+  const read = parseOneToOne(raw(fd), fd.getAll("weekdays"));
+  if (!read.ok) return finish(c.l, c.back, "error", read.message);
+  const d = read.data;
+  const { error } = await c.supabase.rpc("setup_one_to_one", {
+    p_academy: c.academyId, p_student: c.student, p_course: d.course_id, p_teacher: d.teacher_id, p_weekdays: d.weekdays,
+    p_start_time: d.start_time, p_join_url: d.join_url, p_minutes: d.minutes, p_from: d.from, p_weeks: d.weeks, p_timezone: "Asia/Karachi",
+  });
+  if (error) return finish(c.l, c.back, "error", isMissingMigration(error) ? NEEDS_72 : platformErrorMessage(error));
+  refresh(c);
+  return finish(c.l, c.back, "notice", `One-to-one class set up: ${whenText(d.weekdays, d.start_time, WEEKDAYS)} for ${d.weeks} week${d.weeks === 1 ? "" : "s"}. The student and the teacher can see it on their dashboards.`);
 }

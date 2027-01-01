@@ -37,7 +37,7 @@ export default async function MyAcademiesPage({ params, searchParams }: PageProp
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <Link className="font-semibold text-brand underline" href={href(locale, `/academy/${a.slug}`)}>{a.name}</Link>
-                <p className="text-xs text-ink-soft">{roleOf.get(a.id) === "academy_owner" ? "Super admin" : "Administrator"}</p>
+                <p className="text-[0.85rem] text-ink-soft">{roleOf.get(a.id) === "academy_owner" ? "Super admin" : "Administrator"}</p>
               </div>
               <span className="rounded-full border border-line px-3 py-1 text-sm">{ACADEMY_STATUS_LABEL[a.status] ?? a.status}</span>
             </li>

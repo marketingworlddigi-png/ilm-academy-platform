@@ -25,6 +25,11 @@ export type TimetableLabels = {
   /** Teachers: the button before and during the class, and the one after it. */
   start?: string;
   attendance?: string;
+  /** The tag on the first class still to come ("Next class"). Only drawn when given. */
+  next?: string;
+  /** The button that unfolds the days beyond `initialDays`; contains {n}, the number of classes folded away ("Show later classes ({n})"). */
+  showLater?: string;
+  showFewer?: string;
 };
 
 const subscribe = () => () => {};
@@ -52,14 +57,25 @@ function useClock(serverNow: number): number {
  * link. The button of a class works from 10 minutes before the start, for students and teachers alike; before that it is greyed out and
  * says when it opens. A student's button stops when the class ends; a teacher's Start turns into Take attendance once the class is over.
  */
-export function ClassTimetable({ rows, tag, several, now: serverNow, labels, role = "student", joinBase }: {
+export function ClassTimetable({ rows, tag, several, now: serverNow, labels, role = "student", joinBase, initialDays, flat = false }: {
   rows: TimetableRow[]; tag: string; several: boolean; now: number; labels: TimetableLabels; role?: "student" | "teacher"; joinBase: string;
+  /** Show only this many days at first, with a button for the rest. Everything shows when left out. */
+  initialDays?: number;
+  /** Draw the days inside a panel that already has its own frame: no second box, just a hairline list. */
+  flat?: boolean;
 }) {
   const device = useSyncExternalStore(subscribe, deviceZone, beforeHydration);
   const now = useClock(serverNow);
   const zone = device ?? ACADEMY_ZONE;
+  const [expanded, setExpanded] = useState(false);
   const groups = groupByDay(rows, zone, now);
   const [before, after] = labels.yourZone.split("{zone}");
+  const fold = initialDays !== undefined && !expanded && groups.length > initialDays;
+  const shown = fold ? groups.slice(0, initialDays) : groups;
+  const folded = fold ? groups.slice(initialDays).reduce((n, g) => n + g.items.length, 0) : 0;
+  // The first class that has not finished is the one to get ready for.
+  const nextId = labels.next ? rows.find((r) => now < new Date(r.ends_at).getTime())?.id : undefined;
+  const Frame = flat ? "div" : Card;
 
   return (
     <>
@@ -67,12 +83,12 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
         {device ? <>{before}<bdi dir="ltr">{zoneLabel(device)}</bdi>{after ?? ""}</> : labels.pakistan}
       </p>
       <div className="mt-4 space-y-6">
-        {groups.map((g) => (
+        {shown.map((g) => (
           <div key={g.key}>
             <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-ink-soft">
               {g.when === "today" ? labels.today : g.when === "tomorrow" ? labels.tomorrow : dayLabelIn(tag, zone, g.items[0].starts_at)}
             </h3>
-            <Card className="overflow-hidden">
+            <Frame className={flat ? "overflow-hidden rounded-xl border border-line" : "overflow-hidden"}>
               <ul className="divide-y divide-line">
                 {g.items.map((c) => {
                   const live = new Date(c.starts_at).getTime() <= now && now < new Date(c.ends_at).getTime();
@@ -99,12 +115,15 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
                     action = <a className="btn btn-primary" href={href} target="_blank" rel="noopener noreferrer">{labels.join}</a>;
                   }
                   return (
-                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-4 sm:p-5">
+                    <li key={c.id} className={`flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-4 sm:p-5 ${c.id === nextId ? "bg-[#f1f7f3]" : ""}`}>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-primary" dir="ltr">{timeIn(tag, zone, c.starts_at)} &ndash; {timeIn(tag, zone, c.ends_at)}</p>
-                        <p className="mt-0.5 font-semibold"><bdi>{c.title}</bdi></p>
-                        <p className="text-sm text-ink-soft"><bdi>{c.batch_name}</bdi>{several ? <> &middot; <bdi>{c.academy_name}</bdi></> : null}</p>
-                        {c.note && <p className="mt-1 text-sm text-ink-soft"><bdi>{c.note}</bdi></p>}
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] font-semibold text-primary" dir="ltr">
+                          <span>{timeIn(tag, zone, c.starts_at)} &ndash; {timeIn(tag, zone, c.ends_at)}</span>
+                          {c.id === nextId && <Badge tone="gold">{labels.next}</Badge>}
+                        </p>
+                        <p className="mt-0.5 text-[1.05rem] font-semibold"><bdi>{c.title}</bdi></p>
+                        <p className="text-[0.92rem] text-ink-soft"><bdi>{c.batch_name}</bdi>{several ? <> &middot; <bdi>{c.academy_name}</bdi></> : null}</p>
+                        {c.note && <p className="mt-1 text-[0.92rem] text-ink-soft"><bdi>{c.note}</bdi></p>}
                       </div>
                       <div className="flex items-center gap-3">
                         {live && <Badge tone="green">{labels.live}</Badge>}
@@ -114,9 +133,14 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
                   );
                 })}
               </ul>
-            </Card>
+            </Frame>
           </div>
         ))}
+        {(fold || (expanded && initialDays !== undefined && groups.length > initialDays)) && labels.showLater && (
+          <button type="button" className="btn btn-ghost w-full" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+            {expanded ? (labels.showFewer ?? "Show fewer") : labels.showLater.replace("{n}", String(folded))}
+          </button>
+        )}
       </div>
     </>
   );

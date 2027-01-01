@@ -26,9 +26,9 @@ const WAITING_SHOWN = 200;
 // Someone the academy has added who has no account yet (migration 36). They join by themselves the first time they sign in with the address.
 type Waiting = { id: string; email: string; full_name: string | null; phone: string | null; gender: string | null; course_id: string | null; created_at: string };
 
-function matches(s: { full_name: string | null; email: string | null; phone: string | null }, q: string) {
+function matches(s: { full_name: string | null; email: string | null; phone: string | null; roll_code?: string | null }, q: string) {
   if (!q) return true;
-  const hay = `${s.full_name ?? ""} ${s.email ?? ""} ${s.phone ?? ""}`.toLowerCase();
+  const hay = `${s.full_name ?? ""} ${s.email ?? ""} ${s.phone ?? ""} ${s.roll_code ?? ""}`.toLowerCase();
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 }
 
@@ -146,19 +146,19 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
           <label className="sr-only" htmlFor="student-search">Search students</label>
           <span className="relative flex-1">
             <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input id="student-search" name="q" defaultValue={q} placeholder="Name, email or phone" className="field !ps-9" maxLength={80} />
+            <input id="student-search" name="q" defaultValue={q} placeholder="Name, roll no., email or phone" className="field !ps-9" maxLength={80} />
           </span>
           <button className="btn btn-primary" type="submit">Search</button>
         </form>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className="hidden grid-cols-[minmax(0,2.1fr)_minmax(0,1.7fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_5.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
+        <div className="hidden grid-cols-[minmax(0,2.1fr)_minmax(0,1.7fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_5.5rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
           <span>Student</span><span>Course, batch and teacher</span><span>Lessons done</span><span>Last active</span><span className="text-end">Actions</span>
         </div>
         {rows.length + waitingRows.length === 0 ? (
           <div className="p-5"><Empty icon="users" title={q ? "No student matches that search" : "No students yet"}>
-            {q ? <>Try a different name, email or phone. <Link className="font-semibold text-primary underline" href={listHref(filter, "")}>Clear search</Link></> : "Share your page link. Students who join appear here with their progress."}
+            {q ? <>Try a different name, roll number, email or phone. <Link className="font-semibold text-primary underline" href={listHref(filter, "")}>Clear search</Link></> : "Share your page link. Students who join appear here with their progress."}
           </Empty></div>
         ) : (
           <ul className="divide-y divide-line">
@@ -175,7 +175,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
                         {s.family && <Pill tone="gold">{familyBadge(s.family.relation)}</Pill>}
                         {s.gender && <Pill tone="info">{s.gender === "male" ? "Brother" : "Sister"}</Pill>}
                       </span>
-                      <span className="block truncate text-[0.82rem] text-ink-soft">{s.email ?? "No email"} · Joined {fmtDay(s.joined_at)}</span>
+                      <span className="block truncate text-[0.82rem] text-ink-soft">{s.roll_code && <><span className="font-semibold text-ink">{s.roll_code}</span> · </>}{s.email ?? "No email"} · Joined {fmtDay(s.joined_at)}</span>
                     </span>
                   </div>
                   {classesCell(s.user_id, s.course_count)}

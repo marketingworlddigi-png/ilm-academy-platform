@@ -365,7 +365,7 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
       >
         {shown
           ? <img src={shown} alt={pending ? `New ${noun}` : `Current ${noun}`} className="absolute inset-0 h-full w-full object-cover" />
-          : <span className="px-3 text-center text-[0.8rem] text-ink-soft"><Icon name="image" className="mx-auto mb-1 h-6 w-6" />{remove ? `The ${noun} will be removed` : `No ${noun} yet. Drop a picture here.`}</span>}
+          : <span className="px-3 text-center text-[0.84rem] text-ink-soft"><Icon name="image" className="mx-auto mb-1 h-6 w-6" />{remove ? `The ${noun} will be removed` : `No ${noun} yet. Drop a picture here.`}</span>}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -376,7 +376,7 @@ export function ImageCropField({ kind, label, noun, shapes, currentUrl, hint, on
         {pending && <button type="button" className={smallBtn} onClick={discard}>Undo the new picture</button>}
       </div>
 
-      <p className="mt-2 text-[0.8rem] text-ink-soft">{hint}</p>
+      <p className="mt-2 text-[0.84rem] text-ink-soft">{hint}</p>
       <p role="status" aria-live="polite" className={`mt-1.5 min-h-[1.1rem] text-[0.84rem] ${status?.tone === "error" ? "text-danger" : "text-primary-dark"}`}>
         {status?.text ?? (pending ? `New ${noun} ready: ${pending.text}. It is saved when you press Save branding.` : "")}
       </p>

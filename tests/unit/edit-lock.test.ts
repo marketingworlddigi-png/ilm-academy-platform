@@ -14,7 +14,7 @@ import { BatchForm } from "@/app/[locale]/academy/[slug]/classes/batch-form";
 const saved: BatchRow = {
   id: "11111111-1111-4111-8111-111111111111", academy_id: "22222222-2222-4222-8222-222222222222", course_id: null, name: "Evening Batch", description: null,
   teacher_id: null, join_url: "https://meet.example.com/abc", starts_on: null, ends_on: null, capacity: 6, status: "running", created_at: "2027-01-01T00:00:00Z",
-  students: 2, next_class: null, course_title: null, teacher_name: null, auto_fill: false,
+  students: 2, next_class: null, course_title: null, teacher_name: null, auto_fill: false, kind: "group",
 };
 const render = (batch?: BatchRow) =>
   renderToStaticMarkup(createElement(BatchForm, { locale: "en-pk", academyId: "22222222-2222-4222-8222-222222222222", courses: [], teachers: [], batch }));

@@ -13,6 +13,7 @@ import { clock } from "@/modules/academy-platform/recitation-labels";
 import { QUALITY_BADGE, QUALITY_MSG, type HifzQuality } from "@/modules/academy-platform/hifz-labels";
 import { getMyAcademies } from "@/modules/academy-platform/student";
 import { deleteMyRecitation, submitRecitation } from "../../student-recitation-actions";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/recitations">): Promise<Metadata> {
@@ -60,17 +61,11 @@ export default async function MyRecitationsPage({ params, searchParams }: PagePr
   const labels = labelsFor(t);
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("My recitations")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Record yourself reciting and send it to your teacher. Your teacher listens and replies with feedback.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("My recitations")} intro={t("Record yourself reciting and send it to your teacher. Your teacher listens and replies with feedback.")} />
 
-      <div className="mx-auto max-w-4xl space-y-10 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
+      <div className="space-y-10">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link></p>
         <Flash error={error} notice={notice} t={t} />
 
         {academies.length === 0 ? (
@@ -140,6 +135,6 @@ export default async function MyRecitationsPage({ params, searchParams }: PagePr
           ))
         )}
       </div>
-    </main>
+    </Page>
   );
 }

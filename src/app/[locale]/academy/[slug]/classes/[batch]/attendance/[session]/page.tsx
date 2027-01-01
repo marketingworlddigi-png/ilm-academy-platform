@@ -24,7 +24,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   const batch = await getBatch(academy.id, batchId);
   const session = batch ? await getSession(batch.id, sessionId) : null;
   if (!batch || !session) notFound();
-  const sheet = await getSheet(session.id);
+  const sheet = await getSheet(session.id, batch.id);
   const back = href(locale, `/academy/${academy.slug}/classes/${batch.id}`);
   const opensAt = new Date(new Date(session.starts_at).getTime() - 3600_000);
   const tooEarly = opensAt.getTime() > currentTime();
@@ -49,7 +49,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
                 <li key={r.student_id} className="px-4 py-3 sm:px-5">
                   <input type="hidden" name="student_id" value={r.student_id} />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="min-w-0 flex-1 basis-40 truncate font-medium">{r.full_name}</span>
+                    <span className="min-w-0 flex-1 basis-40 truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}{r.full_name}</span>
                     <fieldset className="flex flex-wrap gap-1.5">
                       <legend className="sr-only">Attendance for {r.full_name}</legend>
                       {OPTIONS.map((o) => (

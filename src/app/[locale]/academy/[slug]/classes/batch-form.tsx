@@ -12,6 +12,8 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
   autoFill?: boolean;
 }) {
   const id = batch ? `b-${batch.id}` : "b-new";
+  // A one-to-one class is a class of one student: its limit is always 1 and it never fills itself, so neither is asked.
+  const solo = batch?.kind === "one_to_one";
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} /><input type="hidden" name="academy_id" value={academyId} />
@@ -43,7 +45,7 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
       <div>
         <label className="label" htmlFor={`${id}-url`}>Live class link <span className="font-normal text-ink-soft">(Zoom, Google Meet, Jitsi)</span></label>
         <input className="field" id={`${id}-url`} name="join_url" type="url" maxLength={500} defaultValue={batch?.join_url ?? ""} placeholder="https://meet.google.com/..." dir="ltr" />
-        <p className="mt-1 text-[0.8rem] text-ink-soft">Students in this batch see a Join button for each class. We do not host video.</p>
+        <p className="mt-1 text-[0.84rem] text-ink-soft">Students in this batch see a Join button for each class. We do not host video.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -55,11 +57,17 @@ export function BatchForm({ locale, academyId, courses, teachers, batch, autoFil
           <input className="field" id={`${id}-end`} name="ends_on" type="date" defaultValue={batch?.ends_on ?? ""} />
         </div>
       </div>
-      <div>
-        <label className="label" htmlFor={`${id}-cap`}>Most students</label>
-        <input className="field" id={`${id}-cap`} name="capacity" type="number" min={1} max={1000} defaultValue={batch?.capacity ?? ""} placeholder="No limit" />
-      </div>
-      {autoFill && (
+      {solo ? (
+        <p className="rounded-xl border border-line bg-paper-2 px-3.5 py-2.5 text-[0.9rem] text-ink-soft">
+          This is a one-to-one class: one student, so there is no limit to set and it never fills itself.
+        </p>
+      ) : (
+        <div>
+          <label className="label" htmlFor={`${id}-cap`}>Most students</label>
+          <input className="field" id={`${id}-cap`} name="capacity" type="number" min={1} max={1000} defaultValue={batch?.capacity ?? ""} placeholder="No limit" />
+        </div>
+      )}
+      {autoFill && !solo && (
         <div className="rounded-xl border border-line bg-paper-2 p-3.5">
           <label className="flex items-start gap-3" htmlFor={`${id}-auto`}>
             <input id={`${id}-auto`} name="auto_fill" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)]" defaultChecked={batch?.auto_fill ?? false} />

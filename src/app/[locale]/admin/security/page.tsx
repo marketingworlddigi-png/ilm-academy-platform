@@ -33,7 +33,7 @@ export default async function SecurityPage({ params, searchParams }: PageProps<"
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your account</p>
+        <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Your account</p>
         <h1 className="mt-1 font-display text-[1.9rem] leading-[1.1] text-primary-dark sm:text-[2.3rem]">Sign-in security</h1>
         <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">
           Two-step sign-in asks for a six-digit code from an app on your phone each time you sign in, as well as your password. It is optional.

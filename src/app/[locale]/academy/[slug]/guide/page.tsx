@@ -26,7 +26,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/academy
         <nav aria-label="Jump to an option" className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {GUIDE_GROUPS.map((g) => (
             <div key={g}>
-              <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{g}</p>
+              <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{g}</p>
               <ul className="mt-1.5 space-y-1">
                 {GUIDE_TOPICS.filter((t) => t.group === g).map((t) => (
                   <li key={t.id}><a href={`#${t.id}`} className="text-[0.92rem] font-medium text-primary-dark underline-offset-4 hover:underline">{t.title}</a></li>
@@ -46,7 +46,7 @@ export default async function GuidePage({ params }: PageProps<"/[locale]/academy
                 <section key={t.id} id={t.id} className="scroll-mt-20">
                   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                     <div className="min-w-0 max-w-2xl">
-                      <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{t.where}</p>
+                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{t.where}</p>
                       <h3 className="font-display text-[1.4rem] leading-tight text-primary-dark">{t.title}</h3>
                       <p className="mt-1 text-[0.94rem] leading-relaxed text-ink-soft">{t.what}</p>
                     </div>

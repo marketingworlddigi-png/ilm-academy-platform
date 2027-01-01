@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { loginUrl } from "@/lib/auth/return-path";
 import { Flash, flashFrom } from "@/components/admin/ui";
 import { Card, EmptyState } from "@/components/ui";
+import { Page, PageHead } from "@/components/dash/ui";
 import { LocalWhen } from "@/components/local-when";
 import { ATTENDANCE_LABEL, getJoined, getSheet, type AttendanceStatus } from "@/modules/academy-platform/classroom";
 import { currentTime, fmtDateTime } from "@/modules/academy-platform/format";
@@ -34,25 +35,22 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
   const tag = intlTag(locale);
   const back = href(locale, "/my-classes");
   const open = attendanceOpen(session, currentTime());
-  const sheet = open && session.status !== "cancelled" ? await getSheet(session.id) : null;
+  const sheet = open && session.status !== "cancelled" ? await getSheet(session.id, mine.batch.id) : null;
   // Who clicked Join (migration 68). A hint only: it never picks a status for anyone.
   const joined = sheet && sheet.length > 0 ? await getJoined(session.id) : new Set<string>();
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold"><bdi>{mine.batch.name}</bdi></p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">Attendance</h1>
-          <p className="mt-2 max-w-2xl text-white/75">
-            <bdi>{session.title}</bdi> &middot; <LocalWhen iso={session.starts_at} tag={tag} />
-            {session.status === "held" ? " · attendance already taken, you can correct it" : ""}
-          </p>
-        </div>
-      </section>
+    <Page narrow>
+      <PageHead
+        kicker={mine.batch.name} title="Attendance"
+        intro={<>
+          <bdi>{session.title}</bdi> &middot; <LocalWhen iso={session.starts_at} tag={tag} />
+          {session.status === "held" ? " · attendance already taken, you can correct it" : ""}
+        </>}
+      />
 
-      <div className="mx-auto max-w-4xl space-y-6 px-5 py-8 sm:py-10">
-        <p className="text-sm"><Link className="text-ink-soft underline" href={back}>Back to my classes</Link></p>
+      <div className="space-y-6">
+        <p className="text-[0.95rem]"><Link className="text-ink-soft underline" href={back}>Back to my classes</Link></p>
         <Flash error={error} notice={notice} />
 
         {session.status === "cancelled" ? (
@@ -75,9 +73,9 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
                     <input type="hidden" name="student_id" value={r.student_id} />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <span className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate font-medium"><bdi>{r.full_name}</bdi></span>
+                        <span className="truncate font-medium">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}<bdi>{r.full_name}</bdi></span>
                         {joined.has(r.student_id) ? (
-                          <span className="rounded-full bg-[#e1f2e8] px-2 py-0.5 text-[0.72rem] font-bold uppercase tracking-wide text-[#14623a]" title="This student clicked Join for this class">Joined</span>
+                          <span className="rounded-full bg-[#e1f2e8] px-2 py-0.5 text-[0.84rem] font-bold uppercase tracking-wide text-[#14623a]" title="This student clicked Join for this class">Joined</span>
                         ) : null}
                       </span>
                       <fieldset className="flex flex-wrap gap-1.5">
@@ -109,6 +107,6 @@ export default async function TeacherAttendancePage({ params, searchParams }: Pa
           </Card>
         )}
       </div>
-    </main>
+    </Page>
   );
 }

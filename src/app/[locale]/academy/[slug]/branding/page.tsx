@@ -59,7 +59,7 @@ export default async function BrandingPage({ params, searchParams }: PageProps<"
             <div>
               <label className="label" htmlFor="welcome_message">Welcome message</label>
               <textarea className="field" id="welcome_message" name="welcome_message" rows={4} maxLength={600} defaultValue={academy.welcome_message ?? ""} />
-              <p className="mt-1 text-xs text-ink-soft">Shown at the top of your page, and to new students. Up to 600 characters.</p>
+              <p className="mt-1 text-[0.85rem] text-ink-soft">Shown at the top of your page, and to new students. Up to 600 characters.</p>
             </div>
           </div>
         </Panel>

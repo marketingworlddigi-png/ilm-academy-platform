@@ -143,7 +143,7 @@ export default async function ParentsPage({ params, searchParams }: PageProps<"/
                 </select>
               </div>
               <button className="btn btn-primary" type="submit" disabled={!allowed}>Make a code</button>
-              {!allowed && <p className="text-[0.8rem] text-ink-soft">Not available on your current plan.</p>}
+              {!allowed && <p className="text-[0.84rem] text-ink-soft">Not available on your current plan.</p>}
             </form>
           )}
         </Panel>

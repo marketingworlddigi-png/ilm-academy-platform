@@ -93,7 +93,7 @@ export default async function StudentsAdmin({ params, searchParams }: PageProps<
       {rows.length > 0 && (
         <div className="mt-6 overflow-x-auto rounded-xl border border-line">
           <table className={`w-full ${background ? "min-w-[48rem]" : "min-w-[40rem]"} text-start text-sm`}>
-            <thead className="bg-paper-2 text-xs uppercase tracking-wider text-ink-soft">
+            <thead className="bg-paper-2 text-[0.85rem] uppercase tracking-wider text-ink-soft">
               <tr>{["Name", "Gender", "Country", "Study stage", ...(background ? ["Background"] : []), "Joined"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -115,7 +115,7 @@ export default async function StudentsAdmin({ params, searchParams }: PageProps<
                             </summary>
                             <dl className="mt-2 min-w-[15rem] space-y-1.5 text-[0.82rem]">
                               {facts.map(([q, a]) => (
-                                <div key={q}><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-ink-soft">{q}</dt><dd dir="auto">{a}</dd></div>
+                                <div key={q}><dt className="text-[0.84rem] font-semibold uppercase tracking-wider text-ink-soft">{q}</dt><dd dir="auto">{a}</dd></div>
                               ))}
                             </dl>
                           </details>

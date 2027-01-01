@@ -19,21 +19,21 @@ const PILL: Record<Tone, string> = {
 };
 
 export function Pill({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.76rem] font-semibold leading-5 ${PILL[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold leading-5 ${PILL[tone]}`}>{children}</span>;
 }
 
 /** The main element of a dashboard page. */
 export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
-  return <main className={`mx-auto w-full px-4 py-6 sm:px-6 lg:px-9 lg:py-10 ${narrow ? "max-w-3xl" : "max-w-6xl"}`}>{children}</main>;
+  return <main className={`mx-auto w-full px-4 py-6 sm:px-6 lg:px-9 lg:py-10 ${narrow ? "max-w-4xl" : "max-w-[88rem]"}`}>{children}</main>;
 }
 
 export function PageHead({ kicker, title, intro, actions }: { kicker?: string; title: string; intro?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 lg:mb-8">
-      <div className="min-w-0 max-w-2xl">
-        {kicker && <p className="text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{kicker}</p>}
-        <h1 className="font-display text-[1.9rem] leading-[1.1] text-primary-dark sm:text-[2.3rem]">{title}</h1>
-        {intro && <div className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">{intro}</div>}
+      <div className="min-w-0 max-w-3xl">
+        {kicker && <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{kicker}</p>}
+        <h1 className="font-display text-[2.05rem] leading-[1.1] text-primary-dark sm:text-[2.6rem]">{title}</h1>
+        {intro && <div className="mt-2 text-[1.05rem] leading-relaxed text-ink-soft">{intro}</div>}
       </div>
       <GuideActions>{actions}</GuideActions>
     </header>
@@ -46,15 +46,15 @@ export function Panel({ title, hint, action, children, className = "", flush = f
   return (
     <section id={id} className={`rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)] ${className}`}>
       {(title || action) && (
-        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0">
-            {title && <h2 className="font-display text-[1.25rem] leading-tight text-primary-dark">{title}</h2>}
-            {hint && <p className="mt-0.5 text-[0.85rem] text-ink-soft">{hint}</p>}
+            {title && <h2 className="font-display text-[1.4rem] leading-tight text-primary-dark">{title}</h2>}
+            {hint && <p className="mt-0.5 text-[0.92rem] text-ink-soft">{hint}</p>}
           </div>
           {action}
         </div>
       )}
-      <div className={flush ? "mt-3" : "p-5 pt-4"}>{children}</div>
+      <div className={flush ? "mt-3" : "p-5 pt-4 sm:px-6 sm:pb-6"}>{children}</div>
     </section>
   );
 }
@@ -65,14 +65,14 @@ export function Stat({ label, value, hint, icon, href, tone = "neutral" }: {
   const body = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[0.8rem] font-semibold text-ink-soft">{label}</span>
+        <span className="text-[0.9rem] font-semibold text-ink-soft">{label}</span>
         <span className={`grid h-8 w-8 place-items-center rounded-lg ${tone === "warn" ? "bg-[#fdefd0] text-gold-deep" : tone === "bad" ? "bg-[#fbe3df] text-danger" : "bg-[#dff0f3] text-primary"}`}><Icon name={icon} className="h-4 w-4" /></span>
       </span>
-      <span className="mt-2 block font-display text-[2.1rem] leading-none text-primary-dark">{value}</span>
-      {hint && <span className="mt-1.5 block text-[0.8rem] text-ink-soft">{hint}</span>}
+      <span className="mt-2 block font-display text-[2.5rem] leading-none text-primary-dark">{value}</span>
+      {hint && <span className="mt-1.5 block text-[0.88rem] text-ink-soft">{hint}</span>}
     </>
   );
-  const cls = "block rounded-2xl border border-line bg-sheet p-4 shadow-[0_1px_0_rgba(8,50,63,0.04)]";
+  const cls = "block rounded-2xl border border-line bg-sheet p-4 shadow-[0_1px_0_rgba(8,50,63,0.04)] sm:p-5";
   return href ? <Link href={href} className={`${cls} transition-colors hover:border-primary/50`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -80,8 +80,8 @@ export function Empty({ icon = "inbox", title, children, action }: { icon?: Icon
   return (
     <div className="rounded-2xl border border-dashed border-line px-6 py-10 text-center">
       <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-primary"><Icon name={icon} className="h-5 w-5" /></span>
-      <p className="mt-3 font-display text-[1.2rem] text-primary-dark">{title}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-[0.9rem] text-ink-soft">{children}</p>}
+      <p className="mt-3 font-display text-[1.3rem] text-primary-dark">{title}</p>
+      {children && <p className="mx-auto mt-1 max-w-md text-[0.98rem] text-ink-soft">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -93,7 +93,7 @@ export function Meter({ label, used, max }: { label: string; used: number; max: 
   const near = !!max && used / max >= 0.85;
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-[0.85rem]">
+      <div className="flex items-baseline justify-between gap-2 text-[0.92rem]">
         <span className="font-semibold">{label}</span>
         <span className="text-ink-soft">{used.toLocaleString("en-PK")} of {max ? max.toLocaleString("en-PK") : "unlimited"}</span>
       </div>
@@ -125,7 +125,7 @@ export function BarSeries({ points, label, unit }: { points: SeriesPoint[]; labe
           return <rect key={p.day} x={pad + i * (bw + gap)} y={H - 18 - h} width={bw} height={h} rx="2" fill="var(--primary)" opacity={p.n ? 1 : 0}><title>{`${fmtDayShort(p.day)}: ${p.n} ${unit}`}</title></rect>;
         })}
       </svg>
-      <figcaption className="mt-1 flex justify-between text-[0.75rem] text-ink-soft">
+      <figcaption className="mt-1 flex justify-between text-[0.82rem] text-ink-soft">
         <span>{fmtDayShort(points[0].day)}</span><span>{fmtDayShort(mid.day)}</span><span>{fmtDayShort(points[points.length - 1].day)}</span>
       </figcaption>
     </figure>
@@ -135,7 +135,7 @@ export function BarSeries({ points, label, unit }: { points: SeriesPoint[]; labe
 /** A row of label/value facts: used for details and billing summaries. */
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="divide-y divide-line text-[0.92rem]">
+    <dl className="divide-y divide-line text-[1rem]">
       {rows.map(([k, v]) => (
         <div key={k} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0">
           <dt className="text-ink-soft">{k}</dt><dd className="min-w-0 text-end font-medium">{v}</dd>
@@ -146,5 +146,5 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 /** Head cells and body cells for the dashboard tables, so every table has the same density and header style. */
-export const TH = "px-4 py-2.5 text-start text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft";
+export const TH = "px-4 py-2.5 text-start text-[0.8rem] font-bold uppercase tracking-[0.1em] text-ink-soft";
 export const TD = "px-4 py-3 align-top";

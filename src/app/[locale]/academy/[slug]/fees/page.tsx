@@ -103,7 +103,7 @@ export default async function FeesPage({ params, searchParams }: PageProps<"/[lo
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_8rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
+        <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_8rem] gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid">
           <span>Student and fee</span><span>Due</span><span>Fee</span><span>Paid</span><span>Left to pay</span><span className="text-end">Status</span>
         </div>
         {rows.length === 0 ? (
@@ -139,8 +139,8 @@ function FeeRow({ r, locale, academyId, today }: { r: LedgerRow; locale: string;
           <p className="truncate text-[0.84rem] text-ink-soft">{r.title}{part}{r.batch_name ? ` · ${r.batch_name}` : ""}</p>
         </div>
         <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Due: </span>{fmtDay(r.due_on)}</p>
-        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Fee: </span>{money(r.net_paisa)}{r.discount_paisa > 0 && <span className="block text-[0.78rem] text-ink-soft">after {money(r.discount_paisa)} off</span>}</p>
-        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Paid: </span>{money(r.paid_paisa)}{r.pending_paisa > 0 && <span className="block text-[0.78rem] text-gold-deep">{money(r.pending_paisa)} waiting</span>}</p>
+        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Fee: </span>{money(r.net_paisa)}{r.discount_paisa > 0 && <span className="block text-[0.84rem] text-ink-soft">after {money(r.discount_paisa)} off</span>}</p>
+        <p className="text-[0.9rem]"><span className="text-ink-soft md:hidden">Paid: </span>{money(r.paid_paisa)}{r.pending_paisa > 0 && <span className="block text-[0.84rem] text-gold-deep">{money(r.pending_paisa)} waiting</span>}</p>
         <p className="text-[0.9rem] font-semibold"><span className="font-normal text-ink-soft md:hidden">Left to pay: </span>{r.state === "cancelled" ? "-" : money(r.balance_paisa)}</p>
         <div className="md:text-end"><Pill tone={FEE_STATE_TONE[r.state]}>{FEE_STATE_LABEL[r.state]}</Pill></div>
       </div>

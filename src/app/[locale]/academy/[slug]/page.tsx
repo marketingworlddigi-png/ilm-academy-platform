@@ -160,7 +160,7 @@ export default async function AcademyOverviewPage({ params, searchParams }: Page
                   <li key={c.course_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                     <span className="min-w-0 flex-1">
                       <Link href={p(`/courses/${c.slug}`)} className="block truncate font-medium hover:underline">{c.title}</Link>
-                      <span className="text-[0.8rem] text-ink-soft">{c.lesson_count} lessons · {feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.enrolled}/${c.seats} seats` : ""}</span>
+                      <span className="text-[0.84rem] text-ink-soft">{c.lesson_count} lessons · {feeText(c.fee_paisa, c.fee_period)}{c.seats ? ` · ${c.enrolled}/${c.seats} seats` : ""}</span>
                     </span>
                     <span className="text-[0.85rem] text-ink-soft">{c.enrolled} enrolled</span>
                     <Pill tone={c.status === "published" ? "ok" : c.status === "draft" ? "warn" : "neutral"}>{c.status === "published" ? "Live" : c.status === "draft" ? "Draft" : "Archived"}</Pill>

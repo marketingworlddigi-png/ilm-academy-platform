@@ -173,7 +173,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                   </select>
                   <button className="btn btn-ghost shrink-0" type="submit">Change</button>
                 </div>
-                <p className="mt-1.5 text-xs text-ink-soft">As an administrator you may move an academy even if it is over the new plan&apos;s limits.</p>
+                <p className="mt-1.5 text-[0.85rem] text-ink-soft">As an administrator you may move an academy even if it is over the new plan&apos;s limits.</p>
               </form>
 
               <form action={extendAcademy} className="mt-5 border-t border-line pt-4">
@@ -186,7 +186,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                   <input className="field" id="why" name="note" maxLength={200} placeholder="Reason" />
                   <button className="btn btn-ghost" type="submit">Add days</button>
                 </div>
-                <p className="mt-1.5 text-xs text-ink-soft">Extends the free trial, or the paid period if the academy is already paying.</p>
+                <p className="mt-1.5 text-[0.85rem] text-ink-soft">Extends the free trial, or the paid period if the academy is already paying.</p>
               </form>
             </Panel>
           )}
@@ -220,7 +220,7 @@ export default async function AcademyAdminDetail({ params, searchParams }: PageP
                       <input className="field" id="dnote" name="note" maxLength={300} placeholder="Note shown to the academy" />
                       <button className="btn btn-ghost" type="submit">Save</button>
                     </div>
-                    <p className="mt-1.5 text-xs text-ink-soft">Use this when the certificate service is not connected: add the hostname in Cloudflare yourself, then switch it to Live here. Only a live address is served.</p>
+                    <p className="mt-1.5 text-[0.85rem] text-ink-soft">Use this when the certificate service is not connected: add the hostname in Cloudflare yourself, then switch it to Live here. Only a live address is served.</p>
                   </form>
                 </>
               ) : <p className="text-sm text-ink-soft">No address connected.</p>}

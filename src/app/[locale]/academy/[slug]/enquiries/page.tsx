@@ -7,7 +7,8 @@ import { Empty, Page, PageHead, Panel, Pill, Stat } from "@/components/dash/ui";
 import { Icon } from "@/components/dash/icons";
 import { can, getStudents, isHouseAcademy, requireScope } from "@/modules/academy-platform/data";
 import { getEnquiryInbox } from "@/modules/academy-platform/engagement";
-import { ENQUIRY_KINDS, ENQUIRY_KIND_LABEL, enquiryBody, enquiryKind, type EnquiryKind, type EnquiryRow } from "@/modules/academy-platform/engagement-labels";
+import { ENQUIRY_KINDS, ENQUIRY_KIND_LABEL, enquiryBody, enquiryKind, parseRequest, type EnquiryKind, type EnquiryRow } from "@/modules/academy-platform/engagement-labels";
+import { ONE_TO_ONE_LABEL } from "@/modules/academy-platform/one-to-one";
 import { ago, currentTime, fmtDay, whatsappLink } from "@/modules/academy-platform/format";
 import { sameName } from "@/modules/academy-platform/student-add";
 import { deleteEnquiryStaff, handleEnquiry } from "../../../academy-engagement-actions";
@@ -63,6 +64,13 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
       <input type="hidden" name="locale" value={hidden.locale} /><input type="hidden" name="academy_id" value={hidden.academy_id} /><input type="hidden" name="id" value={id} />
     </>
   );
+
+  /** The kind of class the visitor asked for, so a one-to-one request is seen at a glance (it needs no batch, only a teacher and a time). */
+  const formatPill = (r: EnquiryRow) => {
+    const format = parseRequest(r.message)?.format;
+    if (!format || format.toLowerCase().startsWith("not sure")) return null;
+    return <Pill tone={format === ONE_TO_ONE_LABEL ? "info" : "neutral"}>{format}</Pill>;
+  };
 
   /** How to reach the visitor: one button for each way they gave. */
   const reach = (r: EnquiryRow) => {
@@ -141,7 +149,7 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
                   {waiting.map((r) => (
                     <li key={r.id} className="space-y-3 pt-5 first:pt-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="flex flex-wrap items-center gap-2 font-semibold">{r.full_name}{house && <Pill tone={KIND_TONE[enquiryKind(r.message)]}>{ENQUIRY_KIND_LABEL[enquiryKind(r.message)]}</Pill>}</p>
+                        <p className="flex flex-wrap items-center gap-2 font-semibold">{r.full_name}{house && <Pill tone={KIND_TONE[enquiryKind(r.message)]}>{ENQUIRY_KIND_LABEL[enquiryKind(r.message)]}</Pill>}{house && formatPill(r)}</p>
                         <p className="text-sm text-ink-soft">Asked {ago(r.created_at, now)}</p>
                       </div>
                       {r.course_title && <p><Pill tone="info">About: {r.course_title}</Pill></p>}
@@ -168,7 +176,7 @@ export default async function EnquiriesPage({ params, searchParams }: PageProps<
                   {done.map((r) => (
                     <li key={r.id} className="space-y-3 px-5 py-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="flex flex-wrap items-center gap-2 font-semibold">{r.full_name}{house && <Pill tone={KIND_TONE[enquiryKind(r.message)]}>{ENQUIRY_KIND_LABEL[enquiryKind(r.message)]}</Pill>}{r.course_title && <span className="font-normal text-ink-soft">&middot; {r.course_title}</span>}</p>
+                        <p className="flex flex-wrap items-center gap-2 font-semibold">{r.full_name}{house && <Pill tone={KIND_TONE[enquiryKind(r.message)]}>{ENQUIRY_KIND_LABEL[enquiryKind(r.message)]}</Pill>}{house && formatPill(r)}{r.course_title && <span className="font-normal text-ink-soft">&middot; {r.course_title}</span>}</p>
                         <p className="text-sm text-ink-soft">Asked {fmtDay(r.created_at)} &middot; answered {fmtDay(r.handled_at)}</p>
                       </div>
                       <p className="whitespace-pre-line text-[0.95rem] text-ink-soft">{enquiryBody(r.message)}</p>

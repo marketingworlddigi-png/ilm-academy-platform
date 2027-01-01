@@ -50,7 +50,7 @@ function Text({ label, name, value, max, hint, placeholder }: { label: string; n
     <div>
       <label className="label" htmlFor={name}>{label}</label>
       <input className="field" id={name} name={name} defaultValue={value ?? ""} maxLength={max} placeholder={placeholder} />
-      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-1 text-[0.85rem] text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -62,11 +62,11 @@ function Picture({ label, name, url, hint }: { label: string; name: string; url:
       <label className="label" htmlFor={name}>{label}</label>
       <div className="flex items-start gap-3">
         <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-paper-2/50">
-          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <span className="px-1 text-center text-[0.72rem] text-ink-soft">None yet</span>}
+          {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <span className="px-1 text-center text-[0.84rem] text-ink-soft">None yet</span>}
         </span>
         <div className="min-w-0 flex-1">
           <input className="field !py-2" id={name} name={name} type="file" accept="image/png,image/jpeg,image/webp" />
-          <p className="mt-1 text-xs text-ink-soft">{hint}</p>
+          <p className="mt-1 text-[0.85rem] text-ink-soft">{hint}</p>
           {url && <label className="mt-2 flex items-center gap-2 text-[0.85rem]"><input type="checkbox" name={`remove_${name}`} /> Remove this picture</label>}
         </div>
       </div>
@@ -141,13 +141,13 @@ export default async function CertificateDesignPage({ params, searchParams }: Pa
                 <select className="field" id="language" name="language" defaultValue={d.language ?? ""}>
                   {LANGUAGES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
                 </select>
-                <p className="mt-1 text-xs text-ink-soft">Pick one language if all your certificates should look the same, whoever opens them.</p>
+                <p className="mt-1 text-[0.85rem] text-ink-soft">Pick one language if all your certificates should look the same, whoever opens them.</p>
               </div>
               <Text label="Heading" name="heading" value={d.heading} max={80} placeholder="Certificate of completion" />
               <div>
                 <label className="label" htmlFor="statement">Wording under the student&apos;s name</label>
                 <textarea className="field" id="statement" name="statement" rows={3} maxLength={300} defaultValue={d.statement ?? ""} placeholder="has completed every lesson and passed every quiz in" />
-                <p className="mt-1 text-xs text-ink-soft">The course title is printed straight after this wording.</p>
+                <p className="mt-1 text-[0.85rem] text-ink-soft">The course title is printed straight after this wording.</p>
               </div>
               <Text label="Line at the bottom" name="footer_note" value={d.footer_note} max={200} hint="For example your address, registration number or a short prayer." />
             </div>

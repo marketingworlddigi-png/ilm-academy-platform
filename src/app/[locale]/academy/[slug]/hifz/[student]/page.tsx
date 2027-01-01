@@ -110,7 +110,7 @@ export default async function HifzStudentPage({ params, searchParams }: PageProp
                       <input className="field" id={`hz-${kind}-note`} name={`${kind}_note`} maxLength={300} defaultValue={e?.note ?? ""} autoComplete="off" />
                     </div>
                   </div>
-                  {e && <p className="mt-2 text-[0.8rem] text-ink-soft">Already recorded for this day. Empty the &ldquo;What was recited&rdquo; box to remove it.</p>}
+                  {e && <p className="mt-2 text-[0.84rem] text-ink-soft">Already recorded for this day. Empty the &ldquo;What was recited&rdquo; box to remove it.</p>}
                 </fieldset>
               );
             })}

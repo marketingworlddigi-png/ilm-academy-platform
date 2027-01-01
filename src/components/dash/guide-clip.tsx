@@ -145,7 +145,7 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
     if (b.k === "stat") {
       return (
         <div key={b.id} data-b={b.id} data-k="stat" className={`${half} rounded-lg border border-line bg-paper-2 px-3 py-2 transition-opacity duration-500 ${fade} ${ring}`}>
-          <p className="truncate text-[0.68rem] font-semibold text-ink-soft">{b.label}</p>
+          <p className="truncate text-[0.84rem] font-semibold text-ink-soft">{b.label}</p>
           <p className="font-display text-[1.45rem] leading-tight text-primary-dark">{b.value}</p>
         </div>
       );
@@ -153,7 +153,7 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
     if (b.k === "btn") {
       const tone = b.tone === "primary" ? "bg-primary text-white" : "border border-line bg-white text-ink";
       return (
-        <div key={b.id} data-b={b.id} data-k="btn" className={`inline-flex max-w-full items-center rounded-lg px-3 py-1.5 text-[0.76rem] font-semibold transition-opacity duration-500 ${tone} ${fade} ${ring}`}>
+        <div key={b.id} data-b={b.id} data-k="btn" className={`inline-flex max-w-full items-center rounded-lg px-3 py-1.5 text-[0.84rem] font-semibold transition-opacity duration-500 ${tone} ${fade} ${ring}`}>
           <span className="truncate">{b.label}</span>
         </div>
       );
@@ -162,8 +162,8 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
       const v = shownValue(b);
       return (
         <div key={b.id} data-b={b.id} data-k="field" className={`${half} transition-opacity duration-500 ${fade}`}>
-          <p className="truncate text-[0.68rem] font-semibold text-ink-soft">{b.label}</p>
-          <div className={`mt-1 flex h-8 items-center justify-between gap-2 rounded-md border border-line bg-white px-2.5 text-[0.76rem] ${ring}`}>
+          <p className="truncate text-[0.84rem] font-semibold text-ink-soft">{b.label}</p>
+          <div className={`mt-1 flex h-8 items-center justify-between gap-2 rounded-md border border-line bg-white px-2.5 text-[0.84rem] ${ring}`}>
             <span className={`min-w-0 truncate ${v.plain ? "text-ink-soft" : "text-ink"}`}>
               {v.text}
               {v.typing && <span className="ml-px inline-block h-3.5 w-px animate-pulse bg-ink align-middle" />}
@@ -177,11 +177,11 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
     }
     if (b.k === "row") {
       return (
-        <div key={b.id} data-b={b.id} data-k="row" className={`flex w-full items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[0.74rem] transition-opacity duration-500 ${fade} ${ring}`}>
+        <div key={b.id} data-b={b.id} data-k="row" className={`flex w-full items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[0.84rem] transition-opacity duration-500 ${fade} ${ring}`}>
           {b.cells.map((c, n) => (
             <span key={n} className={`min-w-0 truncate ${n === 0 ? "font-semibold text-ink" : "text-ink-soft"}`}>{c}</span>
           ))}
-          {b.pill && <span className="ml-auto shrink-0 rounded-full bg-[#fdefd0] px-2 py-0.5 text-[0.66rem] font-semibold text-gold-deep">{b.pill}</span>}
+          {b.pill && <span className="ml-auto shrink-0 rounded-full bg-[#fdefd0] px-2 py-0.5 text-[0.84rem] font-semibold text-gold-deep">{b.pill}</span>}
         </div>
       );
     }
@@ -189,13 +189,13 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
       return (
         <div key={b.id} data-b={b.id} data-k="tabs" className={`flex w-full flex-wrap gap-1.5 transition-opacity duration-500 ${fade}`}>
           {b.items.map((t, n) => (
-            <span key={t} className={`rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold ${n === 0 ? "border-primary bg-primary text-white" : "border-line bg-white text-ink-soft"} ${active && n === 0 ? "ring-2 ring-gold" : ""}`}>{t}</span>
+            <span key={t} className={`rounded-full border px-2.5 py-1 text-[0.84rem] font-semibold ${n === 0 ? "border-primary bg-primary text-white" : "border-line bg-white text-ink-soft"} ${active && n === 0 ? "ring-2 ring-gold" : ""}`}>{t}</span>
           ))}
         </div>
       );
     }
     return (
-      <div key={b.id} data-b={b.id} data-k="note" className={`w-full rounded-lg border-l-4 border-gold bg-paper-2 px-3 py-2 text-[0.74rem] leading-snug text-ink transition-opacity duration-500 ${fade} ${ring}`}>{b.text}</div>
+      <div key={b.id} data-b={b.id} data-k="note" className={`w-full rounded-lg border-l-4 border-gold bg-paper-2 px-3 py-2 text-[0.84rem] leading-snug text-ink transition-opacity duration-500 ${fade} ${ring}`}>{b.text}</div>
     );
   };
 
@@ -205,7 +205,7 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
         <div aria-hidden="true" dir="ltr" className="pointer-events-none select-none overflow-hidden rounded-xl border border-line bg-sheet shadow-[0_10px_30px_-12px_rgba(8,50,63,0.35)]">
           <div className="flex items-center gap-1.5 border-b border-line bg-paper-2 px-3 py-2">
             <span className="h-2 w-2 rounded-full bg-line" /><span className="h-2 w-2 rounded-full bg-line" /><span className="h-2 w-2 rounded-full bg-line" />
-            <span className="ml-2 truncate text-[0.72rem] font-semibold text-ink-soft">{clip.bar}</span>
+            <span className="ml-2 truncate text-[0.84rem] font-semibold text-ink-soft">{clip.bar}</span>
           </div>
           <div ref={body} className="relative flex min-h-[13rem] flex-wrap content-start gap-2.5 p-3.5">
             {clip.blocks.map(view)}
@@ -228,7 +228,7 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
             )}
             {wanted && !still ? "Pause" : "Play"}
           </button>
-          <span className="text-[0.8rem] text-ink-soft">Step {i + 1} of {steps.length}</span>
+          <span className="text-[0.84rem] text-ink-soft">Step {i + 1} of {steps.length}</span>
         </div>
       </div>
 
@@ -237,7 +237,7 @@ export function GuideClip({ clip, label }: { clip: Clip; label: string }) {
           <li key={n}>
             <button type="button" onClick={() => { go(n); setWanted(false); }} aria-current={n === i ? "step" : undefined}
               className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors ${n === i ? "border-gold bg-paper-2" : "border-transparent hover:bg-paper-2/70"}`}>
-              <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.74rem] font-bold ${n === i ? "bg-primary text-white" : "bg-paper-2 text-ink-soft"}`}>{n + 1}</span>
+              <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.84rem] font-bold ${n === i ? "bg-primary text-white" : "bg-paper-2 text-ink-soft"}`}>{n + 1}</span>
               <span className="min-w-0 text-[0.9rem] leading-snug text-ink">{s.say}</span>
             </button>
           </li>

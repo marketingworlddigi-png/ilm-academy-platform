@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 const classes = read("src/app/[locale]/learn/classes/page.tsx");
+const classesView = read("src/components/student/classes-view.tsx");
 const classroom = read("src/modules/academy-platform/classroom.ts");
 const actions = read("src/app/[locale]/academy-classroom-actions.ts");
 const catalogue = read("src/lib/i18n/messages/student-academy.ts");
@@ -17,11 +18,12 @@ describe("student's own batches", () => {
     expect(classes).toContain("getMyBatches(a.id)) ?? []");
   });
 
-  it("shows the batch, course and teacher above the timetable, only when there is a batch", () => {
-    expect(classes).toContain("batches.length > 0");
-    expect(classes.indexOf('t("My batches")')).toBeGreaterThan(-1);
-    expect(classes.indexOf('t("My batches")')).toBeLessThan(classes.indexOf('t("Coming up")'));
-    for (const s of ["Teacher: {name}", "Teacher to be confirmed", "No class scheduled yet"]) expect(classes).toContain(`t("${s}"`);
+  it("shows the batch, course and teacher beside the timetable, and a calm note when there is no batch", () => {
+    expect(classes).toContain("batches={batches}");
+    expect(classesView).toContain("batches.length === 0");
+    expect(classesView).toContain('t("My batches")');
+    expect(classesView).toContain('t("Coming up")');
+    for (const s of ["Teacher: {name}", "Teacher to be confirmed", "No class scheduled yet"]) expect(classesView).toContain(`t("${s}"`);
   });
 
   it("has an Urdu and an Arabic line for every new student-facing string", () => {

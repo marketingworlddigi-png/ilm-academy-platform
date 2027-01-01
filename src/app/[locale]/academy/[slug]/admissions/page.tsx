@@ -92,13 +92,13 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
                   ]} />
                   {a.message && (
                     <div>
-                      <p className="text-[0.74rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Their message</p>
+                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Their message</p>
                       <p className="mt-1 whitespace-pre-wrap rounded-lg bg-paper-2 p-3 text-[0.92rem]">{a.message}</p>
                     </div>
                   )}
                   {a.staff_note && (
                     <div>
-                      <p className="text-[0.74rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Your note</p>
+                      <p className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">Your note</p>
                       <p className="mt-1 whitespace-pre-wrap text-[0.92rem]">{a.staff_note}</p>
                     </div>
                   )}
@@ -125,7 +125,7 @@ export default async function AdmissionsPage({ params, searchParams }: PageProps
                         {a.status === "new" && <button className="btn btn-ghost" type="submit" name="decision" value="contacted">Mark as contacted</button>}
                         <button className="btn btn-ghost text-danger" type="submit" name="decision" value="rejected">Decline</button>
                       </div>
-                      <p className="text-[0.8rem] text-ink-soft">Approving enrols them in the course at once. Their fee is between you and them.</p>
+                      <p className="text-[0.84rem] text-ink-soft">Approving enrols them in the course at once. Their fee is between you and them.</p>
                     </form>
                   )}
                 </div>

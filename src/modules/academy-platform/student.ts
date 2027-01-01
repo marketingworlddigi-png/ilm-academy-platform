@@ -19,6 +19,19 @@ export const getMyAcademies = cache(async (userId: string): Promise<MyAcademy[]>
   return out.sort((a, b) => a.name.localeCompare(b.name));
 });
 
+/**
+ * The student's own roll number in each academy they belong to (migration 71), by academy id. A student can read their own membership row,
+ * so this needs no function. Empty until that migration is run, so nothing shows a number yet.
+ */
+export const getMyRollCodes = cache(async (userId: string): Promise<Map<string, string>> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("memberships").select("academy_id, roll_code").eq("user_id", userId).eq("role", "student").eq("status", "active");
+  const out = new Map<string, string>();
+  if (error) return out;
+  for (const m of data ?? []) if (m.roll_code) out.set(String(m.academy_id), String(m.roll_code));
+  return out;
+});
+
 export type MyClass = {
   id: string; batch_id: string; batch_name: string; academy_id: string; academy_name: string; title: string;
   starts_at: string; ends_at: string; join_url: string | null; note: string | null;

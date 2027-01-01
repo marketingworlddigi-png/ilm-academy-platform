@@ -133,7 +133,7 @@ function GatewayPanel({ locale, academyId, config, isOwner }: { locale: Locale; 
             <div>
               <label className="label" htmlFor="g-ref">Merchant ID <span className="font-normal text-ink-soft">(optional)</span></label>
               <input className="field" id="g-ref" name="merchant_ref" maxLength={80} defaultValue={config?.merchant_ref ?? ""} dir="ltr" placeholder="The ID your gateway gave you" />
-              <p className="mt-1 text-[0.8rem] text-ink-soft">For your own reference. It is never shown to students.</p>
+              <p className="mt-1 text-[0.84rem] text-ink-soft">For your own reference. It is never shown to students.</p>
             </div>
             <button className="btn btn-primary" type="submit">Save</button>
           </form>

@@ -25,7 +25,7 @@ export function CourseClasses({ rows, tell, locale, tag, t }: { rows: MyBatchRow
       <ul className="space-y-3">
         {rows.map((b) => (
           <li key={b.batch_id}>
-            <p className="font-semibold"><bdi>{b.batch_name}</bdi></p>
+            <p className="font-semibold"><bdi>{b.batch_name}</bdi>{b.batch_kind === "one_to_one" && <span className="ms-2 rounded-full bg-[#dff0f3] px-2 py-0.5 text-[0.78rem] font-semibold text-primary-dark">{t("One-to-one")}</span>}</p>
             <p className="text-ink-soft">{b.teacher_name ? t("Teacher: {name}", { name: b.teacher_name }) : t("Teacher to be confirmed")}</p>
             <p>
               {b.next_class

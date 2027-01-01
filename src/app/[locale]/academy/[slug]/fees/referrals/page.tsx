@@ -72,14 +72,14 @@ export default async function ReferralsPage({ params, searchParams }: PageProps<
               <div className="max-w-xs">
                 <label className="label" htmlFor="rf-percent">Credit for each family</label>
                 <input className="field" id="rf-percent" name="percent" required inputMode="numeric" dir="ltr" defaultValue={program.percent} />
-                <p className="mt-1 text-[0.8rem] text-ink-soft">A whole number from 5 to 50. It is a percentage off one month of fees. The number is fixed for each referral when it is made, so changing it later does not change referrals already made.</p>
+                <p className="mt-1 text-[0.84rem] text-ink-soft">A whole number from 5 to 50. It is a percentage off one month of fees. The number is fixed for each referral when it is made, so changing it later does not change referrals already made.</p>
               </div>
               <button className="btn btn-primary" type="submit">Save</button>
             </form>
           ) : (
             <p className="text-sm text-ink-soft">Referrals are {program.enabled ? "on" : "off"}, at {program.percent}% off one month of fees for each family. Only the super admin or a full administrator can change this.</p>
           )}
-          <p className="mt-4 text-[0.8rem] text-ink-soft">A credit lasts 12 months. A student uses it on one fee that has no discount and no payment sent yet, and it can never make a fee free. A family cannot refer itself, and a family that has already paid cannot be referred.</p>
+          <p className="mt-4 text-[0.84rem] text-ink-soft">A credit lasts 12 months. A student uses it on one fee that has no discount and no payment sent yet, and it can never make a fee free. A family cannot refer itself, and a family that has already paid cannot be referred.</p>
         </Panel>
 
         <Panel title="Referrals made" hint="The latest 200, newest first." flush>

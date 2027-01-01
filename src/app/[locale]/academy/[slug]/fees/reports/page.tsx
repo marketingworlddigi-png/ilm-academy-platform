@@ -79,7 +79,7 @@ export default async function FeeReportsPage({ params, searchParams }: PageProps
               </table>
             </div>
           )}
-          <p className="px-5 pb-4 pt-3 text-[0.8rem] text-ink-soft">The grey bar is what fell due, the green bar is what was collected.</p>
+          <p className="px-5 pb-4 pt-3 text-[0.84rem] text-ink-soft">The grey bar is what fell due, the green bar is what was collected.</p>
         </Panel>
 
         <Panel title="Download" hint="Spreadsheets you can open in Excel or Google Sheets">

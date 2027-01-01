@@ -19,10 +19,10 @@ export async function GET(_req: Request, ctx: RouteContext<"/[locale]/academy/[s
   const { academy, migrated } = await requireScope(locale, slug, "students");
   const students = migrated ? await getStudents(academy.id) : null;
   if (!students) return new Response("The student list is not available yet.", { status: 503 });
-  const head = ["Name", "Email", "Phone", "Gender", "Country", "Status", "Joined", "Courses", "Lessons done", "Last active", "Family"];
+  const head = ["Roll number", "Name", "Email", "Phone", "Gender", "Country", "Status", "Joined", "Courses", "Lessons done", "Last active", "Family"];
   const lines = [head.map(cell).join(",")];
   for (const s of students) {
-    lines.push([s.full_name, s.email, s.phone, s.gender, s.country, s.status, s.joined_at?.slice(0, 10), s.course_count, s.lessons_done, s.last_active?.slice(0, 10), s.family ? familyBadge(s.family.relation).replace("Family · ", "") : ""].map(cell).join(","));
+    lines.push([s.roll_code, s.full_name, s.email, s.phone, s.gender, s.country, s.status, s.joined_at?.slice(0, 10), s.course_count, s.lessons_done, s.last_active?.slice(0, 10), s.family ? familyBadge(s.family.relation).replace("Family · ", "") : ""].map(cell).join(","));
   }
   // The byte-order mark makes Excel read Urdu and Arabic names correctly.
   return new Response(`﻿${lines.join("\r\n")}\r\n`, {

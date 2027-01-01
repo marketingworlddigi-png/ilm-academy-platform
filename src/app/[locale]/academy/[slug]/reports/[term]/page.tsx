@@ -68,7 +68,7 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
               <div className="divide-y divide-line">
                 {subjects.map((subject) => (
                   <section key={subject} className="px-5 py-3">
-                    <h3 className="text-[0.78rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{subject}</h3>
+                    <h3 className="text-[0.84rem] font-bold uppercase tracking-[0.12em] text-ink-soft">{subject}</h3>
                     <ul className="mt-1 divide-y divide-line">
                       {tests.filter((a) => a.subject === subject).map((a) => (
                         <li key={a.id} className="py-2.5">
@@ -90,7 +90,7 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
                                 <form action={deleteAssessment} className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
                                   {hidden}<input type="hidden" name="assessment_id" value={a.id} />
                                   <ConfirmSubmit className="btn btn-ghost text-danger" message="Remove this test and the marks entered for it? This cannot be undone.">Remove this test</ConfirmSubmit>
-                                  <span className="text-[0.8rem] text-ink-soft">This also removes every mark entered for it.</span>
+                                  <span className="text-[0.84rem] text-ink-soft">This also removes every mark entered for it.</span>
                                 </form>
                               </div>
                             </details>
@@ -114,7 +114,7 @@ export default async function TermPage({ params, searchParams }: PageProps<"/[lo
                   <tbody className="divide-y divide-line">
                     {results.map((r) => (
                       <tr key={r.student_id}>
-                        <td className={`${TD} font-medium`}>{r.full_name}{!r.has_remark && <span className="ms-2 text-[0.75rem] font-normal text-ink-soft">no remark</span>}</td>
+                        <td className={`${TD} font-medium`}>{r.full_name}{!r.has_remark && <span className="ms-2 text-[0.84rem] font-normal text-ink-soft">no remark</span>}</td>
                         <td className={`${TD} text-end tabular-nums`}>{figure(r.marks_total)} / {figure(r.max_total)}</td>
                         <td className={`${TD} text-end tabular-nums`}>{r.percent === null ? "-" : `${figure(r.percent)}%`}</td>
                         <td className={`${TD} text-end font-semibold`}>{r.grade ?? "-"}</td>

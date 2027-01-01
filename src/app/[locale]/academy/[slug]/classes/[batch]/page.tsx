@@ -12,6 +12,7 @@ import {
   autoFillReady, BATCH_LABEL, BATCH_TONE, getAttendanceReport, getBatch, getRoster, getSessions, getStudentDirectory, getTeachingStaff, type SessionRow,
 } from "@/modules/academy-platform/classroom";
 import { currentTime, fmtDateTime, fmtDay, toLocalInput, WEEKDAYS } from "@/modules/academy-platform/format";
+import { isOneToOne, ONE_TO_ONE_LABEL } from "@/modules/academy-platform/one-to-one";
 import { addBatchStudents, deleteSession, removeBatchStudent, saveSession, scheduleWeekly } from "../../../../academy-classroom-actions";
 import { BatchForm } from "../batch-form";
 
@@ -35,6 +36,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
   const inBatch = new Set((roster ?? []).filter((r) => r.status === "active").map((r) => r.student_id));
   const addable = (directory ?? []).filter((d) => d.status === "active" && !inBatch.has(d.user_id)).map((d) => ({ id: d.user_id, name: d.full_name }));
   const active = (roster ?? []).filter((r) => r.status === "active");
+  const rollById = new Map((roster ?? []).map((r) => [r.student_id, r.roll_code ?? null]));
   const nowMs = currentTime();
   const upcoming = sessions.filter((s) => new Date(s.ends_at).getTime() > nowMs && s.status !== "cancelled");
   const past = sessions.filter((s) => !upcoming.includes(s)).reverse();
@@ -46,6 +48,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
   const minutesOf = (s: SessionRow) => Math.round((new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 60_000);
   const today = toLocalInput(new Date().toISOString()).slice(0, 10);
   const full = batch.capacity !== null && batch.students >= batch.capacity;
+  const solo = isOneToOne(batch.kind);
   // A class follows the batch link unless it has its own (migration 68). No link at either level means nobody can join.
   const hasLink = (s: SessionRow) => Boolean(s.join_url ?? batch.join_url);
   const noLink = upcoming.filter((s) => s.status === "scheduled" && !hasLink(s)).length;
@@ -101,7 +104,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
     <Page>
       <PageHead kicker="Batch" title={batch.name}
         intro={[batch.course_title, batch.teacher_name ? `Teacher: ${batch.teacher_name}` : null, batch.starts_on ? `${fmtDay(batch.starts_on)}${batch.ends_on ? ` to ${fmtDay(batch.ends_on)}` : ""}` : null].filter(Boolean).join(" · ") || undefined}
-        actions={<>{batch.auto_fill && <Pill tone="info">{full ? "Fills automatically (full)" : "Fills automatically"}</Pill>}<Pill tone={BATCH_TONE[batch.status]}>{BATCH_LABEL[batch.status]}</Pill><Link className="btn btn-ghost" href={p("/classes")}><Icon name="arrow" className="h-4 w-4 rotate-180 rtl:rotate-0" /> All batches</Link></>} />
+        actions={<>{solo && <Pill tone="info">{ONE_TO_ONE_LABEL}</Pill>}{batch.auto_fill && <Pill tone="info">{full ? "Fills automatically (full)" : "Fills automatically"}</Pill>}<Pill tone={BATCH_TONE[batch.status]}>{BATCH_LABEL[batch.status]}</Pill><Link className="btn btn-ghost" href={p("/classes")}><Icon name="arrow" className="h-4 w-4 rotate-180 rtl:rotate-0" /> All batches</Link></>} />
       <Flash error={error} notice={notice} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -174,7 +177,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
                   <tbody className="divide-y divide-line">
                     {report.map((r) => (
                       <tr key={r.student_id}>
-                        <td className={`${TD} font-medium`}>{r.full_name}</td>
+                        <td className={`${TD} font-medium`}>{rollById.get(r.student_id) && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{rollById.get(r.student_id)}</span>}{r.full_name}</td>
                         <td className={`${TD} text-end tabular-nums`}>{r.held}</td><td className={`${TD} text-end tabular-nums`}>{r.present}</td>
                         <td className={`${TD} text-end tabular-nums`}>{r.late}</td><td className={`${TD} text-end tabular-nums`}>{r.absent}</td><td className={`${TD} text-end tabular-nums`}>{r.excused}</td>
                         <td className={`${TD} text-end font-semibold tabular-nums ${r.percent !== null && r.percent < 75 ? "text-danger" : ""}`}>{r.percent === null ? "-" : `${r.percent}%`}</td>
@@ -188,12 +191,12 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
         </div>
 
         <div className="space-y-6">
-          <Panel title={`Students (${active.length}${batch.capacity ? ` of ${batch.capacity}` : ""})`} flush>
+          <Panel title={solo ? "Student" : `Students (${active.length}${batch.capacity ? ` of ${batch.capacity}` : ""})`} flush>
             {active.length === 0 ? <p className="px-5 pb-5 text-[0.92rem] text-ink-soft">Nobody in this batch yet.</p> : (
               <ul className="max-h-80 divide-y divide-line overflow-y-auto">
                 {active.map((r) => (
                   <li key={r.student_id} className="flex items-center gap-3 px-5 py-2.5 text-[0.92rem]">
-                    <span className="min-w-0 flex-1 truncate">{r.full_name}</span>
+                    <span className="min-w-0 flex-1 truncate">{r.roll_code && <span className="me-2 rounded bg-[#eef3ef] px-1.5 py-0.5 text-[0.82rem] font-semibold tabular-nums text-ink-soft" title="Roll number">{r.roll_code}</span>}{r.full_name}</span>
                     <form action={removeBatchStudent}>
                       {hidden}<input type="hidden" name="student_id" value={r.student_id} />
                       <button className="btn btn-ghost !px-2.5 !py-1 text-[0.82rem] text-danger" type="submit" aria-label={`Remove ${r.full_name} from this batch`}>Remove</button>
@@ -204,7 +207,7 @@ export default async function BatchPage({ params, searchParams }: PageProps<"/[l
             )}
           </Panel>
 
-          <Panel title="Add students" hint={full ? "This batch is full. Raise the limit under Edit batch to add more." : "Only active students of your academy can join."}>
+          <Panel title="Add students" hint={solo ? "A one-to-one class is for one student. To teach someone else one-to-one, set it up from their own page under Students." : full ? "This batch is full. Raise the limit under Edit batch to add more." : "Only active students of your academy can join."}>
             {addable.length === 0 ? (
               <Empty icon="users" title="No one left to add">Every active student is already here, or you have no students yet. Add students under Students.</Empty>
             ) : (

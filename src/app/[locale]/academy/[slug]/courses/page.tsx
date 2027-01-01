@@ -94,7 +94,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
       )}
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_1px_0_rgba(8,50,63,0.04)]">
-        <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
+        <div className={`hidden gap-4 border-b border-line bg-paper-2/60 px-5 py-2.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-ink-soft md:grid ${GRID}`}>
           <span>Course</span><span>How students join</span><span>Enrolled</span><span>Lessons</span><span className="text-end">Open</span>
         </div>
         {rows.length === 0 ? (
@@ -144,7 +144,7 @@ export default async function AcademyCourses({ params, searchParams }: PageProps
             <div>
               <label className="label" htmlFor="slug">Web address</label>
               <input className="field" id="slug" name="slug" required minLength={3} maxLength={60} placeholder="arabic-grammar" dir="ltr" />
-              <p className="mt-1 text-[0.8rem] text-ink-soft">Lowercase letters, numbers and hyphens.</p>
+              <p className="mt-1 text-[0.84rem] text-ink-soft">Lowercase letters, numbers and hyphens.</p>
             </div>
             <div className="sm:col-span-2">
               {atLimit && <p role="status" className="mb-3 text-[0.88rem] text-gold-deep">Your plan allows {billing?.plan.max_courses} courses and you have reached it. Upgrade under Billing to add more.</p>}

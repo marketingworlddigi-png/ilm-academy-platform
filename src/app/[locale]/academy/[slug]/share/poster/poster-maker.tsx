@@ -235,7 +235,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
           <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Style">
             {TEMPLATES.map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={template === t.id} onClick={() => setTemplate(t.id)} className={chip(template === t.id)}>
-                <span className="block">{t.label}</span><span className="block text-[0.78rem] font-normal text-ink-soft">{t.note}</span>
+                <span className="block">{t.label}</span><span className="block text-[0.84rem] font-normal text-ink-soft">{t.note}</span>
               </button>
             ))}
           </div>
@@ -243,7 +243,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
           <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Size">
             {POSTER_SIZES.map((s) => (
               <button key={s.id} type="button" role="radio" aria-checked={sizeId === s.id} onClick={() => setSizeId(s.id)} className={chip(sizeId === s.id)}>
-                <span className="block">{s.label}</span><span className="block text-[0.78rem] font-normal text-ink-soft">{s.note}</span>
+                <span className="block">{s.label}</span><span className="block text-[0.84rem] font-normal text-ink-soft">{s.note}</span>
               </button>
             ))}
           </div>
@@ -257,7 +257,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
               <input id="poster-accent" type="color" value={isHex(gold) ? gold : "#e9c46a"} onChange={(e) => setGold(e.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-line bg-white p-1" />
             </div>
           </div>
-          <p className="mt-2 text-[0.8rem] text-ink-soft">The writing colours change by themselves so they stay easy to read on whatever colour you pick.</p>
+          <p className="mt-2 text-[0.84rem] text-ink-soft">The writing colours change by themselves so they stay easy to read on whatever colour you pick.</p>
         </fieldset>
 
         <fieldset className="rounded-2xl border border-line bg-white p-5">
@@ -280,7 +280,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
             <div>
               <label className="label" htmlFor="poster-details">Details, one per line (up to 4)</label>
               <textarea id="poster-details" className="field" rows={4} value={details} maxLength={360} placeholder={"Starts 1 December\nMonday to Friday, 5 pm to 6 pm\nOnline and in person"} onChange={(e) => setDetails(e.target.value)} />
-              <p className="mt-1 text-[0.8rem] text-ink-soft">Dates, timings and fees are yours to type. Nothing is filled in for you.</p>
+              <p className="mt-1 text-[0.84rem] text-ink-soft">Dates, timings and fees are yours to type. Nothing is filled in for you.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -302,7 +302,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
                 Show my logo
               </label>
             )}
-            {logoUrl && logo.failed && <p className="text-[0.8rem] text-danger">Your logo could not be loaded into the poster, so it is left out. The rest works as normal.</p>}
+            {logoUrl && logo.failed && <p className="text-[0.84rem] text-danger">Your logo could not be loaded into the poster, so it is left out. The rest works as normal.</p>}
             <div>
               <label className="label" htmlFor="poster-rtl">Urdu and Arabic lettering</label>
               <select id="poster-rtl" className="field" value={rtl} onChange={(e) => setRtl(e.target.value as RtlStyle)}>
@@ -317,7 +317,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
 
       <div className="lg:sticky lg:top-4">
         <div className="rounded-2xl border border-line bg-white p-4">
-          <p className="mb-3 text-[0.8rem] font-semibold text-ink-soft">Preview, {size.w} x {size.h}</p>
+          <p className="mb-3 text-[0.84rem] font-semibold text-ink-soft">Preview, {size.w} x {size.h}</p>
           {/* The shown width keeps the whole poster inside the screen height; the aspect ratio keeps the shape while the width is capped. */}
           <canvas ref={canvas} width={size.w} height={size.h} aria-label="Preview of your poster" role="img"
             style={{ aspectRatio: `${size.w} / ${size.h}`, width: `min(100%, 26rem, calc((100vh - 14rem) * ${size.w / size.h}))` }}
@@ -327,7 +327,7 @@ export function PosterMaker({ slug, name, logoUrl, brand, accent, contact, web, 
             <button type="button" className="btn btn-primary" onClick={download} disabled={busy}>Download PNG</button>
             {canShare && <button type="button" className="btn btn-ghost" onClick={share} disabled={busy}>Send from this phone</button>}
           </div>
-          <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-soft">The picture is made on your device and is not stored on our servers. For printing, take the A4 file to a print shop.</p>
+          <p className="mt-3 text-[0.84rem] leading-relaxed text-ink-soft">The picture is made on your device and is not stored on our servers. For printing, take the A4 file to a print shop.</p>
         </div>
       </div>
     </div>

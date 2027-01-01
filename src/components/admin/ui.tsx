@@ -30,7 +30,7 @@ export function Field({ label, name, defaultValue, required, rtl, placeholder, t
       <label className="label" htmlFor={name}>{label}</label>
       <input className="field" id={name} name={name} type={type} defaultValue={defaultValue ?? ""} required={required}
         dir={rtl ? "rtl" : undefined} placeholder={placeholder} />
-      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-1 text-[0.85rem] text-ink-soft">{hint}</p>}
     </div>
   );
 }

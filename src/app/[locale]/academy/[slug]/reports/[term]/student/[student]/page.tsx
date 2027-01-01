@@ -55,7 +55,7 @@ export default async function StudentCardPage({ params, searchParams }: PageProp
               <div>
                 <label className="label" htmlFor="remark">Remark</label>
                 <textarea className="field" id="remark" name="remark" rows={5} maxLength={500} defaultValue={card.remark ?? ""} placeholder="Works hard and has memorised the full juz. Needs to revise Tajweed rules." />
-                <p className="mt-1 text-[0.8rem] text-ink-soft">Up to 500 characters. Leave both empty to remove the remark.</p>
+                <p className="mt-1 text-[0.84rem] text-ink-soft">Up to 500 characters. Leave both empty to remove the remark.</p>
               </div>
               <button className="btn btn-primary" type="submit">Save remark</button>
             </form>

@@ -11,6 +11,7 @@ import { TimeZoneForm } from "@/components/time-zone-form";
 import { fallbackZone, zoneLabel } from "@/modules/notifications/copy";
 import { getEmailPreference, getNotices, getTimeZonePreference, getUnreadCount, PAGE_SIZE } from "@/modules/notifications/data";
 import { markAllRead, setEmailPref, setTimeZone } from "../../notification-actions";
+import { Page, PageHead } from "@/components/dash/ui";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/notifications">): Promise<Metadata> {
@@ -35,16 +36,10 @@ export default async function NotificationsPage({ params, searchParams }: PagePr
   const older = rows && rows.length > PAGE_SIZE ? shown[shown.length - 1]?.created_at : null;
 
   return (
-    <main>
-      <section className="khatam page-hero text-white">
-        <div className="mx-auto max-w-4xl px-5 py-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("Learn")}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{t("Notifications")}</h1>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Class reminders, fees, receipts and news from your academy.")}</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead kicker={t("Student area")} title={t("Notifications")} intro={t("Class reminders, fees, receipts and news from your academy.")} />
 
-      <div className="mx-auto max-w-4xl space-y-6 px-5 py-8 sm:py-10">
+      <div className="space-y-6">
         <p className="text-sm">
           <Link className="text-ink-soft underline" href={href(locale, "/learn")}>{t("My learning")}</Link>
           {before ? <> &middot; <Link className="text-ink-soft underline" href={href(locale, HERE)}>{t("Notifications")}</Link></> : null}
@@ -96,6 +91,6 @@ export default async function NotificationsPage({ params, searchParams }: PagePr
           </section>
         )}
       </div>
-    </main>
+    </Page>
   );
 }

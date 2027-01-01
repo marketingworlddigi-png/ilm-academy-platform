@@ -97,6 +97,7 @@ describe("the block under a course", () => {
 describe("wiring", () => {
   const learn = read("src/app/[locale]/learn/page.tsx");
   const classes = read("src/app/[locale]/learn/classes/page.tsx");
+  const classesView = read("src/components/student/classes-view.tsx");
   const catalogue = read("src/lib/i18n/messages/student-academy.ts");
 
   it("puts the block under every course card on My learning", () => {
@@ -106,8 +107,9 @@ describe("wiring", () => {
 
   it("warns about an unplaced course on My classes only on the academy's own site", () => {
     expect(classes).toContain("if (isAcademyMode()) {");
-    expect(classes).toContain("unplaced.length > 0");
-    expect(classes.indexOf("unplaced.length > 0")).toBeLessThan(classes.indexOf("batches.length > 0 &&"));
+    expect(classes).toContain("unplaced={unplaced}");
+    expect(classesView).toContain("unplaced.length > 0");
+    expect(classesView.indexOf("unplaced.length > 0")).toBeLessThan(classesView.indexOf('<Panel title={t("My batches")}'));
   });
 
   it("has an Urdu and an Arabic line for every new student-facing string", () => {

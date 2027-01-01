@@ -23,7 +23,7 @@ export function ActivityFeed({ rows, showAcademy = false, now }: { rows: Activit
             <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#dff0f3] text-primary"><Icon name={k.icon} className="h-4 w-4" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[0.92rem] leading-snug">{r.summary}</span>
-              <span className="mt-0.5 block text-[0.78rem] text-ink-soft">
+              <span className="mt-0.5 block text-[0.84rem] text-ink-soft">
                 {showAcademy && <>{r.academy_name} · </>}{k.label} · {ago(r.happened_at, now)}
               </span>
             </span>
