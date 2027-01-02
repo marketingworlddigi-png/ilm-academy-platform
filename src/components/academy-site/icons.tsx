@@ -127,6 +127,14 @@ export const MailIcon = (p: P) => (
   </Svg>
 );
 
+/** A speech bubble with a telephone handset, the way people know WhatsApp. Put the number or a hidden "WhatsApp" next to it: the icon alone says nothing to a screen reader. */
+export const WhatsAppIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.5 20.5 5 15.8A8.5 8.5 0 1 1 8.4 19l-4.9 1.5Z" />
+    <path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2L9 8.5Z" />
+  </Svg>
+);
+
 export const LockIcon = (p: P) => (
   <Svg {...p}>
     <rect x="5" y="10.5" width="14" height="9.5" rx="2.4" />

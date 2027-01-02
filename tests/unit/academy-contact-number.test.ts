@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContactLines } from "@/components/academy-site/bits";
+import { WhatsAppIcon } from "@/components/academy-site/icons";
 
 const read = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
@@ -17,9 +18,18 @@ describe("the WhatsApp number on the public pages", () => {
     expect(html).not.toContain("message us");
   });
 
-  it("is shown in the footer with the number itself, not only the words WhatsApp us", () => {
+  it("is shown in the footer with the number itself, behind a WhatsApp icon, and the word WhatsApp is kept for screen readers only", () => {
     const src = read("src/components/academy-site/footer.tsx");
-    expect(src).toContain("WhatsApp {c.whatsapp.display}");
+    expect(src).toContain("<WhatsAppIcon");
+    expect(src).toContain('<span className="sr-only">WhatsApp </span>');
+    expect(src).toContain("{c.whatsapp.display}");
     expect(src).not.toContain("WhatsApp us");
+  });
+
+  it("draws the icon as decoration, hidden from screen readers, in the text colour", () => {
+    const html = renderToStaticMarkup(createElement(WhatsAppIcon, { className: "h-5 w-5" }));
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('stroke="currentColor"');
+    expect(html).toContain('class="h-5 w-5"');
   });
 });
