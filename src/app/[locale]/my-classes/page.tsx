@@ -106,7 +106,7 @@ export default async function TeacherClassesPage({ params, searchParams }: PageP
                     today: "Today", tomorrow: "Tomorrow", live: "Live now", join: "Join class", noLink: "No link yet",
                     opensAt: "Opens at {time}", ended: "Class ended", start: "Start class", attendance: "Take attendance",
                     pakistan: "Times are shown in Pakistan time.", yourZone: "Times are shown in your time zone: {zone}.",
-                    next: "Next class", showLater: "Show later classes ({n})", showFewer: "Show fewer",
+                    next: "Next class", showLater: "Show later classes ({n})", showFewer: "Show fewer", overlaps: "Overlaps another class",
                   }}
                 />
               )}

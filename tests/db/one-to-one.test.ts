@@ -134,7 +134,7 @@ describe("setting up a one-to-one class", () => {
     const a = await newUser(db, "Same Name"); const b = await newUser(db, "Same Name");
     for (const id of [a, b]) await su(`insert into memberships (academy_id,user_id,role,status) values ($1,$2,'student','active')`, [academy, id]);
     const one = await batchOf(await setup({ who: a }));
-    const two = await batchOf(await setup({ who: b }));
+    const two = await batchOf(await setup({ who: b, at: "18:00" }));
     expect(one.name).toBe("One-to-one: Same Name (Sarf Basics)");
     expect(two.name).toBe("One-to-one: Same Name (Sarf Basics) 2");
   });
@@ -185,7 +185,7 @@ describe("students waiting for a class", () => {
     const rows = await q(owner, `select * from waiting_for_class($1)`, [academy]);
     expect(rows.map((r) => r.full_name)).toEqual(["Waiting Pupil"]);
     expect(rows[0]).toMatchObject({ student_id: waiting, course_id: sarf, course_title: "Sarf Basics" });
-    await setup({ who: waiting });
+    await setup({ who: waiting, at: "18:00" });
     expect(await q(owner, `select * from waiting_for_class($1)`, [academy])).toEqual([]);
   });
 

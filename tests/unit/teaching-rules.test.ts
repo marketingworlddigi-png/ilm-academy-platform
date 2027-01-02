@@ -105,6 +105,8 @@ describe("the teacher sign-in wiring", () => {
     expect(header).toContain("email={contact().email}");
     expect(strip).toContain("email?: string | null");
     expect(strip).toContain("{email && (");
+    // The bar carries the email and the two login pills only: no sentence about going to your classes.
+    expect(strip).not.toContain("Already learning or teaching with us?");
     expect(strip).toContain("href={`mailto:${email}`}");
   });
 

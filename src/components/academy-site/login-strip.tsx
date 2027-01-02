@@ -45,7 +45,6 @@ export function LoginStrip({ studentHref, teacherHref, email }: LoginStripProps)
               {email}
             </a>
           )}
-          <p className="hidden lg:block">Already learning or teaching with us? Go straight to your classes.</p>
         </div>
         <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
           {areas ? (

@@ -30,6 +30,9 @@ beforeAll(async () => {
     ["owner", "classesHelper", "feesHelper", "teacher", "otherTeacher", "s1", "s2", "s3", "outsider", "otherOwner", "platform"].map((n) => newUser(db, n)),
   );
   await su(`insert into platform_admins (user_id) values ($1)`, [platform]);
+  // These tests are about the join window, so they need several classes of one teacher close together in time.
+  // The one-teacher-one-class rule (migration 73) has its own tests in teacher-clash.test.ts.
+  await db.exec(`alter table class_sessions disable trigger class_sessions_one_teacher`);
   academy = (await q(owner, `select register_academy('Join Academy','join-academy') r`))[0].r;
   other = (await q(otherOwner, `select register_academy('Other Academy','other-academy') r`))[0].r;
   await db.exec(`update academies set status='active'`);

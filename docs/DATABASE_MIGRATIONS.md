@@ -627,6 +627,18 @@ select kind, count(*) from public.academy_batches group by kind;
 ```
 - Paste file: `supabase/combined-migrations-72.sql`. Safe to run twice.
 
+### Migration 73: one teacher, one class at a time
+- **What it does.** The same teacher can no longer be given two classes that overlap in time (for example a one-to-one class and a group batch both at 5:00 pm). The database itself refuses it, so every screen is covered: adding or moving a single class, a weekly timetable, giving a batch to a different teacher, and setting up a one-to-one class. The message names the class it clashes with, for example: the teacher already has "Evening Qaida" on Tuesday 5 March from 5:00 pm to 5:30 pm.
+- **What counts as a clash.** Two classes of the same teacher whose times overlap. One class ending at 5:30 and the next starting at 5:30 is fine. Cancelled classes and archived batches are ignored, so cancelling a class frees its hour. A batch with no teacher has no check. Times are read as Pakistan time, as on the class forms.
+- **All or nothing.** A weekly timetable (and so a one-to-one setup) that would clash on any day adds nothing, and says how many more classes clash. Running the same timetable twice still adds nothing the second time. Two people saving at the same moment for one teacher are handled one after the other.
+- **Clashes that already exist are not touched.** Nothing is deleted or moved. Marking attendance on such a class still works. New function `academy_teacher_clashes(academy)` lists them (owner and admins with the classes scope), and the Classes page shows them under "Teacher booked twice" so the office can give one batch another teacher or move a class. The teacher's own timetable tags the overlapping classes "Overlaps another class".
+- **If it is not run yet.** Nothing breaks: classes can still be double booked as before, and the "Teacher booked twice" list does not appear.
+- **Check it worked.** This should return both triggers:
+```sql
+select tgname from pg_trigger where tgname in ('class_sessions_one_teacher', 'academy_batches_one_teacher') and not tgisinternal order by tgname;
+```
+- Paste file: `supabase/combined-migrations-73.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

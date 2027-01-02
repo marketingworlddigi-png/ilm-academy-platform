@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ACADEMY_ZONE, dayLabelIn, groupByDay, timeIn, usableZone, zoneLabel } from "@/lib/class-times";
+import { overlappingIds } from "@/lib/class-overlap";
 import { classIsOver, joinHref, joinPhase, opensAt } from "@/lib/class-window";
 
 /** The meeting link itself is never sent to the browser: `has_link` says whether the join page will have somewhere to send people. */
@@ -30,6 +31,8 @@ export type TimetableLabels = {
   /** The button that unfolds the days beyond `initialDays`; contains {n}, the number of classes folded away ("Show later classes ({n})"). */
   showLater?: string;
   showFewer?: string;
+  /** Teachers: the tag on a class that overlaps another of their classes ("Overlaps another class"). Only drawn when given. */
+  overlaps?: string;
 };
 
 const subscribe = () => () => {};
@@ -76,6 +79,7 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
   // The first class that has not finished is the one to get ready for.
   const nextId = labels.next ? rows.find((r) => now < new Date(r.ends_at).getTime())?.id : undefined;
   const Frame = flat ? "div" : Card;
+  const clashing = labels.overlaps && role === "teacher" ? overlappingIds(rows) : null;
 
   return (
     <>
@@ -120,6 +124,7 @@ export function ClassTimetable({ rows, tag, several, now: serverNow, labels, rol
                         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem] font-semibold text-primary" dir="ltr">
                           <span>{timeIn(tag, zone, c.starts_at)} &ndash; {timeIn(tag, zone, c.ends_at)}</span>
                           {c.id === nextId && <Badge tone="gold">{labels.next}</Badge>}
+                          {clashing?.has(c.id) && <Badge tone="danger">{labels.overlaps}</Badge>}
                         </p>
                         <p className="mt-0.5 text-[0.97rem] font-semibold"><bdi>{c.title}</bdi></p>
                         <p className="text-[0.88rem] text-ink-soft"><bdi>{c.batch_name}</bdi>{several ? <> &middot; <bdi>{c.academy_name}</bdi></> : null}</p>

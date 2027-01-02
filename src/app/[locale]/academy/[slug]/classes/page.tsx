@@ -6,7 +6,7 @@ import { Flash, flashFrom } from "@/components/admin/ui";
 import { Icon } from "@/components/dash/icons";
 import { Empty, Page, PageHead, Panel, Pill } from "@/components/dash/ui";
 import { getCourseOptions, requireScope } from "@/modules/academy-platform/data";
-import { autoFillReady, BATCH_LABEL, BATCH_TONE, getBatches, getTeachingStaff, getTimetable, getWaitingForClass } from "@/modules/academy-platform/classroom";
+import { autoFillReady, BATCH_LABEL, BATCH_TONE, getBatches, getTeacherClashes, getTeachingStaff, getTimetable, getWaitingForClass } from "@/modules/academy-platform/classroom";
 import { dayKey, fmtDateTime, fmtDay, fmtTime } from "@/modules/academy-platform/format";
 import { isOneToOne, ONE_TO_ONE_LABEL } from "@/modules/academy-platform/one-to-one";
 import { BatchForm } from "./batch-form";
@@ -22,13 +22,13 @@ export default async function ClassesPage({ params, searchParams }: PageProps<"/
   const p = (path: string) => href(locale, `/academy/${academy.slug}${path}`);
 
   const now = new Date();
-  const [batches, courses, staff, soon, canAutoFill, waiting] = migrated
+  const [batches, courses, staff, soon, canAutoFill, waiting, clashes] = migrated
     ? await Promise.all([
       getBatches(academy.id), getCourseOptions(academy.id), getTeachingStaff(academy.id),
       getTimetable(academy.id, new Date(now.getTime() - 3 * 3600_000).toISOString(), new Date(now.getTime() + 8 * 86_400_000).toISOString()),
-      autoFillReady(), getWaitingForClass(academy.id),
+      autoFillReady(), getWaitingForClass(academy.id), getTeacherClashes(academy.id),
     ])
-    : [null, [], [], [], false, null];
+    : [null, [], [], [], false, null, null];
 
   if (!batches) {
     return (
@@ -53,6 +53,24 @@ export default async function ClassesPage({ params, searchParams }: PageProps<"/
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          {clashes && clashes.length > 0 && (
+            <Panel className="!border-danger/40" title={`Teacher booked twice (${clashes.length})`} hint="One teacher cannot take two classes at the same time. These were made before that rule, or before a class was moved. Open a batch to give it another teacher, or move one of its classes. New clashes are refused." flush>
+              <ul className="divide-y divide-line">
+                {clashes.map((c) => (
+                  <li key={`${c.batch_a}-${c.batch_b}`} className="px-5 py-3">
+                    <p className="font-semibold">{c.teacher_name}</p>
+                    <p className="mt-0.5 text-[0.88rem] text-ink-soft">
+                      <Link className="font-medium text-primary underline-offset-2 hover:underline" href={p(`/classes/${c.batch_a}`)}>{c.batch_a_name}</Link>
+                      {c.batch_a === c.batch_b ? " overlaps itself" : <> and <Link className="font-medium text-primary underline-offset-2 hover:underline" href={p(`/classes/${c.batch_b}`)}>{c.batch_b_name}</Link> meet at the same time</>}
+                      {", first on "}{fmtDay(c.first_at)} {fmtTime(c.first_at)} to {fmtTime(c.first_end)}
+                      {c.clashes > 1 ? ` (${c.clashes} times)` : ""}.
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
           {waiting && waiting.length > 0 && (
             <Panel title={`Waiting for a class (${waiting.length})`} hint="Enrolled, but not in any batch for that course yet, so they have no teacher and no timetable. Open their page to put them in a batch or set up a one-to-one class." flush>
               <ul className="max-h-80 divide-y divide-line overflow-y-auto">
