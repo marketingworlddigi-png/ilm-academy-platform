@@ -26,6 +26,14 @@ describe("the WhatsApp number on the public pages", () => {
     expect(src).not.toContain("WhatsApp us");
   });
 
+  it("shows the email in the footer the same way, behind an envelope icon with the word Email for screen readers only", () => {
+    const src = read("src/components/academy-site/footer.tsx");
+    expect(src).toContain("<MailIcon");
+    expect(src).toContain('<span className="sr-only">Email </span>');
+    expect(src).toContain("mailto:${c.email}");
+    expect(src).toContain("{c.email}");
+  });
+
   it("draws the icon as decoration, hidden from screen readers, in the text colour", () => {
     const html = renderToStaticMarkup(createElement(WhatsAppIcon, { className: "h-5 w-5" }));
     expect(html).toContain('aria-hidden="true"');

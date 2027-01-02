@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AcademyLogo } from "./brand-mark";
 import { BRAND_NAME, contact } from "@/content/academy/brand";
 import { courseBySlug } from "@/content/academy/courses";
-import { ArrowIcon, WhatsAppIcon } from "./icons";
+import { ArrowIcon, MailIcon, WhatsAppIcon } from "./icons";
 import { AUDIENCES } from "@/content/academy/audiences";
 import { PLACES } from "@/content/academy/places";
 import { POLICIES } from "@/content/academy/policies";
@@ -35,7 +35,15 @@ export function AcademyFooter() {
           </p>
           {(c.email || c.whatsapp) && (
             <ul className="mt-4 space-y-1 text-sm">
-              {c.email && <li><a className={a} href={`mailto:${c.email}`}>{c.email}</a></li>}
+              {c.email && (
+                <li>
+                  <a className={`${a} inline-flex items-center gap-2`} href={`mailto:${c.email}`}>
+                    <MailIcon className="h-5 w-5 shrink-0" />
+                    <span className="sr-only">Email </span>
+                    {c.email}
+                  </a>
+                </li>
+              )}
               {c.whatsapp && (
                 <li>
                   <a className={`${a} inline-flex items-center gap-2`} href={c.whatsapp.href} rel="noopener">
