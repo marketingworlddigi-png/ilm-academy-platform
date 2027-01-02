@@ -54,6 +54,12 @@ export type TeacherClashRow = {
   clashes: number; first_at: string; first_end: string;
 };
 
+/** A student who is in two batches that have classes at the same time (migration 74). `clashes` counts the classes still to come. */
+export type StudentClashRow = {
+  student_id: string; student_name: string; batch_a: string; batch_a_name: string; batch_b: string; batch_b_name: string;
+  clashes: number; first_at: string; first_end: string;
+};
+
 const BATCH_COLS_BEFORE_50 = "id, academy_id, course_id, name, description, teacher_id, join_url, starts_on, ends_on, capacity, status, created_at";
 const BATCH_COLS_BEFORE_72 = `${BATCH_COLS_BEFORE_50}, auto_fill`;
 const BATCH_COLS = `${BATCH_COLS_BEFORE_72}, kind`;
@@ -182,6 +188,9 @@ export const getWaitingForClass = cache((academyId: string) => call<WaitingRow[]
 
 /** Classes still to come where one teacher is booked twice at the same time (migration 73). Null before the migration is run or when the caller may not see it. */
 export const getTeacherClashes = cache((academyId: string) => call<TeacherClashRow[]>("academy_teacher_clashes", { p_academy: academyId }));
+
+/** Classes still to come where one student is in two batches at the same time (migration 74). Null before the migration is run or when the caller may not see it. */
+export const getStudentClashes = cache((academyId: string) => call<StudentClashRow[]>("academy_student_clashes", { p_academy: academyId }));
 
 /**
  * Which course, batch and teacher every student has (migration 66). Null until that migration is run, so callers fall back to the old

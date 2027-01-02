@@ -193,6 +193,23 @@ describe("loadRoles", () => {
     expect(r.runs).toEqual([{ slug: "alpha", name: "Alpha" }, { slug: "zed", name: "Zed" }]);
   });
 
+  it("does not count a teacher or student place in an academy that has been deleted", async () => {
+    const members = {
+      error: null,
+      data: [
+        { role: "instructor", academies: academy("gone", "Gone", "2026-01-01") },
+        { role: "student", academies: academy("gone", "Gone", "2026-01-01") },
+      ],
+    };
+    const r = await loadRoles(fakeClient({ members }), "u1");
+    expect(r).toEqual({ known: true, platformOwner: false, runs: [], teaches: false, learns: false });
+    // A place whose academy the database did not send back (hidden by the access rules) still counts: only an explicit deletion removes it.
+    const hidden = { error: null, data: [{ role: "instructor", academies: null }, { role: "student", academies: null }] };
+    const h = await loadRoles(fakeClient({ members: hidden }), "u1");
+    expect(h.teaches).toBe(true);
+    expect(h.learns).toBe(true);
+  });
+
   it("reads the platform owner from the database check, and only a true answer counts", async () => {
     expect((await loadRoles(fakeClient({ owner: { data: true, error: null } }), "u1")).platformOwner).toBe(true);
     expect((await loadRoles(fakeClient({ owner: { data: "yes", error: null } }), "u1")).platformOwner).toBe(false);

@@ -639,6 +639,19 @@ select tgname from pg_trigger where tgname in ('class_sessions_one_teacher', 'ac
 ```
 - Paste file: `supabase/combined-migrations-73.sql`. Safe to run twice.
 
+### Migration 74: one student, one class at a time
+- **What it does.** The same student can no longer be in two classes that overlap in time (for example a one-to-one class and a group batch both at 5:00 pm). The database itself refuses it, so every screen is covered: adding students to a batch, placing a student in a batch, setting up a one-to-one class, adding or moving a single class, laying out a weekly timetable, and bringing a batch back from the archive.
+- **What counts as a clash.** Two classes of the same student whose times overlap, in batches of the same academy (another academy's batch is never looked at, so its name can never appear in a message). One class ending at 5:30 and the next starting at 5:30 is fine. Cancelled classes, archived batches and batches the student has left are ignored.
+- **All or nothing, with names.** Adding students to a batch, a weekly timetable and a one-to-one setup stop as a whole and name the students who clash (up to three, then "and N more students"). The student import skips just the clashing line and gives the reason; a waiting student whose batch clashes stays on the waiting list and can still sign in. The rule that fills open batches by itself skips a batch that would clash and tries the next one.
+- **Clashes that already exist are not touched.** Nothing is deleted or moved. New function `academy_student_clashes(academy)` lists them (owner and admins with the classes scope), and the Classes page shows a "Students booked twice" list.
+- **Four helpers closed.** `qa_author_name`, `academy_storage_limit_bytes`, `academy_storage_used_bytes` and `has_entitlement` are now closed to the signed-out and signed-in roles. Only other database functions call them; nothing on the site does.
+- **If it is not run yet.** Nothing breaks: a student can still be put in two classes at once, and the "Students booked twice" list does not appear.
+- **Check it worked.** This should return all three triggers:
+```sql
+select tgname from pg_trigger where tgname in ('class_sessions_one_student', 'batch_students_one_class', 'academy_batches_free_students') and not tgisinternal order by tgname;
+```
+- Paste file: `supabase/combined-migrations-74.sql`. Safe to run twice.
+
 ## Seed: Tanzeem-ul-Madaris board (data, not a migration)
 `supabase/seed/tanzeem-ul-madaris.sql` adds the **Tanzeem-ul-Madaris** board and its eight Dars-e-Nizami years (Aama, Khassa, Aliya, Alamiya, each with an Awal and a Dom year), so the home page's "Start from your darja" section can switch between it and Kanz-ul-Madaris. Run it in the Supabase SQL editor, any time after migration 2. It changes no table, policy or function, so it is not in the migration chain or the check query above. Safe to run again: every insert skips rows that exist and nothing is deleted. `tests/db/tanzeem-seed.test.ts` runs it against the real migrations.
 - The board's own site names the stages Aama, Khasa, Aaliya and Alamiya, each with a first and second year, plus a Mutawassita level before them and Takhassus after. Only the eight years are added; the other two are not part of the eight-year course. The names follow the Kanz-ul-Madaris levels so the boards read alike. Check them against the board's current scheme (https://www.tanzeemulmadaris.com/) before relying on them.

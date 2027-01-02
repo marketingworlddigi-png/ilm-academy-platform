@@ -52,8 +52,9 @@ export async function loadRoles(supabase: SupabaseClient, userId: string): Promi
     let learns = (enrolled.count ?? 0) > 0;
     for (const m of (members.data ?? []) as Row[]) {
       const a = [m.academies].flat()[0] as { slug?: string; name?: string; deleted_at?: string | null } | null | undefined;
-      if (m.role === "instructor") teaches = true;
-      else if (m.role === "student") learns = true;
+      // An academy that has been deleted gives nobody a place in it: a teacher or student there is not a teacher or student any more.
+      if (m.role === "instructor") { if (!a?.deleted_at) teaches = true; }
+      else if (m.role === "student") { if (!a?.deleted_at) learns = true; }
       else if ((m.role === "academy_owner" || m.role === "academy_admin") && a?.slug && !a.deleted_at && !runs.some((r) => r.slug === a.slug)) {
         runs.push({ slug: String(a.slug), name: String(a.name ?? a.slug) });
       }
