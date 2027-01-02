@@ -4,8 +4,9 @@
  * llms.txt read the name from here.
  *
  *   Name:      change BRAND_NAME below, or set NEXT_PUBLIC_BRAND_NAME on the host. Nothing else needs touching.
- *   Contact:   NEXT_PUBLIC_CONTACT_EMAIL and NEXT_PUBLIC_WHATSAPP (digits with the country code, for example 447700900123).
- *              While they are empty the pages show no email or WhatsApp at all; the free-trial form is the way to reach the academy.
+ *   Contact:   the WhatsApp number is WHATSAPP_DEFAULT below (NEXT_PUBLIC_WHATSAPP on the host overrides it; type it with the country
+ *              code, for example +44 7700 900123). NEXT_PUBLIC_CONTACT_EMAIL is the email. An empty email is left out of the pages,
+ *              not shown as a placeholder.
  *   Domain:    NEXT_PUBLIC_SITE_URL, as before.
  *   Bookings:  HOUSE_ACADEMY_SLUG (server only): the academy in the platform that receives the free-trial requests in its inbox.
  */
@@ -29,14 +30,30 @@ export const OG_IMAGE = "/og-academy.png";
 
 const digits = (v: string | undefined) => (v ?? "").replace(/[^0-9]/g, "");
 
+/** The academy's WhatsApp number, shown on the contact page and in the footer. It is kept here, not only on the host, so a rebuild can never drop it. */
+const WHATSAPP_DEFAULT = "+92 305 2687121";
+
+/**
+ * A number typed with its country code becomes the link, the text to show and the international form for page data. Anything with fewer
+ * than 8 digits is not a number, so it gives null. A number typed with a leading "+" is shown as typed (spaces kept); otherwise it is
+ * shown as "+" and the digits.
+ */
+export function whatsappFrom(value: string | undefined) {
+  const text = (value ?? "").trim();
+  const number = digits(text);
+  if (number.length < 8) return null;
+  return {
+    number,
+    href: `https://wa.me/${number}`,
+    display: text.startsWith("+") ? text.replace(/\s+/g, " ") : `+${number}`,
+    e164: `+${number}`,
+  };
+}
+
 /** Contact details that exist. Empty fields are null, and the pages leave them out rather than show a placeholder. */
 export function contact() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null;
-  const wa = digits(process.env.NEXT_PUBLIC_WHATSAPP);
-  return {
-    email,
-    whatsapp: wa.length >= 8 ? { number: wa, href: `https://wa.me/${wa}` } : null,
-  };
+  return { email, whatsapp: whatsappFrom(process.env.NEXT_PUBLIC_WHATSAPP?.trim() || WHATSAPP_DEFAULT) };
 }
 
 export const TRIAL_HREF = "/free-trial";

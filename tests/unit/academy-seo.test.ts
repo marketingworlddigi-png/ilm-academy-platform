@@ -58,8 +58,16 @@ describe("structured data", () => {
   it("describes an academy with no Pakistan, no search box, no rating and no review", () => {
     const text = JSON.stringify([organizationLd(), websiteLd("en-pk")]);
     expect(text).not.toMatch(/pakistan|pkr|darse|madrasa|SearchAction|potentialAction/i);
-    for (const key of ["aggregateRating", "review", "telephone", "address", "sameAs", "employee", "founder"]) expect(text).not.toContain(`"${key}"`);
+    for (const key of ["aggregateRating", "review", "address", "sameAs", "employee", "founder"]) expect(text).not.toContain(`"${key}"`);
     expect(text).toContain("EducationalOrganization");
+  });
+
+  it("gives the phone only inside the contact point, in international form", () => {
+    vi.stubEnv("NEXT_PUBLIC_WHATSAPP", "+44 7700 900123");
+    const org = organizationLd() as { telephone?: string; contactPoint?: { telephone?: string; url?: string } };
+    expect(org.telephone).toBeUndefined();
+    expect(org.contactPoint?.telephone).toBe("+447700900123");
+    expect(org.contactPoint?.url).toBe("https://wa.me/447700900123");
   });
 
   it("gives every course page a Course with one offer per currency, a real price and no rating", () => {

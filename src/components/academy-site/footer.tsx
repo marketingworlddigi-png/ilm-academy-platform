@@ -36,7 +36,7 @@ export function AcademyFooter() {
           {(c.email || c.whatsapp) && (
             <ul className="mt-4 space-y-1 text-sm">
               {c.email && <li><a className={a} href={`mailto:${c.email}`}>{c.email}</a></li>}
-              {c.whatsapp && <li><a className={a} href={c.whatsapp.href} rel="noopener">WhatsApp us</a></li>}
+              {c.whatsapp && <li><a className={a} href={c.whatsapp.href} rel="noopener">WhatsApp {c.whatsapp.display}</a></li>}
             </ul>
           )}
           <div className="mt-6 flex flex-wrap items-center gap-3">

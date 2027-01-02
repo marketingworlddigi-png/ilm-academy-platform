@@ -109,7 +109,7 @@ export function FaqList({ items, schema = true, className = "", variant = "plain
   );
 }
 
-/** The email and WhatsApp the academy has set. Both are empty until the owner sets them, and then nothing is shown, not a placeholder. */
+/** The email and WhatsApp the academy has set. A field that is empty is left out, not shown as a placeholder. The number is the link text, so it can be read and copied. */
 export function ContactLines({ light, className = "" }: { light?: boolean; className?: string }) {
   const c = contact();
   if (!c.email && !c.whatsapp) return null;
@@ -117,7 +117,7 @@ export function ContactLines({ light, className = "" }: { light?: boolean; class
   return (
     <ul className={`space-y-1 ${className}`}>
       {c.email && <li>Email: <a className={link} href={`mailto:${c.email}`}>{c.email}</a></li>}
-      {c.whatsapp && <li>WhatsApp: <a className={link} href={c.whatsapp.href} rel="noopener">message us</a></li>}
+      {c.whatsapp && <li>WhatsApp: <a className={link} href={c.whatsapp.href} rel="noopener">{c.whatsapp.display}</a></li>}
     </ul>
   );
 }

@@ -69,7 +69,7 @@ export function websiteLd(locale: Locale) {
   };
 }
 
-/** The academy as an organisation. Only things that are true and known today: no street address, phone, rating or founder is invented. */
+/** The academy as an organisation. Only things that are true and known today: no street address, rating or founder is invented. The phone is the WhatsApp number on the contact page. */
 function academyOrganizationLd() {
   const c = contact();
   return {
@@ -90,7 +90,7 @@ function academyOrganizationLd() {
     knowsLanguage: "en",
     ...(c.email ? { email: c.email } : {}),
     ...(c.email || c.whatsapp
-      ? { contactPoint: { "@type": "ContactPoint", contactType: "enrolment", availableLanguage: "English", ...(c.email ? { email: c.email } : {}), ...(c.whatsapp ? { url: c.whatsapp.href } : {}) } }
+      ? { contactPoint: { "@type": "ContactPoint", contactType: "enrolment", availableLanguage: "English", ...(c.email ? { email: c.email } : {}), ...(c.whatsapp ? { telephone: c.whatsapp.e164, url: c.whatsapp.href } : {}) } }
       : {}),
   };
 }
